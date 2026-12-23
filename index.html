@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v3 — The Beauty Mall</title>
+<title>GLAMORA LIVE v4 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -177,6 +177,13 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
 #tabbar button.on svg{opacity:1;filter:drop-shadow(0 0 5px rgba(233,200,134,.65))}
 .foot{font-size:10.5px;color:var(--mut);line-height:1.5;margin-top:12px}
 
+/* v4: catalog rows (techniques, nail designs, skin presets, category tabs) */
+#hairTech,#nailDesign,#skinPresets,#wigCats,#cutCats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#hairTech::-webkit-scrollbar,#nailDesign::-webkit-scrollbar,#skinPresets::-webkit-scrollbar,#wigCats::-webkit-scrollbar,#cutCats::-webkit-scrollbar{display:none}
+#hairSw{max-height:196px;overflow-y:auto;padding:4px 2px}
+#wigStyles .pill,#cutStyles .pill{white-space:nowrap}
+
+
 </style>
 </head>
 <body>
@@ -222,7 +229,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <div class="roomsub">Real FaceLandmarker (468 points): lipstick fills your actual lip polygon, blush sits on your cheek points, shadow and liner trace your eyes — live, on this stage. Label: Live AR preview.</div>
       <div class="sect">Named makeovers — FaceApp-style, live</div>
       <div class="pills" id="lookPills">
-        <button class="pill lookcard on" data-look="Natural"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#f4dcc4,#dfae87 58%,#c48d63)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Natural</span></button><button class="pill lookcard" data-look="Soft Glam"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#f2cdb9,#d99a86 58%,#b96a72)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Soft Glam</span></button><button class="pill lookcard" data-look="Gala"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#eab98f,#b4552d 58%,#7c3f26)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Gala</span></button><button class="pill lookcard" data-look="Editorial"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#cfa6ba,#7c4a63 58%,#472738)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Editorial</span></button>
+        <button class="pill lookcard on" data-look="Natural"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#f4dcc4,#dfae87 58%,#c48d63)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Natural</span></button><button class="pill lookcard" data-look="Soft Glam"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#f2cdb9,#d99a86 58%,#b96a72)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Soft Glam</span></button><button class="pill lookcard" data-look="Gala"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#eab98f,#b4552d 58%,#7c3f26)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Gala</span></button><button class="pill lookcard" data-look="Editorial"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#cfa6ba,#7c4a63 58%,#472738)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Editorial</span></button><button class="pill lookcard" data-look="Bronze Goddess"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#f0cd9a,#c9803a 58%,#8a4b2f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Bronze Goddess</span></button><button class="pill lookcard" data-look="Berry Chic"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#e3a7b8,#a03a5c 58%,#5f1f38)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Berry Chic</span></button><button class="pill lookcard" data-look="Smokey Night"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#b9bcbe,#5a5e63 58%,#23252a)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Smokey Night</span></button><button class="pill lookcard" data-look="Fresh No-Makeup"><span class="lcArt" style="background:radial-gradient(120% 105% at 50% 18%,#f7e3ce,#eec39b 58%,#d9a184)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="lcName">Fresh No-Makeup</span></button>
       </div>
       <label class="lbl">Strength</label>
       <div class="dots" id="lookDots"><button class="dot" data-n="1">1</button><button class="dot on" data-n="2">2</button><button class="dot" data-n="3">3</button><button class="dot" data-n="4">4</button></div>
@@ -259,28 +266,67 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <label class="lbl">Eyeliner</label>
       <div class="pills" id="linerPills"><button class="pill on" data-v="on">On</button><button class="pill" data-v="off">Off</button></div>
       <label class="tgl"><input type="checkbox" id="splitMakeup"> Live split before / after — drag the line on stage</label>
-      <div class="rowbtns"><button class="cta capBtn">Capture this look</button></div>
+      <div class="rowbtns"><button class="cta capBtn">Capture this look</button><button class="cta ghost" id="mkAdd">Add makeup to Look Card</button></div>
     </section>
 
     <!-- COLOR -->
     <section class="sheetpage" data-page="color">
       <div class="roomtitle">Color Lab</div>
-      <div class="roomsub">Hair tint on a REAL hair mask: the on-device selfie multiclass segmentation model labels every pixel, and only pixels it calls "hair" get tinted — live.</div>
+      <div class="roomsub">Hair tint on a REAL hair mask: the dedicated on-device hair segmenter labels every pixel of hair (the selfie multiclass model is the automatic fallback), the mask is smoothed across frames so it follows you without shaking, and only hair pixels get tinted — live. 42 shades, 4 techniques.</div>
       <label class="lbl">Hair shade</label>
-      <div class="pills" id="hairCats"><button class="pill" data-cat="blonde">Blonde</button><button class="pill" data-cat="brown">Brown</button><button class="pill" data-cat="red">Red</button><button class="pill" data-cat="black">Black</button><button class="pill" data-cat="vivid">Vivid</button><button class="pill" data-cat="balayage">Balayage</button></div>
+      <div class="pills" id="hairCats"><button class="pill" data-cat="blonde">Blonde</button><button class="pill" data-cat="brown">Brown</button><button class="pill" data-cat="red">Red</button><button class="pill" data-cat="copper">Copper</button><button class="pill" data-cat="cool">Cool / Ash</button><button class="pill" data-cat="black">Black</button><button class="pill" data-cat="vivid">Fashion / Vivid</button></div>
       <div class="swatches" id="hairSw">
-        <button class="sw on" data-c="#b5762e" data-n="Honey Blonde" data-cat="blonde" style="background:linear-gradient(135deg,#eec987,#b5762e 55%,#7a4d1c)" aria-label="Honey Blonde"></button>
-        <button class="sw" data-c="#3a2417" data-n="Espresso" data-cat="brown" style="background:linear-gradient(135deg,#6f4832,#3a2417 55%,#1c1009)" aria-label="Espresso"></button>
-        <button class="sw" data-c="#a44a1f" data-n="Copper" data-cat="red" style="background:linear-gradient(135deg,#e58f52,#a44a1f 55%,#6b2d11)" aria-label="Copper"></button>
-        <button class="sw" data-c="#d9d3c8" data-n="Platinum" data-cat="blonde" style="background:linear-gradient(135deg,#fdfaf3,#d9d3c8 55%,#a79c8b)" aria-label="Platinum"></button>
-        <button class="sw" data-c="#151312" data-n="Jet Black" data-cat="black" style="background:linear-gradient(135deg,#4d4543,#151312 60%,#000000)" aria-label="Jet Black"></button>
-        <button class="sw" data-c="#7c4a63" data-n="Burgundy" data-cat="red" style="background:linear-gradient(135deg,#ba7f9e,#7c4a63 55%,#472637)" aria-label="Burgundy"></button>
-        <button class="sw" data-c="#1f6f5c" data-n="Emerald Vivid" data-cat="vivid" style="background:linear-gradient(135deg,#43b494,#1f6f5c 55%,#0e4032)" aria-label="Emerald Vivid"></button><button class="sw" data-c="#8a6a4a" data-n="Bronde Balayage" data-cat="balayage" style="background:linear-gradient(180deg,#54381f 0%,#8a6a4a 52%,#e6c892 100%)" aria-label="Bronde Balayage"></button>
+        <button class="sw on" data-c="#b5762e" data-n="Honey Blonde" data-cat="blonde" data-p="180" data-t="90" style="background:linear-gradient(135deg,#ffb74c,#b5762e 55%,#634019)" aria-label="Honey Blonde"></button>
+        <button class="sw" data-c="#c9973f" data-n="Golden Blonde" data-cat="blonde" data-p="185" data-t="90" style="background:linear-gradient(135deg,#ffe665,#c9973f 55%,#6e5322)" aria-label="Golden Blonde"></button>
+        <button class="sw" data-c="#d9b878" data-n="Champagne Blonde" data-cat="blonde" data-p="200" data-t="105" style="background:linear-gradient(135deg,#ffffb8,#d9b878 55%,#776542)" aria-label="Champagne Blonde"></button>
+        <button class="sw" data-c="#d9d3c8" data-n="Platinum" data-cat="blonde" data-p="240" data-t="120" style="background:linear-gradient(135deg,#ffffff,#d9d3c8 55%,#77746e)" aria-label="Platinum"></button>
+        <button class="sw" data-c="#e6cf9e" data-n="Vanilla Cream" data-cat="blonde" data-p="215" data-t="105" style="background:linear-gradient(135deg,#ffffef,#e6cf9e 55%,#7e7156)" aria-label="Vanilla Cream"></button>
+        <button class="sw" data-c="#c97e4e" data-n="Strawberry Blonde" data-cat="blonde" data-p="195" data-t="105" style="background:linear-gradient(135deg,#ffc27b,#c97e4e 55%,#6e452a)" aria-label="Strawberry Blonde"></button>
+        <button class="sw" data-c="#c8a878" data-n="Beige Blonde" data-cat="blonde" data-p="190" data-t="90" style="background:linear-gradient(135deg,#ffffb8,#c8a878 55%,#6e5c42)" aria-label="Beige Blonde"></button>
+        <button class="sw" data-c="#3a2417" data-n="Espresso" data-cat="brown" data-p="150" data-t="75" style="background:linear-gradient(135deg,#62402b,#3a2417 55%,#1f130c)" aria-label="Espresso"></button>
+        <button class="sw" data-c="#5f3a22" data-n="Chestnut" data-cat="brown" data-p="155" data-t="75" style="background:linear-gradient(135deg,#97603b,#5f3a22 55%,#341f12)" aria-label="Chestnut"></button>
+        <button class="sw" data-c="#4a2c1a" data-n="Chocolate" data-cat="brown" data-p="160" data-t="75" style="background:linear-gradient(135deg,#794b2f,#4a2c1a 55%,#28180e)" aria-label="Chocolate"></button>
+        <button class="sw" data-c="#6e4a30" data-n="Mocha" data-cat="brown" data-p="165" data-t="90" style="background:linear-gradient(135deg,#ad774f,#6e4a30 55%,#3c281a)" aria-label="Mocha"></button>
+        <button class="sw" data-c="#8a5a30" data-n="Caramel Brown" data-cat="brown" data-p="175" data-t="90" style="background:linear-gradient(135deg,#d68e4f,#8a5a30 55%,#4b311a)" aria-label="Caramel Brown"></button>
+        <button class="sw" data-c="#7a5230" data-n="Hazelnut" data-cat="brown" data-p="170" data-t="90" style="background:linear-gradient(135deg,#be824f,#7a5230 55%,#432d1a)" aria-label="Hazelnut"></button>
+        <button class="sw" data-c="#7d6a58" data-n="Mushroom Brown" data-cat="brown" data-p="180" data-t="90" style="background:linear-gradient(135deg,#c3a589,#7d6a58 55%,#443a30)" aria-label="Mushroom Brown"></button>
+        <button class="sw" data-c="#8e1f2f" data-n="Cherry Red" data-cat="red" data-p="200" data-t="105" style="background:linear-gradient(135deg,#db384e,#8e1f2f 55%,#4e1119)" aria-label="Cherry Red"></button>
+        <button class="sw" data-c="#7c1626" data-n="Ruby" data-cat="red" data-p="205" data-t="105" style="background:linear-gradient(135deg,#c12b41,#7c1626 55%,#440c14)" aria-label="Ruby"></button>
+        <button class="sw" data-c="#5f1f2e" data-n="Merlot" data-cat="red" data-p="195" data-t="90" style="background:linear-gradient(135deg,#97384c,#5f1f2e 55%,#341119)" aria-label="Merlot"></button>
+        <button class="sw" data-c="#6e2438" data-n="Garnet" data-cat="red" data-p="198" data-t="90" style="background:linear-gradient(135deg,#ad405b,#6e2438 55%,#3c131e)" aria-label="Garnet"></button>
+        <button class="sw" data-c="#5a2a20" data-n="Mahogany" data-cat="red" data-p="185" data-t="90" style="background:linear-gradient(135deg,#904838,#5a2a20 55%,#311711)" aria-label="Mahogany"></button>
+        <button class="sw" data-c="#a44a1f" data-n="Copper" data-cat="copper" data-p="210" data-t="105" style="background:linear-gradient(135deg,#fb7736,#a44a1f 55%,#5a2811)" aria-label="Copper"></button>
+        <button class="sw" data-c="#c06a2e" data-n="Ginger" data-cat="copper" data-p="200" data-t="105" style="background:linear-gradient(135deg,#ffa54c,#c06a2e 55%,#693a19)" aria-label="Ginger"></button>
+        <button class="sw" data-c="#b85c26" data-n="Amber Copper" data-cat="copper" data-p="208" data-t="105" style="background:linear-gradient(135deg,#ff9141,#b85c26 55%,#653214)" aria-label="Amber Copper"></button>
+        <button class="sw" data-c="#b06a4a" data-n="Rose Copper" data-cat="copper" data-p="215" data-t="105" style="background:linear-gradient(135deg,#ffa575,#b06a4a 55%,#603a28)" aria-label="Rose Copper"></button>
+        <button class="sw" data-c="#8e4520" data-n="Burnt Copper" data-cat="copper" data-p="205" data-t="105" style="background:linear-gradient(135deg,#db7038,#8e4520 55%,#4e2511)" aria-label="Burnt Copper"></button>
+        <button class="sw" data-c="#a89a86" data-n="Ash Blonde" data-cat="cool" data-p="205" data-t="105" style="background:linear-gradient(135deg,#ffebcc,#a89a86 55%,#5c5449)" aria-label="Ash Blonde"></button>
+        <button class="sw" data-c="#6b5d4f" data-n="Ash Brown" data-cat="cool" data-p="180" data-t="90" style="background:linear-gradient(135deg,#a9927c,#6b5d4f 55%,#3a332b)" aria-label="Ash Brown"></button>
+        <button class="sw" data-c="#7a756e" data-n="Smoky Ash" data-cat="cool" data-p="195" data-t="105" style="background:linear-gradient(135deg,#beb5a9,#7a756e 55%,#43403c)" aria-label="Smoky Ash"></button>
+        <button class="sw" data-c="#b9bcbe" data-n="Silver Grey" data-cat="cool" data-p="230" data-t="120" style="background:linear-gradient(135deg,#ffffff,#b9bcbe 55%,#656768)" aria-label="Silver Grey"></button>
+        <button class="sw" data-c="#cfc8bd" data-n="Pearl Ash" data-cat="cool" data-p="225" data-t="120" style="background:linear-gradient(135deg,#ffffff,#cfc8bd 55%,#716e67)" aria-label="Pearl Ash"></button>
+        <button class="sw" data-c="#e3e6e8" data-n="Icy Platinum" data-cat="cool" data-p="250" data-t="120" style="background:linear-gradient(135deg,#ffffff,#e3e6e8 55%,#7c7e7f)" aria-label="Icy Platinum"></button>
+        <button class="sw" data-c="#151312" data-n="Jet Black" data-cat="black" data-p="140" data-t="60" style="background:linear-gradient(135deg,#2c2724,#151312 55%,#0b0a09)" aria-label="Jet Black"></button>
+        <button class="sw" data-c="#232020" data-n="Soft Black" data-cat="black" data-p="145" data-t="60" style="background:linear-gradient(135deg,#403a38,#232020 55%,#131111)" aria-label="Soft Black"></button>
+        <button class="sw" data-c="#171a26" data-n="Blue Black" data-cat="black" data-p="150" data-t="75" style="background:linear-gradient(135deg,#2f3141,#171a26 55%,#0c0e14)" aria-label="Blue Black"></button>
+        <button class="sw" data-c="#241a14" data-n="Espresso Black" data-cat="black" data-p="148" data-t="60" style="background:linear-gradient(135deg,#423127,#241a14 55%,#130e0b)" aria-label="Espresso Black"></button>
+        <button class="sw" data-c="#0e0d10" data-n="Raven" data-cat="black" data-p="142" data-t="60" style="background:linear-gradient(135deg,#221e21,#0e0d10 55%,#070708)" aria-label="Raven"></button>
+        <button class="sw" data-c="#7c4a63" data-n="Burgundy" data-cat="vivid" data-p="190" data-t="90" style="background:linear-gradient(135deg,#c17799,#7c4a63 55%,#442836)" aria-label="Burgundy"></button>
+        <button class="sw" data-c="#1f6f5c" data-n="Emerald Vivid" data-cat="vivid" data-p="220" data-t="105" style="background:linear-gradient(135deg,#3aac8f,#1f6f5c 55%,#113d32)" aria-label="Emerald Vivid"></button>
+        <button class="sw" data-c="#4a2a6e" data-n="Violet" data-cat="vivid" data-p="220" data-t="105" style="background:linear-gradient(135deg,#7948a9,#4a2a6e 55%,#28173c)" aria-label="Violet"></button>
+        <button class="sw" data-c="#c96a86" data-n="Rose Pink" data-cat="vivid" data-p="225" data-t="105" style="background:linear-gradient(135deg,#ffa5cc,#c96a86 55%,#6e3a49)" aria-label="Rose Pink"></button>
+        <button class="sw" data-c="#274a7c" data-n="Cobalt Blue" data-cat="vivid" data-p="225" data-t="105" style="background:linear-gradient(135deg,#4677bd,#274a7c 55%,#152844)" aria-label="Cobalt Blue"></button>
+        <button class="sw" data-c="#1f6f6f" data-n="Teal" data-cat="vivid" data-p="218" data-t="105" style="background:linear-gradient(135deg,#3aacaa,#1f6f6f 55%,#113d3d)" aria-label="Teal"></button>
+        <button class="sw" data-c="#9a8fc7" data-n="Lavender" data-cat="vivid" data-p="222" data-t="105" style="background:linear-gradient(135deg,#eddbff,#9a8fc7 55%,#544e6d)" aria-label="Lavender"></button>
         <input type="color" id="hairCustom" value="#b5762e" aria-label="Custom hair color">
       </div>
+      <label class="lbl">Technique — how the color is laid in</label>
+      <div class="pills" id="hairTech"><button class="pill on" data-v="solid">Solid</button><button class="pill" data-v="balayage">Balayage</button><button class="pill" data-v="ombre">Ombré</button><button class="pill" data-v="highlights">Highlights</button></div>
+      <p class="foot" id="techNote" style="margin-top:6px">Solid: full tint root to ends. Balayage and Ombré keep your roots natural and melt the color toward the ends; Highlights lay it in soft streaks.</p>
       <label class="lbl">Tint strength</label><input type="range" id="hairAlpha" min="10" max="90" value="55">
-      <div style="display:flex;justify-content:space-between;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;font-size:13.5px"><span id="hairDoorLabel">Honey Blonde · full color service</span><b id="hairDoorPrice" style="color:var(--acc)">$180</b></div>
-      <div class="honest" id="hairNote"><b>Mask honesty:</b> hair mask = MediaPipe selfie multiclass segmenter (category: hair), verified at build time. If the model cannot load on this device, Color Lab falls back to a face-oval-guided tint region and labels it on screen: "Guided preview — full AI color render in Photo mode". It never fakes a mask.</div>
+      <div style="display:flex;justify-content:space-between;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;font-size:13.5px"><span id="hairDoorLabel">Honey Blonde · Solid</span><b id="hairDoorPrice" style="color:var(--acc)">$180</b></div>
+      <div class="rowbtns"><button class="cta ghost" id="colorAdd">Add this color to Look Card</button></div>
+      <div class="honest" id="hairNote"><b>Mask honesty:</b> hair mask = MediaPipe dedicated hair segmenter (hair_segmenter.tflite, 781,618 bytes, verified HTTP 200 at build time), with the selfie multiclass segmenter (category: hair) as automatic fallback, plus frame-to-frame smoothing and soft confidence feathering. If no segmenter can load on this device, Color Lab falls back to a face-oval-guided tint region and labels it on screen: "Guided preview — full AI color render in Photo mode". It never fakes a mask.</div>
       <label class="tgl"><input type="checkbox" id="splitColor"> Live split before / after — drag the line on stage</label>
       <div class="rowbtns"><button class="cta capBtn">Capture this look</button></div>
     </section>
@@ -289,11 +335,11 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <section class="sheetpage" data-page="wig">
       <div class="roomtitle">Wig Room</div>
       <div class="roomsub">Hairstyle shapes anchored to your head landmarks — position, scale and tilt follow you. Label: Live preview (shaped overlay, not a photo render).</div>
-      <label class="lbl">Style — full tabs</label>
-      <div class="pills" id="wigStyles">
-        <button class="pill" data-v="short">Short</button><button class="pill" data-v="bob">Bob</button><button class="pill" data-v="medium">Medium</button><button class="pill on" data-v="waves">Long</button><button class="pill" data-v="curly">Curly</button><button class="pill" data-v="updo">Updos</button><button class="pill" data-v="braids">Braids</button><button class="pill" data-v="bangs">Bangs</button><button class="pill" data-v="pixie">Pixie</button>
-      </div>
-      <div class="stripCards" id="wigCards"><button class="stylecard" data-v="short"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Short</span></button><button class="stylecard" data-v="bob"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Bob</span></button><button class="stylecard" data-v="medium"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Medium</span></button><button class="stylecard on" data-v="waves"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Long</span></button><button class="stylecard" data-v="curly"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Curly</span></button><button class="stylecard" data-v="updo"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Updos</span></button><button class="stylecard" data-v="braids"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Braids</span></button><button class="stylecard" data-v="bangs"><span class="scArt" style="background:linear-gradient(160deg,#c08d57,#6b4423)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Bangs</span></button><button class="stylecard" data-v="pixie"><span class="scArt" style="background:linear-gradient(160deg,#dec092,#a87c48)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Pixie</span></button></div>
+      <label class="lbl">Style — full catalog, tap a family</label>
+      <div class="pills" id="wigCats"><button class="pill" data-cat="short">Short</button><button class="pill" data-cat="bob">Bob</button><button class="pill" data-cat="medium">Medium</button><button class="pill on" data-cat="long">Long</button><button class="pill" data-cat="curly">Curly</button><button class="pill" data-cat="updos">Updos</button><button class="pill" data-cat="braids">Braids</button><button class="pill" data-cat="bangs">Bangs</button><button class="pill" data-cat="pixie">Pixie</button></div>
+      <label class="lbl">Styles</label>
+      <div class="pills" id="wigStyles"><button class="pill" data-v="pixie" data-cat="short" data-p="45" data-t="30">Pixie</button><button class="pill" data-v="fbob" data-cat="short" data-p="55" data-t="40">French Bob</button><button class="pill" data-v="buzz" data-cat="short" data-p="35" data-t="25">Buzz Fade</button><button class="pill" data-v="bob" data-cat="bob" data-p="55" data-t="45">Classic Bob</button><button class="pill" data-v="lob" data-cat="bob" data-p="60" data-t="45">Long Bob</button><button class="pill" data-v="aline" data-cat="bob" data-p="62" data-t="50">A-Line Bob</button><button class="pill" data-v="lob" data-cat="medium" data-p="60" data-t="45">Lob</button><button class="pill" data-v="mwaves" data-cat="medium" data-p="68" data-t="50">Shoulder Waves</button><button class="pill" data-v="layered" data-cat="medium" data-p="70" data-t="55">Layered</button><button class="pill on" data-v="waves" data-cat="long" data-p="75" data-t="60">Long Layers</button><button class="pill" data-v="beach" data-cat="long" data-p="78" data-t="60">Beach Waves</button><button class="pill" data-v="sleek" data-cat="long" data-p="72" data-t="55">Sleek Straight</button><button class="pill" data-v="hollywood" data-cat="long" data-p="85" data-t="65">Hollywood Waves</button><button class="pill" data-v="lcurly" data-cat="curly" data-p="72" data-t="55">Loose Curls</button><button class="pill" data-v="curly" data-cat="curly" data-p="74" data-t="55">Tight Curls</button><button class="pill" data-v="cfringe" data-cat="curly" data-p="76" data-t="60">Curly Fringe</button><button class="pill" data-v="pony" data-cat="updos" data-p="80" data-t="60">High Pony</button><button class="pill" data-v="chignon" data-cat="updos" data-p="88" data-t="70">Chignon</button><button class="pill" data-v="updo" data-cat="updos" data-p="82" data-t="60">Top Bun</button><button class="pill" data-v="twist" data-cat="updos" data-p="90" data-t="75">Twisted Updo</button><button class="pill" data-v="sbraid" data-cat="braids" data-p="70" data-t="60">Side Braid</button><button class="pill" data-v="crown" data-cat="braids" data-p="85" data-t="70">Crown Braid</button><button class="pill" data-v="fishtail" data-cat="braids" data-p="78" data-t="65">Fishtail</button><button class="pill" data-v="bangs" data-cat="bangs" data-p="40" data-t="30">Full Bangs</button><button class="pill" data-v="pixie" data-cat="pixie" data-p="45" data-t="30">Classic Pixie</button></div>
+      <div class="stripCards" id="wigCards"><button class="stylecard" data-v="pixie" data-cat="short"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Pixie</span></button><button class="stylecard" data-v="fbob" data-cat="short"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">French Bob</span></button><button class="stylecard" data-v="buzz" data-cat="short"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Buzz Fade</span></button><button class="stylecard" data-v="bob" data-cat="bob"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Classic Bob</span></button><button class="stylecard" data-v="lob" data-cat="bob"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Long Bob</span></button><button class="stylecard" data-v="aline" data-cat="bob"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">A-Line Bob</span></button><button class="stylecard" data-v="lob" data-cat="medium"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Lob</span></button><button class="stylecard" data-v="mwaves" data-cat="medium"><span class="scArt" style="background:linear-gradient(160deg,#c08d57,#6b4423)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Shoulder Waves</span></button><button class="stylecard" data-v="layered" data-cat="medium"><span class="scArt" style="background:linear-gradient(160deg,#dec092,#a87c48)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Layered</span></button><button class="stylecard on" data-v="waves" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Long Layers</span></button><button class="stylecard" data-v="beach" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Beach Waves</span></button><button class="stylecard" data-v="sleek" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Sleek Straight</span></button><button class="stylecard" data-v="hollywood" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Hollywood Waves</span></button><button class="stylecard" data-v="lcurly" data-cat="curly"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Loose Curls</span></button><button class="stylecard" data-v="curly" data-cat="curly"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Tight Curls</span></button><button class="stylecard" data-v="cfringe" data-cat="curly"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Curly Fringe</span></button><button class="stylecard" data-v="pony" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#c08d57,#6b4423)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">High Pony</span></button><button class="stylecard" data-v="chignon" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#dec092,#a87c48)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Chignon</span></button><button class="stylecard" data-v="updo" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Top Bun</span></button><button class="stylecard" data-v="twist" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Twisted Updo</span></button><button class="stylecard" data-v="sbraid" data-cat="braids"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Side Braid</span></button><button class="stylecard" data-v="crown" data-cat="braids"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Crown Braid</span></button><button class="stylecard" data-v="fishtail" data-cat="braids"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Fishtail</span></button><button class="stylecard" data-v="bangs" data-cat="bangs"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Full Bangs</span></button><button class="stylecard" data-v="pixie" data-cat="pixie"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Classic Pixie</span></button></div>
       <label class="lbl">Color</label>
       <div class="swatches" id="wigSw">
         <button class="sw on" data-c="#b5762e" style="background:#b5762e" aria-label="Honey Blonde"></button>
@@ -315,6 +361,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <button class="pill" data-add="0">18"</button><button class="pill on" data-add="40">22" +$40</button><button class="pill" data-add="90">26" +$90</button><button class="pill" data-add="150">30" +$150</button>
       </div>
       <div style="display:flex;justify-content:space-between;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;font-size:13.5px"><span id="doorLabel">The Socialite · 22" · wig only</span><b id="doorPrice" style="color:var(--acc)">$630</b></div>
+      <p class="foot" id="wigStyleLine">Style preview: Long Layers · as a cut service $75 · 1h (add it from Cut Studio)</p>
       <div class="rowbtns"><button class="cta capBtn">Capture this look</button></div>
     </section>
 
@@ -322,11 +369,11 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <section class="sheetpage" data-page="cut">
       <div class="roomtitle">Cut Studio</div>
       <div class="roomsub">The same live, head-anchored preview as the Wig Room — here it is about the cut: pick the silhouette, watch it move with your head, then capture it for your stylist. Label: Live preview.</div>
-      <label class="lbl">Cut — full style tabs</label>
-      <div class="pills" id="cutStyles">
-        <button class="pill" data-v="short">Short</button><button class="pill" data-v="bob">Bob</button><button class="pill" data-v="medium">Medium</button><button class="pill on" data-v="waves">Long</button><button class="pill" data-v="curly">Curly</button><button class="pill" data-v="updo">Updos</button><button class="pill" data-v="braids">Braids</button><button class="pill" data-v="bangs">Bangs</button><button class="pill" data-v="pixie">Pixie</button>
-      </div>
-      <div class="stripCards" id="cutCards"><button class="stylecard" data-v="short"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Short</span></button><button class="stylecard" data-v="bob"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Bob</span></button><button class="stylecard" data-v="medium"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Medium</span></button><button class="stylecard on" data-v="waves"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Long</span></button><button class="stylecard" data-v="curly"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Curly</span></button><button class="stylecard" data-v="updo"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Updos</span></button><button class="stylecard" data-v="braids"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Braids</span></button><button class="stylecard" data-v="bangs"><span class="scArt" style="background:linear-gradient(160deg,#c08d57,#6b4423)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Bangs</span></button><button class="stylecard" data-v="pixie"><span class="scArt" style="background:linear-gradient(160deg,#dec092,#a87c48)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Pixie</span></button></div>
+      <label class="lbl">Cut — full catalog, tap a family</label>
+      <div class="pills" id="cutCats"><button class="pill" data-cat="short">Short</button><button class="pill" data-cat="bob">Bob</button><button class="pill" data-cat="medium">Medium</button><button class="pill on" data-cat="long">Long</button><button class="pill" data-cat="curly">Curly</button><button class="pill" data-cat="updos">Updos</button><button class="pill" data-cat="braids">Braids</button><button class="pill" data-cat="bangs">Bangs</button><button class="pill" data-cat="pixie">Pixie</button></div>
+      <label class="lbl">Styles</label>
+      <div class="pills" id="cutStyles"><button class="pill" data-v="pixie" data-cat="short" data-p="45" data-t="30">Pixie</button><button class="pill" data-v="fbob" data-cat="short" data-p="55" data-t="40">French Bob</button><button class="pill" data-v="buzz" data-cat="short" data-p="35" data-t="25">Buzz Fade</button><button class="pill" data-v="bob" data-cat="bob" data-p="55" data-t="45">Classic Bob</button><button class="pill" data-v="lob" data-cat="bob" data-p="60" data-t="45">Long Bob</button><button class="pill" data-v="aline" data-cat="bob" data-p="62" data-t="50">A-Line Bob</button><button class="pill" data-v="lob" data-cat="medium" data-p="60" data-t="45">Lob</button><button class="pill" data-v="mwaves" data-cat="medium" data-p="68" data-t="50">Shoulder Waves</button><button class="pill" data-v="layered" data-cat="medium" data-p="70" data-t="55">Layered</button><button class="pill on" data-v="waves" data-cat="long" data-p="75" data-t="60">Long Layers</button><button class="pill" data-v="beach" data-cat="long" data-p="78" data-t="60">Beach Waves</button><button class="pill" data-v="sleek" data-cat="long" data-p="72" data-t="55">Sleek Straight</button><button class="pill" data-v="hollywood" data-cat="long" data-p="85" data-t="65">Hollywood Waves</button><button class="pill" data-v="lcurly" data-cat="curly" data-p="72" data-t="55">Loose Curls</button><button class="pill" data-v="curly" data-cat="curly" data-p="74" data-t="55">Tight Curls</button><button class="pill" data-v="cfringe" data-cat="curly" data-p="76" data-t="60">Curly Fringe</button><button class="pill" data-v="pony" data-cat="updos" data-p="80" data-t="60">High Pony</button><button class="pill" data-v="chignon" data-cat="updos" data-p="88" data-t="70">Chignon</button><button class="pill" data-v="updo" data-cat="updos" data-p="82" data-t="60">Top Bun</button><button class="pill" data-v="twist" data-cat="updos" data-p="90" data-t="75">Twisted Updo</button><button class="pill" data-v="sbraid" data-cat="braids" data-p="70" data-t="60">Side Braid</button><button class="pill" data-v="crown" data-cat="braids" data-p="85" data-t="70">Crown Braid</button><button class="pill" data-v="fishtail" data-cat="braids" data-p="78" data-t="65">Fishtail</button><button class="pill" data-v="bangs" data-cat="bangs" data-p="40" data-t="30">Full Bangs</button><button class="pill" data-v="pixie" data-cat="pixie" data-p="45" data-t="30">Classic Pixie</button></div>
+      <div class="stripCards" id="cutCards"><button class="stylecard" data-v="pixie" data-cat="short"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Pixie</span></button><button class="stylecard" data-v="fbob" data-cat="short"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">French Bob</span></button><button class="stylecard" data-v="buzz" data-cat="short"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Buzz Fade</span></button><button class="stylecard" data-v="bob" data-cat="bob"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Classic Bob</span></button><button class="stylecard" data-v="lob" data-cat="bob"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Long Bob</span></button><button class="stylecard" data-v="aline" data-cat="bob"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">A-Line Bob</span></button><button class="stylecard" data-v="lob" data-cat="medium"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Lob</span></button><button class="stylecard" data-v="mwaves" data-cat="medium"><span class="scArt" style="background:linear-gradient(160deg,#c08d57,#6b4423)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Shoulder Waves</span></button><button class="stylecard" data-v="layered" data-cat="medium"><span class="scArt" style="background:linear-gradient(160deg,#dec092,#a87c48)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Layered</span></button><button class="stylecard on" data-v="waves" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Long Layers</span></button><button class="stylecard" data-v="beach" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Beach Waves</span></button><button class="stylecard" data-v="sleek" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Sleek Straight</span></button><button class="stylecard" data-v="hollywood" data-cat="long"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Hollywood Waves</span></button><button class="stylecard" data-v="lcurly" data-cat="curly"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Loose Curls</span></button><button class="stylecard" data-v="curly" data-cat="curly"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Tight Curls</span></button><button class="stylecard" data-v="cfringe" data-cat="curly"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Curly Fringe</span></button><button class="stylecard" data-v="pony" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#c08d57,#6b4423)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">High Pony</span></button><button class="stylecard" data-v="chignon" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#dec092,#a87c48)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Chignon</span></button><button class="stylecard" data-v="updo" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#d3ab7c,#8a5f36)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Top Bun</span></button><button class="stylecard" data-v="twist" data-cat="updos"><span class="scArt" style="background:linear-gradient(160deg,#c1905c,#6e4525)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Twisted Updo</span></button><button class="stylecard" data-v="sbraid" data-cat="braids"><span class="scArt" style="background:linear-gradient(160deg,#b57f45,#5f3a1e)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Side Braid</span></button><button class="stylecard" data-v="crown" data-cat="braids"><span class="scArt" style="background:linear-gradient(160deg,#cfa05f,#7a4d1c)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Crown Braid</span></button><button class="stylecard" data-v="fishtail" data-cat="braids"><span class="scArt" style="background:linear-gradient(160deg,#96622f,#4c2c12)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Fishtail</span></button><button class="stylecard" data-v="bangs" data-cat="bangs"><span class="scArt" style="background:linear-gradient(160deg,#dbba85,#96703f)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Full Bangs</span></button><button class="stylecard" data-v="pixie" data-cat="pixie"><span class="scArt" style="background:linear-gradient(160deg,#855a30,#3f2712)"><svg viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4C19 4 12 12 12 24c0 8-2 14-4 21 4-1 6-3 7-6-.6 8 .8 16 3.4 23h23.2C43.2 55 44.6 47 44 39c1 3 3 5 7 6-2-7-4-13-4-21C48 12 41 4 30 4z" fill="rgba(58,35,15,.30)"/><ellipse cx="30" cy="29" rx="9.5" ry="11.5" fill="rgba(255,246,232,.70)"/></svg></span><span class="scName">Classic Pixie</span></button></div>
       <label class="lbl">Color</label>
       <div class="swatches" id="cutSw">
         <button class="sw on" data-c="#b5762e" style="background:#b5762e" aria-label="Honey Blonde"></button>
@@ -336,7 +383,8 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <button class="sw" data-c="#151312" style="background:#151312" aria-label="Jet Black"></button>
         <button class="sw" data-c="#7c4a63" style="background:#7c4a63" aria-label="Burgundy"></button>
       </div>
-      <div class="rowbtns"><button class="cta capBtn">Capture this cut</button></div>
+      <p class="foot" id="cutStyleLine">Long Layers · $75 · 1h in the chair</p>
+      <div class="rowbtns"><button class="cta capBtn">Capture this cut</button><button class="cta ghost" id="cutAdd">Add this cut to Look Card</button></div>
     </section>
 
     <!-- NAILS -->
@@ -358,16 +406,18 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <button class="sw" data-c="#1c1a1a" data-n="Jet" style="background:#1c1a1a" aria-label="Jet"></button>
         <button class="sw" data-c="#9fd8c0" data-n="Mint" style="background:#9fd8c0" aria-label="Mint"></button>
         <button class="sw" data-c="#c9803a" data-n="Bronze" style="background:#c9803a" aria-label="Bronze"></button>
-        <input type="color" id="nailCustom" value="#a31621" aria-label="Custom nail color">
+        <button class="sw" data-c="#f3ece2" data-n="Milk White" style="background:#f3ece2" aria-label="Milk White"></button><button class="sw" data-c="#b9a7d9" data-n="Lavender" style="background:#b9a7d9" aria-label="Lavender"></button><button class="sw" data-c="#a8c8e8" data-n="Sky" style="background:#a8c8e8" aria-label="Sky"></button><button class="sw" data-c="#1e6f5c" data-n="Emerald" style="background:#1e6f5c" aria-label="Emerald"></button><button class="sw" data-c="#d4af37" data-n="Gold Chrome" style="background:#d4af37" aria-label="Gold Chrome"></button><button class="sw" data-c="#7c1f2e" data-n="Burgundy" style="background:#7c1f2e" aria-label="Burgundy"></button><input type="color" id="nailCustom" value="#a31621" aria-label="Custom nail color">
       </div>
       <label class="lbl">Finish</label>
-      <div class="pills" id="nailFin"><button class="pill on" data-v="gloss">Gloss</button><button class="pill" data-v="french">French tip</button><button class="pill" data-v="cateye">Cat eye</button><button class="pill" data-v="matte">Matte</button></div>
+      <div class="pills" id="nailFin"><button class="pill on" data-v="gloss">Gloss</button><button class="pill" data-v="matte">Matte</button><button class="pill" data-v="chrome">Chrome</button><button class="pill" data-v="pearl">Pearl</button><button class="pill" data-v="glitter">Glitter</button></div>
+      <label class="lbl">Design (canvas preview)</label>
+      <div class="pills" id="nailDesign"><button class="pill on" data-v="none">None</button><button class="pill" data-v="french">French Tip</button><button class="pill" data-v="aura">Aura Gradient</button><button class="pill" data-v="dots">Dots</button><button class="pill" data-v="florals">Florals</button></div>
       <div class="sect">Inspo strip — tap one to wear it</div>
       <div class="inspostrip">
-        <button class="inspo" data-c="#e57fa1" data-n="Pink Stardust" data-fin="french" style="background:linear-gradient(140deg,#e57fa1,#a31621)"><h4>Pink Stardust</h4><p>French 3D</p></button>
-        <button class="inspo" data-c="#c9803a" data-n="Hong Kong Detail" data-fin="cateye" style="background:linear-gradient(140deg,#3a2c14,#c9803a)"><h4>Hong Kong Detail</h4><p>hand-painted</p></button>
-        <button class="inspo" data-c="#7c1f2e" data-n="Burgundy Dots" data-fin="gloss" style="background:linear-gradient(140deg,#7c1f2e,#e07856)"><h4>Burgundy Dots</h4><p>retro</p></button>
-        <button class="inspo" data-c="#9fd8c0" data-n="Little Retro Florals" data-fin="gloss" style="background:linear-gradient(140deg,#1e4d3d,#9fd8c0)"><h4>Little Retro Florals</h4><p>playful</p></button>
+        <button class="inspo" data-c="#e57fa1" data-n="Pink Stardust" data-fin="gloss" data-design="french" style="background:linear-gradient(140deg,#e57fa1,#a31621)"><h4>Pink Stardust</h4><p>French tip</p></button>
+        <button class="inspo" data-c="#c9803a" data-n="Hong Kong Detail" data-fin="chrome" data-design="none" style="background:linear-gradient(140deg,#3a2c14,#c9803a)"><h4>Hong Kong Detail</h4><p>hand-painted</p></button>
+        <button class="inspo" data-c="#7c1f2e" data-n="Burgundy Dots" data-fin="gloss" data-design="dots" style="background:linear-gradient(140deg,#7c1f2e,#e07856)"><h4>Burgundy Dots</h4><p>retro</p></button>
+        <button class="inspo" data-c="#9fd8c0" data-n="Little Retro Florals" data-fin="gloss" data-design="florals" style="background:linear-gradient(140deg,#1e4d3d,#9fd8c0)"><h4>Little Retro Florals</h4><p>playful</p></button>
       </div>
       <div style="display:flex;justify-content:space-between;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;font-size:13.5px"><span id="nailCap">Almond · Cherry · Gloss — full set</span><b style="color:var(--acc)">$70</b></div>
       <div class="rowbtns"><button class="cta capBtn">Capture this set</button><button class="cta ghost" id="nailAdd">Add set to Look Card · $70</button></div>
@@ -378,6 +428,9 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <div class="roomtitle">Skin Bar</div>
       <div class="roomsub">An appearance reading from your own pixels: tone sampled at cheek and forehead landmark points, plus a glow / shine estimate — and a live touch-up preview.</div>
       <div class="honest"><b>Appearance education only — never a diagnosis.</b> This reading describes how light and color appear on camera. It does not assess skin health and is not medical advice.</div>
+      <div class="sect">Base presets — one tap</div>
+      <div class="pills" id="skinPresets"><button class="pill" data-v="glow">Natural Glow</button><button class="pill" data-v="matte">Soft Matte</button><button class="pill" data-v="dewy">Dewy</button><button class="pill" data-v="glam">Full Glam Base</button></div>
+      <p class="foot" style="margin-top:6px">Presets set the smoothing, glow and warmth below — all live on your own frame, labeled a touch-up preview.</p>
       <div class="sect">Live touch-up — Facetune-style</div>
       <label class="lbl">Smoothing strength (live touch-up preview)</label>
       <input type="range" id="smoothRange" min="0" max="80" value="0">
@@ -443,6 +496,9 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div class="svc in" data-price="180" data-mins="90"><div><h4>Wig install</h4><p>Glueless fit + style finish</p></div><div style="display:flex;align-items:center"><div class="amt"><b>$180</b><span>1h 30m</span></div><button class="addbtn">-</button></div></div>
         <div class="svc in" data-price="65" data-mins="45"><div><h4>Gloss + tone</h4><p>Blend the lace line</p></div><div style="display:flex;align-items:center"><div class="amt"><b>$65</b><span>45m</span></div><button class="addbtn">-</button></div></div>
         <div class="svc" data-price="55" data-mins="30"><div><h4>Cut + finish on you</h4><p>Trim the wig to your face, live</p></div><div style="display:flex;align-items:center"><div class="amt"><b>$55</b><span>30m</span></div><button class="addbtn">+</button></div></div>
+        <div class="svc" data-price="180" data-mins="90"><div><h4 id="colorSvcName">Color service — Honey Blonde · Solid</h4><p>Your Color Lab pick — sample price</p></div><div style="display:flex;align-items:center"><div class="amt"><b id="colorSvcAmt">$180</b><span id="colorSvcTime">1h 30m</span></div><button class="addbtn">+</button></div></div>
+        <div class="svc" data-price="75" data-mins="60"><div><h4 id="styleSvcName">Cut / style — Long Layers</h4><p>Your Wig Room / Cut Studio pick — sample price</p></div><div style="display:flex;align-items:center"><div class="amt"><b id="styleSvcAmt">$75</b><span id="styleSvcTime">1h</span></div><button class="addbtn">+</button></div></div>
+        <div class="svc" data-price="35" data-mins="20"><div><h4 id="mkSvcName">Makeup — Natural</h4><p>Your Makeup Counter pick — sample price</p></div><div style="display:flex;align-items:center"><div class="amt"><b id="mkSvcAmt">$35</b><span id="mkSvcTime">20m</span></div><button class="addbtn">+</button></div></div>
         <div class="svc" data-price="70" data-mins="60"><div><h4>Nails Bar add-on</h4><p>Almond set, salon shades</p></div><div style="display:flex;align-items:center"><div class="amt"><b>$70</b><span>1h</span></div><button class="addbtn">+</button></div></div>
         <div class="svc" data-price="630" data-mins="0"><div><h4>The wig itself</h4><p id="wigLine">The Socialite · 22" · take it home</p></div><div style="display:flex;align-items:center"><div class="amt"><b id="wigAmt">$630</b><span>yours</span></div><button class="addbtn">+</button></div></div>
       </div>
@@ -456,7 +512,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v3 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v4 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -501,13 +557,19 @@ $("#shareBtn").addEventListener("click",async e=>{const txt="My GLAMORA Look Car
 // ---------- Wig catalog / price door (from v2) ----------
 const wigState={style:"The Socialite",base:590,lenAdd:40,len:'22"',shade:"#b5762e",shape:"waves"};
 function wigTotal(){return wigState.base+wigState.lenAdd;}
-function capWig(){$("#doorLabel").textContent=wigState.style+" · "+wigState.len+" · wig only";$("#doorPrice").textContent="$"+wigTotal().toLocaleString();$("#wigLine").textContent=wigState.style+" · "+wigState.len+" · take it home";$("#wigAmt").textContent="$"+wigTotal().toLocaleString();const svcs=$$(".svc");if(svcs[4])svcs[4].dataset.price=wigTotal();calc();}
+function capWig(){$("#doorLabel").textContent=wigState.style+" · "+wigState.len+" · wig only";$("#doorPrice").textContent="$"+wigTotal().toLocaleString();$("#wigLine").textContent=wigState.style+" · "+wigState.len+" · take it home";$("#wigAmt").textContent="$"+wigTotal().toLocaleString();const svcs=$$(".svc");if(svcs[7])svcs[7].dataset.price=wigTotal();calc();}
 function pillGroup(sel,fn){$$(sel+" .pill").forEach(p=>p.addEventListener("click",()=>{$$(sel+" .pill").forEach(x=>x.classList.remove("on"));p.classList.add("on");fn(p);}));}
 function swGroup(sel,fn){$$(sel+" .sw").forEach(p=>p.addEventListener("click",()=>{$$(sel+" .sw").forEach(x=>x.classList.remove("on"));p.classList.add("on");fn(p);}));}
 pillGroup("#wigCatalog",p=>{wigState.style=p.dataset.s;wigState.base=parseInt(p.dataset.p,10);capWig();});
 pillGroup("#wigLens",p=>{wigState.lenAdd=parseInt(p.dataset.add,10);wigState.len=p.textContent.split(" ")[0];capWig();});
-pillGroup("#wigStyles",p=>{wigState.shape=p.dataset.v;syncStylePills(p.dataset.v);redrawPhoto("wig");});
-pillGroup("#cutStyles",p=>{wigState.shape=p.dataset.v;syncStylePills(p.dataset.v);redrawPhoto("wig");});
+function updateStyleSvc(name,price,mins){
+  wigState.styleName=name;wigState.stylePrice=price;wigState.styleMins=mins;
+  const nm=$("#styleSvcName");if(nm){const row=nm.closest(".svc");row.dataset.price=price;row.dataset.mins=mins;nm.textContent="Cut / style — "+name;$("#styleSvcAmt").textContent="$"+price;$("#styleSvcTime").textContent=fmtTime(mins);calc();}
+  const cl=$("#cutStyleLine");if(cl)cl.textContent=name+" · $"+price+" · "+fmtTime(mins)+" in the chair";
+  const wl=$("#wigStyleLine");if(wl)wl.textContent="Style preview: "+name+" · as a cut service $"+price+" · "+fmtTime(mins)+" (add it from Cut Studio)";
+}
+pillGroup("#wigStyles",p=>{wigState.shape=p.dataset.v;syncStylePills(p.dataset.v);updateStyleSvc(p.textContent.trim(),parseInt(p.dataset.p||"60",10),parseInt(p.dataset.t||"45",10));redrawPhoto("wig");});
+pillGroup("#cutStyles",p=>{wigState.shape=p.dataset.v;syncStylePills(p.dataset.v);updateStyleSvc(p.textContent.trim(),parseInt(p.dataset.p||"60",10),parseInt(p.dataset.t||"45",10));redrawPhoto("wig");});
 function syncStylePills(v){$$("#wigStyles .pill, #cutStyles .pill").forEach(x=>x.classList.toggle("on",x.dataset.v===v));}
 swGroup("#wigSw",p=>{wigState.shade=p.dataset.c;redrawPhoto("wig");});
 // ---------- Makeup / color / nails control state ----------
@@ -520,27 +582,37 @@ $("#blushAlpha").addEventListener("input",e=>{mk.blushA=e.target.value/100;redra
 swGroup("#shadowSw",p=>{mk.shadow=p.dataset.c;redrawPhoto("makeup");});
 $("#shadowAlpha").addEventListener("input",e=>{mk.shadowA=e.target.value/100;redrawPhoto("makeup");});
 pillGroup("#linerPills",p=>{mk.liner=p.dataset.v==="on";redrawPhoto("makeup");});
-const hairState={color:"#b5762e",name:"Honey Blonde",alpha:.55,maskOk:null};
-const HAIR_PRICES={"Honey Blonde":180,"Espresso":150,"Copper":210,"Platinum":240,"Jet Black":140,"Burgundy":190};
-swGroup("#hairSw",p=>{hairState.color=p.dataset.c;hairState.name=p.dataset.n;$("#hairCustom").value=p.dataset.c;$("#hairDoorLabel").textContent=p.dataset.n+" · full color service";$("#hairDoorPrice").textContent="$"+(HAIR_PRICES[p.dataset.n]||180);redrawPhoto("color");});
-$("#hairCustom").addEventListener("input",e=>{hairState.color=e.target.value;hairState.name="Custom shade";$("#hairDoorLabel").textContent="Custom shade · full color service";redrawPhoto("color");});
+const hairState={color:"#b5762e",name:"Honey Blonde",alpha:.55,maskOk:null,tech:"solid",price:180,mins:90,segKind:null};
+const TECH_ADD={solid:0,balayage:40,ombre:30,highlights:50},TECH_TIME={solid:0,balayage:30,ombre:20,highlights:40},TECH_LBL={solid:"Solid",balayage:"Balayage",ombre:"Ombré",highlights:"Highlights"};
+function updateColorDoor(){
+  const price=hairState.price+(TECH_ADD[hairState.tech]||0),mins=hairState.mins+(TECH_TIME[hairState.tech]||0);
+  $("#hairDoorLabel").textContent=hairState.name+" · "+TECH_LBL[hairState.tech];
+  $("#hairDoorPrice").textContent="$"+price;
+  const nm=$("#colorSvcName");if(nm){const row=nm.closest(".svc");row.dataset.price=price;row.dataset.mins=mins;nm.textContent="Color service — "+hairState.name+" · "+TECH_LBL[hairState.tech];$("#colorSvcAmt").textContent="$"+price;$("#colorSvcTime").textContent=fmtTime(mins);calc();}
+}
+swGroup("#hairSw",p=>{hairState.color=p.dataset.c;hairState.name=p.dataset.n;hairState.price=parseInt(p.dataset.p||"180",10);hairState.mins=parseInt(p.dataset.t||"90",10);$("#hairCustom").value=p.dataset.c;updateColorDoor();redrawPhoto("color");});
+$("#hairCustom").addEventListener("input",e=>{hairState.color=e.target.value;hairState.name="Custom shade";updateColorDoor();redrawPhoto("color");});
+pillGroup("#hairTech",p=>{hairState.tech=p.dataset.v;updateColorDoor();redrawPhoto("color");});
 $("#hairAlpha").addEventListener("input",e=>{hairState.alpha=e.target.value/100;redrawPhoto("color");});
-const nailState={shape:"almond",color:"#a31621",name:"Cherry",fin:"gloss",sel:"all",perNail:{}};
-function nailCap(){const FN={gloss:"Gloss",french:"French tip",cateye:"Cat eye",matte:"Matte"};
-  let t=nailState.shape[0].toUpperCase()+nailState.shape.slice(1)+" · "+nailState.name+" · "+FN[nailState.fin]+" — full set";
-  const keys=Object.keys(nailState.perNail);if(keys.length){t+=" · Per-nail: "+keys.map(k=>{const o=nailState.perNail[k];return "Nail "+(parseInt(k,10)+1)+" "+(o.name||"")+"/"+FN[o.fin||nailState.fin];}).join(", ");}
+const nailState={shape:"almond",color:"#a31621",name:"Cherry",fin:"gloss",design:"none",sel:"all",perNail:{}};
+function nailCap(){const FN={gloss:"Gloss",matte:"Matte",chrome:"Chrome",pearl:"Pearl",glitter:"Glitter"},DN={none:"no design",french:"French Tip",aura:"Aura Gradient",dots:"Dots",florals:"Florals"};
+  let t=nailState.shape[0].toUpperCase()+nailState.shape.slice(1)+" · "+nailState.name+" · "+FN[nailState.fin]+" · "+DN[nailState.design||"none"]+" — full set";
+  const keys=Object.keys(nailState.perNail);if(keys.length){t+=" · Per-nail: "+keys.map(k=>{const o=nailState.perNail[k];return "Nail "+(parseInt(k,10)+1)+" "+(o.name||"")+"/"+FN[o.fin||nailState.fin]+"/"+DN[o.design||nailState.design||"none"];}).join(", ");}
   $("#nailCap").textContent=t;
   const tgt=$("#nailTarget");if(tgt)tgt.textContent=nailState.sel==="all"?"Painting: ALL nails (tap a nail on the photo, or pick 1-5, to design one nail)":"Painting: NAIL "+(parseInt(nailState.sel,10)+1)+" only — swatches and finishes now change just this nail";}
 pillGroup("#nailShapes",p=>{nailState.shape=p.dataset.v;nailCap();redrawPhoto("nails");});
 pillGroup("#nailFin",p=>{if(nailState.sel==="all"){nailState.fin=p.dataset.v;}
-  else{const cur=nailState.perNail[nailState.sel]||{};nailState.perNail[nailState.sel]={color:cur.color||nailState.color,name:cur.name||nailState.name,fin:p.dataset.v};}
+  else{const cur=nailState.perNail[nailState.sel]||{};nailState.perNail[nailState.sel]={color:cur.color||nailState.color,name:cur.name||nailState.name,fin:p.dataset.v,design:cur.design||nailState.design};}
+  nailCap();redrawPhoto("nails");});
+pillGroup("#nailDesign",p=>{if(nailState.sel==="all"){nailState.design=p.dataset.v;}
+  else{const cur=nailState.perNail[nailState.sel]||{};nailState.perNail[nailState.sel]={color:cur.color||nailState.color,name:cur.name||nailState.name,fin:cur.fin||nailState.fin,design:p.dataset.v};}
   nailCap();redrawPhoto("nails");});
 swGroup("#nailSw",p=>{const c=p.dataset.c,nm=p.dataset.nn||p.dataset.n;$("#nailCustom").value=c;
   if(nailState.sel==="all"){nailState.color=c;nailState.name=nm;}
-  else{const cur=nailState.perNail[nailState.sel]||{};nailState.perNail[nailState.sel]={color:c,name:nm,fin:cur.fin||nailState.fin};}
+  else{const cur=nailState.perNail[nailState.sel]||{};nailState.perNail[nailState.sel]={color:c,name:nm,fin:cur.fin||nailState.fin,design:cur.design||nailState.design};}
   nailCap();redrawPhoto("nails");});
 $("#nailCustom").addEventListener("input",e=>{nailState.color=e.target.value;nailState.name="Custom";nailCap();redrawPhoto("nails");});
-$("#nailAdd").addEventListener("click",e=>{const svc=$$(".svc")[3];if(svc&&!svc.classList.contains("in")){svc.classList.add("in");svc.querySelector(".addbtn").textContent="-";calc();}e.target.textContent="Added — it is on your Look Card";go("s-card");});
+$("#nailAdd").addEventListener("click",e=>{const svc=$$(".svc")[6];if(svc&&!svc.classList.contains("in")){svc.classList.add("in");svc.querySelector(".addbtn").textContent="-";calc();}e.target.textContent="Added — it is on your Look Card";go("s-card");});
 // ---------- MediaPipe engine (on-device, $0, no key) ----------
 const CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 const WASM="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
@@ -548,12 +620,18 @@ const FACE_URL="https://storage.googleapis.com/mediapipe-models/face_landmarker/
 const HAND_URL="https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 const SELFIE_URL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite";
 const HAIRSEG_URL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+const HAIRSEG2_URL="https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/1/hair_segmenter.tflite";
 let vision=null,faceVideo=null,faceImage=null,handVideo=null,handImage=null,segVideo=null,segImage=null,segSelfie=null,enginePromise=null;
 async function makeLandmarkers(mod,FilesetResolver){
   const fileset=await FilesetResolver.forVisionTasks(WASM);
   const mkFace=async mode=>{const opts={baseOptions:{modelAssetPath:FACE_URL,delegate:"GPU"},runningMode:mode,numFaces:1,outputFaceBlendshapes:false};try{return await mod.FaceLandmarker.createFromOptions(fileset,opts);}catch(_){opts.baseOptions.delegate="CPU";return await mod.FaceLandmarker.createFromOptions(fileset,opts);}};
   const mkHand=async mode=>{const opts={baseOptions:{modelAssetPath:HAND_URL,delegate:"GPU"},runningMode:mode,numHands:2};try{return await mod.HandLandmarker.createFromOptions(fileset,opts);}catch(_){opts.baseOptions.delegate="CPU";return await mod.HandLandmarker.createFromOptions(fileset,opts);}};
-  const mkSeg=async mode=>{const opts={baseOptions:{modelAssetPath:HAIRSEG_URL,delegate:"GPU"},runningMode:mode,outputCategoryMask:true,outputConfidenceMasks:false};try{return await mod.ImageSegmenter.createFromOptions(fileset,opts);}catch(_){opts.baseOptions.delegate="CPU";return await mod.ImageSegmenter.createFromOptions(fileset,opts);}};
+  const mkSegFor=async(mode,url,conf)=>{const opts={baseOptions:{modelAssetPath:url,delegate:"GPU"},runningMode:mode,outputCategoryMask:true,outputConfidenceMasks:conf};try{return await mod.ImageSegmenter.createFromOptions(fileset,opts);}catch(_){opts.baseOptions.delegate="CPU";return await mod.ImageSegmenter.createFromOptions(fileset,opts);}};
+  const mkSeg=async mode=>{
+    try{const s=await mkSegFor(mode,HAIRSEG2_URL,true);hairState.segKind="hair";return s;}catch(_){}
+    try{const s=await mkSegFor(mode,HAIRSEG2_URL,false);hairState.segKind="hair";return s;}catch(_){}
+    const s=await mkSegFor(mode,HAIRSEG_URL,false);hairState.segKind="multiclass";return s;
+  };
   faceVideo=await mkFace("VIDEO");faceImage=await mkFace("IMAGE");
   handVideo=await mkHand("VIDEO");handImage=await mkHand("IMAGE");
   try{segVideo=await mkSeg("VIDEO");segImage=await mkSeg("IMAGE");hairState.maskOk=true;}catch(e){hairState.maskOk=false;segVideo=null;segImage=null;}
@@ -562,7 +640,7 @@ async function makeLandmarkers(mod,FilesetResolver){
 }
 function loadEngine(statusFn){
   if(enginePromise)return enginePromise;
-  enginePromise=(async()=>{statusFn("Loading on-device models (MediaPipe) — first load can take a few seconds…");const mod=await import(CDN);await makeLandmarkers(mod,mod.FilesetResolver);statusFn(hairState.maskOk?"Models ready. Hair mask: real segmentation (hair category).":"Models ready. Hair segmenter unavailable on this device — Color Lab uses the labeled guided preview.");return true;})();
+  enginePromise=(async()=>{statusFn("Loading on-device models (MediaPipe) — first load can take a few seconds…");const mod=await import(CDN);await makeLandmarkers(mod,mod.FilesetResolver);statusFn(hairState.maskOk?("Models ready. Hair mask: "+(hairState.segKind==="hair"?"dedicated hair segmenter":"real segmentation (multiclass hair category)")+" — smoothed live, feathered edges."):"Models ready. Hair segmenter unavailable on this device — Color Lab uses the labeled guided preview.");return true;})();
   return enginePromise;
 }
 // Bridge for the engine script below (separate module scope)
@@ -596,28 +674,52 @@ function drawMakeup(ctx,lm,map){
   ctx.fillStyle="rgba(255,255,255,.28)";ctx.beginPath();const c=lm[0];ctx.ellipse(map.X(c.x),map.Y(c.y)+fw*0.012,fw*0.05,fw*0.014,0,0,7);ctx.fill();
 }
 // ---------- WIG / CUT drawing anchored to head landmarks ----------
+const WSH={
+ waves:{m:"blob",len:1.45},beach:{m:"blob",len:1.55,wave:1},sleek:{m:"blob",len:1.5,nx:0.92},
+ hollywood:{m:"blob",len:1.5,endcurl:1},layered:{m:"blob",len:1.08,steps:1},mwaves:{m:"blob",len:1.04,wave:1},
+ lob:{m:"blob",len:0.98},aline:{m:"blob",len:0.92,front:1},bob:{m:"blob",len:0.78},fbob:{m:"blob",len:0.60},
+ medium:{m:"blob",len:1.02},short:{m:"blob",len:0.34},buzz:{m:"blob",len:0.10},pixie:{m:"blob",len:0.16},
+ bangs:{m:"blob",len:1.1,bangs:1},
+ curly:{m:"curls",r:0.16,n:14,rows:5},lcurly:{m:"curls",r:0.21,n:11,rows:4},cfringe:{m:"curls",r:0.17,n:12,rows:4,fringe:1},
+ updo:{m:"cap",buns:[[0,-0.33,0.21],[0.11,-0.24,0.105]]},twist:{m:"cap",buns:[[0.02,-0.32,0.19],[-0.12,-0.22,0.12]]},
+ pony:{m:"cap",tail:1},chignon:{m:"cap",buns:[[0,0.95,0.17]]},
+ braids:{m:"cap",chains:[-1,1]},sbraid:{m:"cap",chains:[1]},crown:{m:"cap",crown:1},fishtail:{m:"cap",chains:[1],thin:1}
+};
 function drawWig(ctx,lm,map){
   const top=lm[10],chin=lm[152],nose=lm[1];
   const cx=map.X(nose.x),topY=map.Y(top.y),chinY=map.Y(chin.y);
   const fw=Math.abs(map.X(lm[454].x)-map.X(lm[234].x)),fh=chinY-topY;
   const ang=Math.atan2(map.Y(lm[263].y)-map.Y(lm[33].y),map.X(lm[263].x)-map.X(lm[33].x));
-  const col=wigState.shade,[r,g,b]=hexRgb(col);
+  const col=wigState.shade;const P=WSH[wigState.shape]||WSH.waves;
   ctx.save();ctx.translate(cx,topY);ctx.rotate(ang);
   const faceHole=()=>{ctx.moveTo(fw*0.44,fh*0.30);ctx.ellipse(0,fh*0.30,fw*0.44,fh*0.52,0,0,7);};
-  const blob=(len)=>{ctx.beginPath();ctx.moveTo(-fw*0.60,len);ctx.bezierCurveTo(-fw*0.66,-fh*0.10,-fw*0.40,-fh*0.30,0,-fh*0.30);ctx.bezierCurveTo(fw*0.40,-fh*0.30,fw*0.66,-fh*0.10,fw*0.60,len);ctx.bezierCurveTo(fw*0.42,fh*0.42,fw*0.50,fh*0.30,fw*0.44,fh*0.30);faceHole();ctx.bezierCurveTo(-fw*0.50,fh*0.30,-fw*0.42,fh*0.42,-fw*0.60,len);ctx.closePath();};
+  const blob=(len,nx)=>{const k=nx||1;ctx.beginPath();ctx.moveTo(-fw*0.60*k,len);ctx.bezierCurveTo(-fw*0.66*k,-fh*0.10,-fw*0.40*k,-fh*0.30,0,-fh*0.30);ctx.bezierCurveTo(fw*0.40*k,-fh*0.30,fw*0.66*k,-fh*0.10,fw*0.60*k,len);ctx.bezierCurveTo(fw*0.42*k,fh*0.42,fw*0.50*k,fh*0.30,fw*0.44,fh*0.30);faceHole();ctx.bezierCurveTo(-fw*0.50*k,fh*0.30,-fw*0.42*k,fh*0.42,-fw*0.60*k,len);ctx.closePath();};
   ctx.fillStyle=col;
-  if(wigState.shape==="waves"){blob(fh*1.45);ctx.fill("evenodd");}
-  else if(wigState.shape==="bob"){blob(fh*0.78);ctx.fill("evenodd");}
-  else if(wigState.shape==="pixie"){blob(fh*0.16);ctx.fill("evenodd");}
-  else if(wigState.shape==="bangs"){blob(fh*1.1);ctx.fill("evenodd");ctx.beginPath();ctx.moveTo(-fw*0.46,-fh*0.02);ctx.quadraticCurveTo(0,fh*0.16,fw*0.46,-fh*0.02);ctx.lineTo(fw*0.46,-fh*0.22);ctx.quadraticCurveTo(0,-fh*0.34,-fw*0.46,-fh*0.22);ctx.closePath();ctx.fill();}
-  else if(wigState.shape==="curly"){ctx.beginPath();faceHole();for(let a=0;a<14;a++){const t=a/14*Math.PI*2;const x=Math.cos(t)*fw*0.52,y=-fh*0.02+Math.sin(t)*fh*0.30-(t>Math.PI?fh*0.1:0);ctx.moveTo(x+fw*0.16,y);ctx.arc(x,y,fw*0.16,0,7);}for(let a=0;a<5;a++){const y=fh*(0.25+a*0.16);[-1,1].forEach(sgn=>{ctx.moveTo(sgn*fw*0.56+fw*0.14,y);ctx.arc(sgn*fw*0.56,y,fw*0.14,0,7);});}ctx.fill("evenodd");}
-  else if(wigState.shape==="medium"){blob(fh*1.02);ctx.fill("evenodd");}
-  else if(wigState.shape==="short"){blob(fh*0.34);ctx.fill("evenodd");}
-  else if(wigState.shape==="updo"){blob(fh*0.10);ctx.fill("evenodd");ctx.beginPath();ctx.arc(0,-fh*0.33,fw*0.21,0,7);ctx.fill();ctx.beginPath();ctx.arc(fw*0.11,-fh*0.24,fw*0.105,0,7);ctx.fill();}
-  else if(wigState.shape==="braids"){blob(fh*0.22);ctx.fill("evenodd");[-1,1].forEach(sgn=>{for(let i=0;i<6;i++){const yy=fh*(0.06+i*0.17),xx=sgn*fw*(0.53+(i%2?0.03:-0.01));ctx.beginPath();ctx.arc(xx,yy,fw*0.088,0,7);ctx.fill();}});}
-  ctx.strokeStyle=`rgba(255,255,255,.20)`;ctx.lineWidth=Math.max(1,fw*0.008);
-  for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*fw*0.13,-fh*0.24);ctx.quadraticCurveTo(i*fw*0.16,fh*0.3,i*fw*0.12,wigState.shape==="pixie"?fh*0.1:fh*0.8);ctx.stroke();}
-  ctx.strokeStyle=`rgba(0,0,0,.18)`;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*fw*0.17,-fh*0.2);ctx.quadraticCurveTo(i*fw*0.2,fh*0.3,i*fw*0.16,fh*0.7);ctx.stroke();}
+  if(P.m==="blob"){
+    blob(fh*P.len,P.nx);ctx.fill("evenodd");
+    if(P.bangs){ctx.beginPath();ctx.moveTo(-fw*0.46,-fh*0.02);ctx.quadraticCurveTo(0,fh*0.16,fw*0.46,-fh*0.02);ctx.lineTo(fw*0.46,-fh*0.22);ctx.quadraticCurveTo(0,-fh*0.34,-fw*0.46,-fh*0.22);ctx.closePath();ctx.fill();}
+    if(P.front){[-1,1].forEach(sgn=>{ctx.beginPath();ctx.moveTo(sgn*fw*0.40,-fh*0.05);ctx.quadraticCurveTo(sgn*fw*0.52,fh*0.45,sgn*fw*0.44,fh*1.02);ctx.lineTo(sgn*fw*0.30,fh*1.02);ctx.quadraticCurveTo(sgn*fw*0.36,fh*0.4,sgn*fw*0.28,-fh*0.02);ctx.closePath();ctx.fill();});}
+    if(P.endcurl){[-1,1].forEach(sgn=>{for(let ci=0;ci<3;ci++){ctx.beginPath();ctx.arc(sgn*fw*(0.34+ci*0.10),fh*(1.30+ci*0.05),fw*0.11,0,7);ctx.fill();}});}
+    if(P.steps){ctx.strokeStyle="rgba(0,0,0,.16)";ctx.lineWidth=Math.max(1,fw*0.01);[0.45,0.7,0.92].forEach(f=>{ctx.beginPath();ctx.moveTo(-fw*0.55,fh*f);ctx.quadraticCurveTo(0,fh*(f+0.10),fw*0.55,fh*f);ctx.stroke();});ctx.fillStyle=col;}
+    ctx.strokeStyle="rgba(255,255,255,.20)";ctx.lineWidth=Math.max(1,fw*0.008);
+    for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*fw*0.13,-fh*0.24);if(P.wave){ctx.bezierCurveTo(i*fw*0.20,fh*0.25,i*fw*0.05,fh*0.6,i*fw*0.13,fh*Math.min(1.35,P.len-0.08));}else{ctx.quadraticCurveTo(i*fw*0.16,fh*0.3,i*fw*0.12,fh*Math.min(0.85,P.len-0.05));}ctx.stroke();}
+    ctx.strokeStyle="rgba(0,0,0,.18)";for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*fw*0.17,-fh*0.2);ctx.quadraticCurveTo(i*fw*0.2,fh*0.3,i*fw*0.16,fh*Math.min(0.8,Math.max(0.1,P.len-0.15)));ctx.stroke();}
+  }
+  else if(P.m==="curls"){
+    ctx.beginPath();faceHole();
+    for(let a=0;a<P.n;a++){const t=a/P.n*Math.PI*2;const x=Math.cos(t)*fw*0.52,y=-fh*0.02+Math.sin(t)*fh*0.30-(t>Math.PI?fh*0.1:0);ctx.moveTo(x+fw*P.r,y);ctx.arc(x,y,fw*P.r,0,7);}
+    for(let a=0;a<P.rows;a++){const y=fh*(0.25+a*0.16);[-1,1].forEach(sgn=>{ctx.moveTo(sgn*fw*0.56+fw*P.r*0.85,y);ctx.arc(sgn*fw*0.56,y,fw*P.r*0.85,0,7);});}
+    ctx.fill("evenodd");
+    if(P.fringe){for(let a=0;a<5;a++){const x=-fw*0.36+a*fw*0.18;ctx.beginPath();ctx.arc(x,-fh*0.06,fw*0.085,0,7);ctx.fill();}}
+  }
+  else{
+    if(P.buns)P.buns.forEach(bn=>{if(bn[1]>0.4){ctx.beginPath();ctx.arc(bn[0]*fw,fh*bn[1],fw*bn[2],0,7);ctx.fill();}});
+    blob(fh*0.14);ctx.fill("evenodd");
+    if(P.buns)P.buns.forEach(bn=>{if(bn[1]<=0.4){ctx.beginPath();ctx.arc(bn[0]*fw,fh*bn[1],fw*bn[2],0,7);ctx.fill();}});
+    if(P.tail){for(let i=0;i<7;i++){const yy=-fh*0.18+i*fh*0.19,xx=fw*(0.52+Math.sin(i*0.7)*0.03);ctx.beginPath();ctx.arc(xx,yy,fw*(0.13-i*0.008),0,7);ctx.fill();}}
+    if(P.chains)P.chains.forEach(sgn=>{const n=P.thin?8:6,r=P.thin?0.062:0.088;for(let i=0;i<n;i++){const yy=fh*(0.06+i*(P.thin?0.13:0.17)),xx=sgn*fw*(0.53+(i%2?0.03:-0.01));ctx.beginPath();ctx.arc(xx,yy,fw*r,0,7);ctx.fill();}});
+    if(P.crown){for(let a=0;a<7;a++){const t=Math.PI*(0.08+0.84*a/6);const x=Math.cos(t)*fw*0.47,y=-fh*0.16-Math.sin(t)*fh*0.13;ctx.beginPath();ctx.arc(x,y,fw*0.075,0,7);ctx.fill();}}
+  }
   ctx.restore();
   ctx.fillStyle="rgba(0,0,0,.55)";ctx.font="11px sans-serif";ctx.fillText("Live preview — shaped overlay anchored to your head landmarks",10,18);
 }
@@ -643,25 +745,80 @@ function drawNails(ctx,hands,map){
       else if(nailState.shape==="coffin"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0.30),d=pt(1,-0.30);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();}
       else if(nailState.shape==="stiletto"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1.05,0);ctx.moveTo(...a);ctx.quadraticCurveTo(...pt(0.6,0.42),...c);ctx.quadraticCurveTo(...pt(0.6,-0.42),...a);ctx.closePath();}
       else{let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0);ctx.moveTo(...a);ctx.quadraticCurveTo(...pt(0.55,0.55),...c);ctx.quadraticCurveTo(...pt(0.55,-0.55),...a);ctx.quadraticCurveTo(...pt(0,-0.2),...b);ctx.closePath();}
-      ctx.fillStyle=nCol;ctx.globalAlpha=nFin==="matte"?0.88:0.96;ctx.fill();ctx.globalAlpha=1;
+      const nDes=_pn?(_pn.design||nailState.design):nailState.design;
+      const mixW=(hex,f)=>{const c2=hexRgb(hex);return "rgb("+Math.round(c2[0]+(255-c2[0])*f)+","+Math.round(c2[1]+(255-c2[1])*f)+","+Math.round(c2[2]+(255-c2[2])*f)+")";};
+      const mixK=(hex,f)=>{const c2=hexRgb(hex);return "rgb("+Math.round(c2[0]*(1-f))+","+Math.round(c2[1]*(1-f))+","+Math.round(c2[2]*(1-f))+")";};
+      if(nDes==="aura"){const c0=pt(0.45,0);const gr=ctx.createRadialGradient(c0[0],c0[1],1,c0[0],c0[1],L*0.75);gr.addColorStop(0,mixW(nCol,0.55));gr.addColorStop(1,nCol);ctx.fillStyle=gr;}
+      else if(nFin==="chrome"){const a0=pt(0,-0.5),a1=pt(0,0.5);const gr=ctx.createLinearGradient(a0[0],a0[1],a1[0],a1[1]);gr.addColorStop(0,mixW(nCol,0.8));gr.addColorStop(0.45,nCol);gr.addColorStop(0.62,mixW(nCol,0.65));gr.addColorStop(1,mixK(nCol,0.3));ctx.fillStyle=gr;}
+      else ctx.fillStyle=nCol;
+      ctx.globalAlpha=nFin==="matte"?0.9:0.96;ctx.fill();ctx.globalAlpha=1;
       ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=1;ctx.stroke();
-      if(nFin==="french"){ctx.beginPath();const a=pt(0.78,-0.42),b=pt(0.78,0.42),c=pt(1,0.2),d=pt(1,-0.2);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle="#fff5ee";ctx.fill();}
-      if(nFin==="cateye"){ctx.beginPath();const a=pt(0.1,-0.18),b=pt(0.1,0.05),c=pt(0.95,0.30),d=pt(0.95,0.05);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle="rgba(255,255,255,.5)";ctx.fill();}
-      if(nFin==="gloss"){ctx.beginPath();const s=pt(0.3,-0.18);ctx.ellipse(s[0],s[1],W*0.09,L*0.16,Math.atan2(dy,dx),0,7);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();}
+      if(nFin==="pearl"){ctx.fillStyle="rgba(255,244,250,.30)";ctx.fill();}
+      if(nFin==="glitter"){ctx.save();ctx.clip();const seed=(Math.round(map.X(tip.x))+Math.round(map.Y(tip.y)))%97;for(let gi=0;gi<16;gi++){const fr1=((Math.sin(seed*12.9+gi*78.2)*43758.5)%1+1)%1,fr2=((Math.cos(seed*7.7+gi*34.5)*12543.8)%1+1)%1;const gp=pt(0.08+fr1*0.85,(fr2-0.5)*0.8);ctx.beginPath();ctx.arc(gp[0],gp[1],Math.max(0.7,W*0.045),0,7);ctx.fillStyle=gi%3?"rgba(255,230,170,.9)":"rgba(255,255,255,.9)";ctx.fill();}ctx.restore();}
+      if(nDes==="french"){ctx.beginPath();const a=pt(0.78,-0.42),b=pt(0.78,0.42),c=pt(1,0.2),d=pt(1,-0.2);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle="#fff5ee";ctx.fill();}
+      if(nDes==="dots"){ctx.fillStyle="#fff6ea";[[0.35,0],[0.58,0.16],[0.58,-0.16],[0.8,0]].forEach(dp=>{const dq=pt(dp[0],dp[1]);ctx.beginPath();ctx.arc(dq[0],dq[1],Math.max(0.8,W*0.07),0,7);ctx.fill();});}
+      if(nDes==="florals"){const fc=pt(0.32,0);for(let pi=0;pi<5;pi++){const an=pi/5*Math.PI*2;ctx.beginPath();ctx.arc(fc[0]+Math.cos(an)*W*0.10,fc[1]+Math.sin(an)*W*0.10,Math.max(0.8,W*0.085),0,7);ctx.fillStyle="#fdf3f6";ctx.fill();}ctx.beginPath();ctx.arc(fc[0],fc[1],Math.max(0.7,W*0.06),0,7);ctx.fillStyle="#e9c886";ctx.fill();}
+      if(nFin==="gloss"||nFin==="chrome"){ctx.beginPath();const s=pt(0.3,-0.18);ctx.ellipse(s[0],s[1],W*0.09,L*0.16,Math.atan2(dy,dx),0,7);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();}
     });
   });
 }
 // ---------- HAIR MASK tint (real segmentation) + honest guided fallback ----------
 const hairSrc=document.createElement("canvas"),hairOut=document.createElement("canvas");
+let smMask=null,smMW=0,smMH=0;
+function extractHairConf(segResult){
+  if(!segResult)return null;
+  const cms=segResult.confidenceMasks;
+  if(cms&&cms.length){
+    let best=null,bestMean=Infinity;
+    for(const m of cms){const a=m.getAsFloat32Array();let s=0,n=0;for(let i=0;i<a.length;i+=5){s+=a[i];n++;}const mean=s/(n||1);if(mean<bestMean){bestMean=mean;best={a,w:m.width,h:m.height};}}
+    if(best&&bestMean<0.98)return{conf:best.a,mw:best.w,mh:best.h};
+  }
+  const cm=segResult.categoryMask;
+  if(cm){const data=cm.getAsUint8Array();let has1=false,maxv=0;for(let i=0;i<data.length;i++){if(data[i]===1)has1=true;if(data[i]>maxv)maxv=data[i];}
+    const hv=has1?1:maxv;
+    if(hv>0){const conf=new Float32Array(data.length);for(let i=0;i<data.length;i++)conf[i]=data[i]===hv?1:0;return{conf,mw:cm.width,mh:cm.height};}}
+  return null;
+}
+function techFactor(tech,x,y,box){
+  if(!box||tech==="solid")return 1;
+  const relY=(y-box.t)/Math.max(1,(box.b-box.t));
+  if(tech==="balayage"){const f=(relY-0.30)/0.45;return f<0?0:f>1?1:f;}
+  if(tech==="ombre"){const f=(relY-0.34)/0.30;return f<0?0:f>1?1:f;}
+  if(tech==="highlights"){const s=0.5+0.5*Math.sin(x*0.42+Math.sin(y*0.02)*2.0);return 0.25+0.75*s*s;}
+  return 1;
+}
 function applyHairMask(ctx,source,srcW,srcH,segResult,map){
-  const mask=segResult&&segResult.categoryMask;
-  if(!mask||hairState.maskOk!==true)return false;
-  const mw=mask.width,mh=mask.height,data=mask.getAsUint8Array();
-  hairSrc.width=mw;hairSrc.height=mh;hairSrc.getContext("2d").drawImage(source,0,0,mw,mh);
-  const srcData=hairSrc.getContext("2d").getImageData(0,0,mw,mh);
+  if(hairState.maskOk!==true)return false;
+  const ext=extractHairConf(segResult);if(!ext)return false;
+  const conf=ext.conf,mw=ext.mw,mh=ext.mh;
+  if(!smMask||smMW!==mw||smMH!==mh){smMask=new Float32Array(conf);smMW=mw;smMH=mh;}
+  else{const A=0.45;for(let i=0;i<conf.length;i++)smMask[i]+=(conf[i]-smMask[i])*A;}
+  const bl=new Float32Array(smMask.length);
+  for(let y=0;y<mh;y++){const yu=y>0?y-1:0,yd=y<mh-1?y+1:mh-1;
+    for(let x=0;x<mw;x++){const xl=x>0?x-1:0,xr=x<mw-1?x+1:mw-1;
+      bl[y*mw+x]=(smMask[yu*mw+xl]+smMask[yu*mw+x]+smMask[yu*mw+xr]+smMask[y*mw+xl]+smMask[y*mw+x]+smMask[y*mw+xr]+smMask[yd*mw+xl]+smMask[yd*mw+x]+smMask[yd*mw+xr])/9;}}
+  let bt=mh,bb=-1,blf=mw,brg=-1;
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){if(bl[y*mw+x]>0.25){if(y<bt)bt=y;if(y>bb)bb=y;if(x<blf)blf=x;if(x>brg)brg=x;}}
+  const box=bb>=0?{t:bt,b:bb,l:blf,r:brg}:null;
+  hairSrc.width=mw;hairSrc.height=mh;const sctx2=hairSrc.getContext("2d");sctx2.drawImage(source,0,0,mw,mh);
+  const srcData=sctx2.getImageData(0,0,mw,mh);
   hairOut.width=mw;hairOut.height=mh;const octx=hairOut.getContext("2d");const out=octx.createImageData(mw,mh);
-  const[tr,tg,tb]=hexRgb(hairState.color),a=hairState.alpha;
-  for(let i=0;i<data.length;i++){if(data[i]===1){const j=i*4;out.data[j]=srcData.data[j]*(1-a)+tr*a;out.data[j+1]=srcData.data[j+1]*(1-a)+tg*a;out.data[j+2]=srcData.data[j+2]*(1-a)+tb*a;out.data[j+3]=255;}}
+  const tc=hexRgb(hairState.color),tr=tc[0],tg=tc[1],tb=tc[2];
+  const Lt=(0.2126*tr+0.7152*tg+0.0722*tb)/255;
+  const s=hairState.alpha,tech=hairState.tech||"solid";
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
+    const i=y*mw+x,m=bl[i];if(m<0.10)continue;
+    const am=Math.min(1,(m-0.10)/0.5);if(am<=0.01)continue;
+    const tf=techFactor(tech,x,y,box);const a=s*tf;if(a<=0.01)continue;
+    const j=i*4;const sr=srcData.data[j]/255,sg=srcData.data[j+1]/255,sb=srcData.data[j+2]/255;
+    const L=0.2126*sr+0.7152*sg+0.0722*sb;
+    let orr,ogg,obb;
+    if(Lt<L){const d=Math.max(L,Lt*0.6,0.04);orr=sr*(tr/255)/d;ogg=sg*(tg/255)/d;obb=sb*(tb/255)/d;}
+    else{orr=1-(1-sr)*(1-tr/255);ogg=1-(1-sg)*(1-tg/255);obb=1-(1-sb)*(1-tb/255);}
+    orr=sr+(Math.min(1,orr)-sr)*a;ogg=sg+(Math.min(1,ogg)-sg)*a;obb=sb+(Math.min(1,obb)-sb)*a;
+    out.data[j]=Math.round(orr*255);out.data[j+1]=Math.round(ogg*255);out.data[j+2]=Math.round(obb*255);
+    out.data[j+3]=Math.round(255*am);
+  }
   octx.putImageData(out,0,0);
   ctx.drawImage(hairOut,map.dx,map.dy,map.dw,map.dh);
   return true;
@@ -677,7 +834,7 @@ function drawGuidedHair(ctx,lm,map){
 const FACE_OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
 const smCanvas=document.createElement("canvas");
 function drawSkinSmooth(ctx,source,srcW,srcH,lm,map){
-  const s=(window.V2&&window.V2.skin)?window.V2.skin.smooth:0; if(!s||s<=0)return;
+  const sk=(window.V2&&window.V2.skin)?window.V2.skin:{}; const s=sk.smooth||0; if(s<=0&&!(sk.glow>0)&&!(sk.warmth>0))return;
   const w=Math.max(2,Math.round(srcW/3)),h=Math.max(2,Math.round(srcH/3));
   smCanvas.width=w;smCanvas.height=h;const sc=smCanvas.getContext("2d");
   try{sc.filter="blur(7px)";}catch(_){}
@@ -685,6 +842,8 @@ function drawSkinSmooth(ctx,source,srcW,srcH,lm,map){
   try{sc.filter="none";}catch(_){}
   ctx.save();pathFrom(ctx,lm,FACE_OVAL,map);ctx.clip();
   ctx.globalAlpha=Math.min(0.85,s);ctx.drawImage(smCanvas,map.dx,map.dy,map.dw,map.dh);
+  if(sk.warmth>0){ctx.globalAlpha=1;ctx.fillStyle="rgba(255,176,102,"+(sk.warmth*0.55).toFixed(3)+")";ctx.fillRect(map.dx,map.dy,map.dw,map.dh);}
+  if(sk.glow>0){ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=Math.min(0.8,sk.glow);ctx.drawImage(smCanvas,map.dx,map.dy,map.dw,map.dh);ctx.globalCompositeOperation="source-over";}
   ctx.restore();ctx.globalAlpha=1;
 }
 // ---------- SKIN sampling ----------
@@ -711,18 +870,22 @@ window.STAGE={drawMakeup,drawWig,drawNails,applyHairMask,drawGuidedHair,sampleSk
 <script type="module">
 
 // ---------- GLAMORA v2 shared state + new-feature wiring ----------
-window.V2={vibe:"none",split:{makeup:false,color:false},splitX:0.5,skin:{smooth:0}};
+window.V2={vibe:"none",split:{makeup:false,color:false},splitX:0.5,skin:{smooth:0,glow:0,warmth:0}};
 (function(){
 const {mk,hairState,nailState,wigState,calc,$,$$}=window.G;
 const redraw=()=>{if(window.__redrawPhoto)window.__redrawPhoto();};
-const FN={gloss:"Gloss",french:"French tip",cateye:"Cat eye",matte:"Matte"};
-function nailCapRefresh(){const el=$("#nailCap");if(!el)return;let t=nailState.shape[0].toUpperCase()+nailState.shape.slice(1)+" · "+nailState.name+" · "+FN[nailState.fin]+" — full set";const keys=Object.keys(nailState.perNail);if(keys.length)t+=" · Per-nail: "+keys.map(k=>{const o=nailState.perNail[k];return "Nail "+(parseInt(k,10)+1)+" "+(o.name||"")+"/"+FN[o.fin||nailState.fin];}).join(", ");el.textContent=t;const tgt=$("#nailTarget");if(tgt)tgt.textContent=nailState.sel==="all"?"Painting: ALL nails (tap a nail on the photo, or pick 1-5, to design one nail)":"Painting: NAIL "+(parseInt(nailState.sel,10)+1)+" only — swatches and finishes now change just this nail";}
+const FN={gloss:"Gloss",matte:"Matte",chrome:"Chrome",pearl:"Pearl",glitter:"Glitter"},DN={none:"no design",french:"French Tip",aura:"Aura Gradient",dots:"Dots",florals:"Florals"};
+function nailCapRefresh(){const el=$("#nailCap");if(!el)return;let t=nailState.shape[0].toUpperCase()+nailState.shape.slice(1)+" · "+nailState.name+" · "+FN[nailState.fin]+" · "+DN[nailState.design||"none"]+" — full set";const keys=Object.keys(nailState.perNail);if(keys.length)t+=" · Per-nail: "+keys.map(k=>{const o=nailState.perNail[k];return "Nail "+(parseInt(k,10)+1)+" "+(o.name||"")+"/"+FN[o.fin||nailState.fin]+"/"+DN[o.design||nailState.design||"none"];}).join(", ");el.textContent=t;const tgt=$("#nailTarget");if(tgt)tgt.textContent=nailState.sel==="all"?"Painting: ALL nails (tap a nail on the photo, or pick 1-5, to design one nail)":"Painting: NAIL "+(parseInt(nailState.sel,10)+1)+" only — swatches and finishes now change just this nail";}
 // ----- 1) Named makeovers (FaceApp-style) x strength 1-4 -----
 const LOOKS={
  "Natural":{lip:"#a35b3f",lipA:.30,blush:"#e07856",blushA:.20,shadow:"#b87333",shadowA:.14,liner:false},
  "Soft Glam":{lip:"#b44a5a",lipA:.55,blush:"#d4708e",blushA:.34,shadow:"#b87333",shadowA:.30,liner:true},
  "Gala":{lip:"#a31621",lipA:.85,blush:"#b4552d",blushA:.40,shadow:"#4b3226",shadowA:.48,liner:true},
- "Editorial":{lip:"#7c2d4e",lipA:.75,blush:"#9a6a7d",blushA:.26,shadow:"#7c4a63",shadowA:.55,liner:true}};
+ "Editorial":{lip:"#7c2d4e",lipA:.75,blush:"#9a6a7d",blushA:.26,shadow:"#7c4a63",shadowA:.55,liner:true},
+ "Bronze Goddess":{lip:"#8a4b2f",lipA:.50,blush:"#c9803a",blushA:.42,shadow:"#b87333",shadowA:.45,liner:true},
+ "Berry Chic":{lip:"#7c1f3a",lipA:.70,blush:"#a03a5c",blushA:.30,shadow:"#7d5a78",shadowA:.30,liner:true},
+ "Smokey Night":{lip:"#9a6a52",lipA:.45,blush:"#b4552d",blushA:.25,shadow:"#3c4147",shadowA:.60,liner:true},
+ "Fresh No-Makeup":{lip:"#c98a6a",lipA:.18,blush:"#e5989b",blushA:.15,shadow:"#d9b98a",shadowA:.08,liner:false}};
 let curLook="Natural",curStr=2;
 function applyLook(){
   const L=LOOKS[curLook],f=[0.45,0.7,1,1.3][curStr-1],cl=v=>Math.min(.95,v);
@@ -734,6 +897,9 @@ function applyLook(){
   $$("#shadowSw .sw").forEach(x=>x.classList.toggle("on",x.dataset.c===L.shadow));
   $$("#linerPills .pill").forEach(x=>x.classList.toggle("on",(x.dataset.v==="on")===L.liner));
   $("#lookNote").textContent=curLook+" at strength "+curStr+" — preset combo (lip "+L.lip+", blush, shadow, liner "+(L.liner?"on":"off")+") applied live to your landmarks. Fine-tune any slider below and it is yours.";
+  const LP={"Natural":[35,20],"Soft Glam":[55,35],"Gala":[75,50],"Editorial":[85,55],"Bronze Goddess":[65,40],"Berry Chic":[60,40],"Smokey Night":[70,45],"Fresh No-Makeup":[30,15]}[curLook];
+  const mkn=$("#mkSvcName");
+  if(LP&&mkn){const row=mkn.closest(".svc");row.dataset.price=LP[0];row.dataset.mins=LP[1];mkn.textContent="Makeup — "+curLook;$("#mkSvcAmt").textContent="$"+LP[0];$("#mkSvcTime").textContent=LP[1]>=60?Math.floor(LP[1]/60)+"h "+(LP[1]%60?LP[1]%60+"m":""):LP[1]+"m";calc();}
   redraw();
 }
 $$("#lookPills .pill").forEach(p=>p.addEventListener("click",()=>{$$("#lookPills .pill").forEach(x=>x.classList.remove("on"));p.classList.add("on");curLook=p.dataset.look;applyLook();}));
@@ -775,13 +941,19 @@ $$("#nailSel .pill").forEach(p=>p.addEventListener("click",()=>{
 }));
 window.__nailSelect=k=>{nailState.sel=String(k);$$("#nailSel .pill").forEach(x=>x.classList.toggle("on",x.dataset.n===String(k)));nailCapRefresh();redraw();};
 $$(".inspo").forEach(card=>card.addEventListener("click",()=>{
-  const c=card.dataset.c,nm=card.dataset.n,fin=card.dataset.fin;
-  if(nailState.sel==="all"){nailState.color=c;nailState.name=nm;nailState.fin=fin;$("#nailCustom").value=c;$$("#nailFin .pill").forEach(x=>x.classList.toggle("on",x.dataset.v===fin));$$("#nailSw .sw").forEach(x=>x.classList.toggle("on",x.dataset.c===c));}
-  else{nailState.perNail[nailState.sel]={color:c,name:nm,fin};}
+  const c=card.dataset.c,nm=card.dataset.n,fin=card.dataset.fin,des=card.dataset.design||"none";
+  if(nailState.sel==="all"){nailState.color=c;nailState.name=nm;nailState.fin=fin;nailState.design=des;$("#nailCustom").value=c;$$("#nailFin .pill").forEach(x=>x.classList.toggle("on",x.dataset.v===fin));$$("#nailDesign .pill").forEach(x=>x.classList.toggle("on",x.dataset.v===des));$$("#nailSw .sw").forEach(x=>x.classList.toggle("on",x.dataset.c===c));}
+  else{nailState.perNail[nailState.sel]={color:c,name:nm,fin,design:des};}
   nailCapRefresh();redraw();
 }));
 // ----- Skin smoothing slider -----
 $("#smoothRange").addEventListener("input",e=>{window.V2.skin.smooth=e.target.value/100;redraw();});
+const SKINP={glow:{s:.25,g:.35,w:.10},matte:{s:.40,g:0,w:0},dewy:{s:.30,g:.60,w:.06},glam:{s:.62,g:.25,w:.12}};
+$$("#skinPresets .pill").forEach(p=>p.addEventListener("click",()=>{$$("#skinPresets .pill").forEach(x=>x.classList.remove("on"));p.classList.add("on");const P=SKINP[p.dataset.v];window.V2.skin.smooth=P.s;window.V2.skin.glow=P.g;window.V2.skin.warmth=P.w;$("#smoothRange").value=Math.round(P.s*100);redraw();}));
+function addSvcById(id,btn){const h=document.getElementById(id);if(!h)return;const s=h.closest(".svc");if(s&&!s.classList.contains("in")){s.classList.add("in");s.querySelector(".addbtn").textContent="-";calc();}btn.textContent="Added — it is on your Look Card";}
+const caBtn=$("#colorAdd");if(caBtn)caBtn.addEventListener("click",()=>addSvcById("colorSvcName",caBtn));
+const ctBtn=$("#cutAdd");if(ctBtn)ctBtn.addEventListener("click",()=>addSvcById("styleSvcName",ctBtn));
+const mkBtn=$("#mkAdd");if(mkBtn)mkBtn.addEventListener("click",()=>addSvcById("mkSvcName",mkBtn));
 // ----- Live split toggles -----
 $("#splitMakeup").addEventListener("change",e=>{window.V2.split.makeup=e.target.checked;redraw();});
 $("#splitColor").addEventListener("change",e=>{window.V2.split.color=e.target.checked;redraw();});
@@ -797,7 +969,7 @@ $("#inspoX").addEventListener("click",()=>{$("#inspoThumb").classList.add("hidde
 // ----- BUY IT / BOOK IT (demo) -----
 function setSvc(idx,on){const s=$$(".svc")[idx];if(!s)return;if(on&&!s.classList.contains("in")){s.classList.add("in");s.querySelector(".addbtn").textContent="-";}if(!on&&s.classList.contains("in")){s.classList.remove("in");s.querySelector(".addbtn").textContent="+";}calc();}
 $("#buyBtn").addEventListener("click",()=>{
-  setSvc(4,true);
+  setSvc(7,true);
   const total=wigState.base+wigState.lenAdd;
   $("#buyBookNote").innerHTML="<b>BUY IT (demo):</b> products for this look added to your route — "+wigState.style+" wig · "+wigState.len+" ($"+total.toLocaleString()+"). Shades in this demo are salon-service shades; nothing charges, sample catalog.";
 });
@@ -1087,10 +1259,10 @@ setModeUI();
 </script>
 
 <script>
-/* GLAMORA v3 restyle wiring (additive only — all v2 scripts above are untouched):
-   - Wig/Cut style cards mirror the style tab pills: tapping a card clicks the matching
-     pill (same handler, same state); card .on state is re-synced after any tab/card tap.
-   - Color Lab category tabs filter the hair swatches by their data-cat (tap again to clear). */
+/* GLAMORA v4 additive wiring:
+   - Wig/Cut style cards mirror the style pills (tap card = tap pill, same handler/state).
+   - Wig/Cut family tabs filter pills + cards by data-cat; picking a family selects its first style.
+   - Color Lab family tabs filter the hair swatches by data-cat (tap again to clear). */
 (function(){
   var q=function(s){return document.querySelector(s)}, qa=function(s){return Array.from(document.querySelectorAll(s))};
   function syncCards(){
@@ -1103,7 +1275,7 @@ setModeUI();
     card.addEventListener("click",function(){
       var group=card.closest(".sheetpage").querySelector("#wigStyles,#cutStyles");
       if(!group)return;
-      var pill=group.querySelector('.pill[data-v="'+card.dataset.v+'"]');
+      var pill=group.querySelector('.pill[data-v="'+card.dataset.v+'"][data-cat="'+card.dataset.cat+'"]')||group.querySelector('.pill[data-v="'+card.dataset.v+'"]');
       if(pill)pill.click();
       syncCards();
     });
@@ -1123,7 +1295,32 @@ setModeUI();
       });
     });
   });
+  function styleFilter(page,cat){
+    page.querySelectorAll("#wigStyles .pill,#cutStyles .pill").forEach(function(p){
+      p.style.display=(p.dataset.cat===cat)?"":"none";
+    });
+    page.querySelectorAll(".stylecard").forEach(function(c){
+      c.style.display=(c.dataset.cat===cat)?"":"none";
+    });
+    var first=page.querySelector('#wigStyles .pill[data-cat="'+cat+'"],#cutStyles .pill[data-cat="'+cat+'"]');
+    if(first&&!first.classList.contains("on"))first.click();
+    syncCards();
+  }
+  qa(".sheetpage").forEach(function(page){
+    var cats=page.querySelector("#wigCats,#cutCats");
+    if(!cats)return;
+    cats.querySelectorAll(".pill").forEach(function(tab){
+      tab.addEventListener("click",function(){
+        cats.querySelectorAll(".pill").forEach(function(t){t.classList.remove("on")});
+        tab.classList.add("on");
+        styleFilter(page,tab.dataset.cat);
+      });
+    });
+    var onTab=cats.querySelector(".pill.on");
+    if(onTab)styleFilter(page,onTab.dataset.cat);
+  });
 })();
 </script>
+
 </body>
 </html>
