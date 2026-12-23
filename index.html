@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v6 — The Beauty Mall</title>
+<title>GLAMORA LIVE v7 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -215,6 +215,21 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
 }
 
 
+
+/* ---------- v7a: CINEMATIC LIVE (WebGL grade) ---------- */
+#cinePill{position:absolute;top:108px;right:14px;z-index:6;border:1px solid rgba(255,255,255,.30);background:rgba(22,14,6,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3e7d3;font-size:10px;letter-spacing:.14em;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#cinePill b{color:var(--acc2);font-weight:700}
+#cineUI textarea,#proUI textarea{width:100%;border-radius:14px;border:1px solid var(--cardline);background:var(--card);color:var(--ink);font-size:12px;line-height:1.55;padding:10px 12px;font-family:inherit;resize:vertical}
+#cineUI .sect:first-of-type{margin-top:6px}
+/* ---------- v7b: LIVING LOOK PRO ---------- */
+.bav{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--cardline);aspect-ratio:3/4;background:#000;max-height:320px;width:100%;margin-top:10px}
+.bav video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bav .afterWrap{position:absolute;inset:0;overflow:hidden}
+.bav .lbl2{position:absolute;bottom:8px;z-index:4;background:rgba(22,14,6,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:9.5px;letter-spacing:.14em;padding:5px 9px;border-radius:999px}
+.cta.futuredoor{opacity:.45;cursor:not-allowed}
+#proDlBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#proClip{margin-top:6px}
+.lanestep{margin-top:3px}
 </style>
 </head>
 <body>
@@ -226,6 +241,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <div id="splitBar" class="hidden"><span class="sl l">BEFORE</span><span class="sl r">AFTER</span><div class="hdl">&#8596;</div></div>
     <div id="inspoThumb" class="hidden"><img id="inspoImg" alt="Your target look"><span>YOUR TARGET</span><button id="inspoX" aria-label="Remove target">&times;</button></div>
     <div id="recBadge" class="hidden">REC</div>
+    <button id="cinePill" aria-label="Cinema grade settings">CINEMA · <b id="cinePillState">BRONZE 70%</b></button>
     <div id="ringStart">
       <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
       <h2>Tap to open your mirror</h2>
@@ -527,6 +543,10 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div class="rowbtns"><a class="cta ghost" id="recDl" download="glamora-before-after.webm" style="text-decoration:none">Download the video</a></div>
       </div>
 
+      <div class="sect">Living Look PRO — AI video restyle</div>
+      <div class="rowbtns"><button class="cta renderBtn" id="proOpenBtn">LIVING LOOK PRO — VIDEO RESTYLE</button></div>
+      <p class="foot">The reel trick, honestly: record 5 seconds as you are, and an AI lane re-renders the <b>video</b> with your chosen look — same you, same moves, new hair, makeup and scene. GLAMORA prepares your clip and the locked prompt; today the free lanes (PixVerse / Dreamina / Flow) do the re-render in their own apps. The automatic in-app lane is a locked door, coming.</p>
+
       <div class="sect">Finish this look</div>
       <div class="rowbtns"><button class="cta" id="buyBtn">BUY IT — the products</button><button class="cta" id="bookBtn">BOOK IT — the service</button></div>
       <p class="foot" id="buyBookNote">Demo: BUY IT adds the products used in this look to your route. BOOK IT adds the service + chair time and unlocks the booking request. Sample catalog, nothing charges.</p>
@@ -552,7 +572,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v6 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v7 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -617,6 +637,85 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <div class="fld"><label for="pollKey">Pollinations key (optional, only if the back door is on)</label><input type="password" id="pollKey" autocomplete="off" placeholder="pk_… publishable key"></div>
       <p class="foot">Free: ~91 renders/day on your own Cloudflare account. Your key stays on this phone.</p>
       <div class="rowbtns"><button class="cta ghost" id="setCancel">Cancel</button><button class="cta" id="setSave">Save</button></div>
+    </div>
+  </div>
+  <!-- v7a: CINEMA overlay — live WebGL movie grade controls -->
+  <div class="ovl hidden" id="cineUI">
+    <div class="panel">
+      <h3>Cinema — live movie grade</h3>
+      <p class="sub">A real-time film grade on your camera, computed on this device: color science, a soft beauty light on your face, and background control. It is a <b>look</b>, not an AI restyle — and it sits <b>under</b> your makeup, color and wig, so those colors stay true.</p>
+      <p class="err hidden" id="cineNote"></p>
+      <label class="tgl"><input type="checkbox" id="cineOn"> Cinema on — the camera opens cinematic</label>
+      <div class="sect">Look</div>
+      <div class="pills" id="cineLooks">
+        <button class="pill" data-look="bronze">Bronze Glow</button>
+        <button class="pill" data-look="ivory">Ivory Clean</button>
+        <button class="pill" data-look="noir">Noir</button>
+      </div>
+      <div class="sect">Grade strength — <span id="cineStrengthVal">70%</span></div>
+      <input type="range" id="cineStrength" min="0" max="100" value="70">
+      <div class="sect">Background</div>
+      <div class="pills" id="cineBg">
+        <button class="pill" data-bg="none">None</button>
+        <button class="pill" data-bg="blur">Soft Blur</button>
+        <button class="pill" data-bg="dim">Dim</button>
+      </div>
+      <p class="foot">Background uses the on-device person segmentation already in GLAMORA. On devices where only the hair segmenter loads, it protects your head, hair and shoulders region instead — it never blurs your face.</p>
+      <label class="tgl"><input type="checkbox" id="cineGrain"> Film finish — fine grain + gentle vignette</label>
+      <div class="rowbtns"><button class="cta" id="cineClose">Done</button></div>
+    </div>
+  </div>
+  <!-- v7b: LIVING LOOK PRO overlay — honest manual bridge to the free restyle lanes -->
+  <div class="ovl hidden" id="proUI">
+    <div class="panel">
+      <div id="proConsent" class="hidden">
+        <h3>Before your first restyle</h3>
+        <p class="sub">Restyling sends your clip to the app you choose (PixVerse/Dreamina/Flow). GLAMORA itself stores nothing and sends nothing.</p>
+        <div class="rowbtns"><button class="cta ghost" id="proCancel">Cancel</button><button class="cta" id="proContinue">Continue</button></div>
+      </div>
+      <div id="proMain" class="hidden">
+        <h3>Living Look PRO — video restyle</h3>
+        <p class="sub">Your clip + the locked prompt below are the whole recipe. Pick the scene, record (or reuse a session clip), download the clip, paste the prompt in a free lane, then bring the result back.</p>
+        <div class="sect">Restyle target — from your current picks</div>
+        <p class="sub" id="proTarget"></p>
+        <div class="sect">Scene</div>
+        <div class="pills" id="proScenes">
+          <button class="pill on" data-scene="salon">Salon</button>
+          <button class="pill" data-scene="studio">Studio</button>
+          <button class="pill" data-scene="street">Golden-hour street</button>
+        </div>
+        <div class="sect">The locked prompt — the lane gets exactly this</div>
+        <textarea id="proPrompt" readonly rows="8"></textarea>
+        <div class="rowbtns"><button class="cta ghost" id="proCopyBtn">Copy the locked prompt</button></div>
+        <p class="foot" id="proCopyNote"></p>
+        <div class="sect">Your 5-second clip</div>
+        <video id="proClip" controls playsinline muted loop class="hidden" style="width:100%;border-radius:16px;background:#000"></video>
+        <div class="rowbtns"><button class="cta" id="proRecBtn">Record my 5s clip</button><button class="cta ghost" id="proUseSessionBtn">Use my session clip</button></div>
+        <div class="rowbtns"><button class="cta ghost" id="proDlBtn" disabled>Download my clip</button></div>
+        <p class="foot" id="proStatus">No clip yet. Record with the camera on (LIVE) — your current look rides along as the guide — or reuse the Before/After clip from this session.</p>
+        <div class="honest"><b>Honest timing:</b> free lanes take minutes and use your daily credits in those apps. The in-app automatic lane (Kaggle) and Higgsfield are coming as locked doors.</div>
+        <div class="sect">Free lanes — pick one</div>
+        <div class="pick"><span class="tag">FREE</span><div><h4>PixVerse — Restyle / Modify</h4><p>True video-to-video restyle, motion kept. About 30 free credits a day in the app.</p><p class="lanestep">1) Download my clip above. 2) In PixVerse: Create → Restyle (or Modify) → upload the clip and paste the locked prompt. 3) Export the result and bring it back below.</p></div></div>
+        <div class="pick"><span class="tag">FREE</span><div><h4>Dreamina — Seedance video edit</h4><p>120 free credits a day (US), but edits are credit-hungry — one worked example used 370 — so expect draft quality, or an every-few-days treat.</p><p class="lanestep">1) Download my clip above. 2) In Dreamina: AI Video → video-to-video / Smart Edit → upload the clip and paste the locked prompt. 3) Export the result and bring it back below.</p></div></div>
+        <div class="pick"><span class="tag">FREE</span><div><h4>Google Flow — Omni edit</h4><p>True video-to-video editing of uploaded clips (segments up to 10s) on your daily Flow credits.</p><p class="lanestep">1) Download my clip above. 2) In Flow: upload the clip → Edit with Omni → paste the locked prompt. 3) Download the edit and bring it back below.</p></div></div>
+        <div class="sect">Coming — locked doors</div>
+        <div class="rowbtns"><button class="cta ghost futuredoor" disabled>Auto lane — Kaggle (coming)</button><button class="cta ghost futuredoor" disabled>Higgsfield (locked)</button></div>
+        <div class="sect">Bring the result back</div>
+        <p class="sub">Export the restyled video from the lane app, then load it here — it becomes the AFTER of your Living Look, swiping against your original.</p>
+        <div class="rowbtns"><button class="cta ghost" id="proBackBtn">Load my restyled video</button></div>
+        <input type="file" id="proBackInput" accept="video/*" class="hidden">
+        <div id="proCompare" class="hidden">
+          <div class="bav" id="proCmpBox">
+            <video id="proOrigVid" playsinline muted loop></video>
+            <div class="afterWrap" id="proCmpWrap" style="width:55%"><video id="proRestVid" playsinline muted loop></video></div>
+            <span class="lbl2" style="left:8px">YOUR VIDEO</span><span class="lbl2" style="right:8px;color:var(--acc2)">AI RESTYLE</span>
+          </div>
+          <input type="range" id="proCmpRange" min="5" max="95" value="55">
+          <div class="rowbtns"><button class="cta ghost" id="proCmpPlay">Play both</button></div>
+          <p class="foot">AI restyle — your video, re-rendered by the lane you chose. Your original is untouched.</p>
+        </div>
+        <div class="rowbtns"><button class="cta" id="proClose">Done</button></div>
+      </div>
     </div>
   </div>
   <input type="file" id="photoInput" accept="image/*" class="hidden">
@@ -1175,6 +1274,351 @@ $("#bookSendBtn").addEventListener("click",e=>{e.target.textContent="Booking req
 })();
 })();
 </script>
+<script>
+/*GLAMORA-CINE-V7-START — Cinematic Live: a WebGL grade stage (v7a).
+   The live camera / photo passes through ONE fragment-shader grade before
+   display and before capture, so photos, Beauty Cards and recorded videos
+   all carry the grade. The grade sits UNDER the AR overlays (the runtime
+   draws overlays after this pass, ungraded), so makeup colors stay true.
+   LUTs are generated procedurally in code below — no third-party .cube
+   files ship with the app. If WebGL fails, grade() returns false and the
+   runtime silently keeps the v6 2D path. */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.from(document.querySelectorAll(s))};
+/* ---------- State: default ON, Bronze Glow 70% — the camera opens cinematic ---------- */
+var DEF={on:true,look:"bronze",strength:70,bg:"none",grain:true};
+var state={on:DEF.on,look:DEF.look,strength:DEF.strength,bg:DEF.bg,grain:DEF.grain,ok:null};
+try{var raw=localStorage.getItem("glamora.cine.v1");if(raw){var p=JSON.parse(raw);for(var k in DEF)if(p&&p[k]!==undefined)state[k]=p[k];}}catch(_){}
+function save(){try{var o={};for(var k in DEF)o[k]=state[k];localStorage.setItem("glamora.cine.v1",JSON.stringify(o));}catch(_){}}
+/* ---------- Procedural 3D LUTs (32^3), built in code, owned by the app ---------- */
+function clamp01(x){return x<0?0:(x>1?1:x);}
+function lum3(r,g,b){return 0.2126*r+0.7152*g+0.0722*b;}
+function sCurve(x,a){return clamp01(x-a*Math.sin(2*Math.PI*x)/(2*Math.PI));}
+function softClipHi(x){return x>0.82?0.82+(x-0.82)*0.55:x;}
+function gradeColor(look,r,g,b){
+  var L,sh,hi;
+  if(look==="bronze"){
+    /* BRONZE GLOW — warm bronze cinema: warm WB, gentle S-curve, bronze
+       split-tone (warm shadows, golden highlights), satin saturation. */
+    r*=1.05;g*=1.00;b*=0.93;
+    r=sCurve(r,0.55);g=sCurve(g,0.55);b=sCurve(b,0.55);
+    L=lum3(r,g,b);r=L+(r-L)*1.10;g=L+(g-L)*1.10;b=L+(b-L)*1.10;
+    sh=Math.pow(1-clamp01(L),2);hi=Math.pow(clamp01(L),2);
+    r+=0.030*sh+0.026*hi;g+=0.010*sh+0.012*hi;b-=0.028*sh+0.020*hi;
+    var mid=1-Math.abs(clamp01(L)-0.5)*2;r+=0.010*mid;g+=0.004*mid;
+  }else if(look==="ivory"){
+    /* IVORY CLEAN — bright neutral clinic: lifted exposure, neutral-cool
+       balance, soft contrast, desaturated a touch, clean highlight rolloff. */
+    r*=1.069;g*=1.080;b*=1.129;
+    r=sCurve(r,0.28);g=sCurve(g,0.28);b=sCurve(b,0.28);
+    L=lum3(r,g,b);r=L+(r-L)*0.94;g=L+(g-L)*0.94;b=L+(b-L)*0.94;
+    r=softClipHi(r);g=softClipHi(g);b=softClipHi(b);
+    r+=0.018;g+=0.018;b+=0.020;
+    var sh2=Math.pow(1-clamp01(lum3(r,g,b)),2);r-=0.008*sh2;
+  }else{
+    /* NOIR — moody evening: strong contrast, crushed blacks, desaturated,
+       teal-leaning shadows against faintly warm highlights. */
+    r*=0.99;g*=1.00;b*=1.05;
+    r=sCurve(r,1.15);g=sCurve(g,1.15);b=sCurve(b,1.15);
+    if(r<0.07)r*=0.55;if(g<0.07)g*=0.55;if(b<0.07)b*=0.55;
+    L=lum3(r,g,b);r=L+(r-L)*0.74;g=L+(g-L)*0.74;b=L+(b-L)*0.74;
+    sh=Math.pow(1-clamp01(L),2);hi=Math.pow(clamp01(L),2);
+    r-=0.006*sh-0.020*hi;g+=0.014*sh+0.004*hi;b+=0.030*sh-0.014*hi;
+  }
+  return [clamp01(r),clamp01(g),clamp01(b)];
+}
+var LUTN=32;
+function buildLutCanvas(look){
+  var cv=document.createElement("canvas");cv.width=LUTN*LUTN;cv.height=LUTN;
+  var cx=cv.getContext("2d");var img=cx.createImageData(cv.width,cv.height);var d=img.data;
+  for(var b=0;b<LUTN;b++)for(var g=0;g<LUTN;g++)for(var r=0;r<LUTN;r++){
+    var out=gradeColor(look,r/(LUTN-1),g/(LUTN-1),b/(LUTN-1));
+    var idx=(g*LUTN*LUTN+b*LUTN+r)*4;
+    d[idx]=Math.round(out[0]*255);d[idx+1]=Math.round(out[1]*255);d[idx+2]=Math.round(out[2]*255);d[idx+3]=255;
+  }
+  cx.putImageData(img,0,0);return cv;
+}
+/* ---------- Shaders ---------- */
+var VSRC="attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}";
+var FSRC=
+"/*FRAG-BEGIN*/\n"+
+"precision highp float;\n"+
+"varying vec2 vUv;\n"+
+"uniform sampler2D uTex;\n"+
+"uniform sampler2D uLut;\n"+
+"uniform sampler2D uMask;\n"+
+"uniform vec2 uDst;\n"+
+"uniform vec2 uOff;\n"+
+"uniform vec2 uSize;\n"+
+"uniform vec2 uTexel;\n"+
+"uniform float uStrength;\n"+
+"uniform float uTime;\n"+
+"uniform vec3 uFace;\n"+
+"uniform float uFaceOn;\n"+
+"uniform float uAspect;\n"+
+"uniform float uHasMask;\n"+
+"uniform float uGrain;\n"+
+"uniform int uBgMode;\n"+
+"float luma(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}\n"+
+"vec3 lutAt(float r,float g,float b){return texture2D(uLut,vec2((b*32.0+r+0.5)/1024.0,(g+0.5)/32.0)).rgb;}\n"+
+"vec3 applyLut(vec3 c){\n"+
+"  vec3 s=clamp(c,0.0,1.0)*31.0;\n"+
+"  vec3 i0=floor(s);\n"+
+"  vec3 f=s-i0;\n"+
+"  vec3 i1=min(i0+1.0,31.0);\n"+
+"  vec3 c000=lutAt(i0.x,i0.y,i0.z);\n"+
+"  vec3 c100=lutAt(i1.x,i0.y,i0.z);\n"+
+"  vec3 c010=lutAt(i0.x,i1.y,i0.z);\n"+
+"  vec3 c110=lutAt(i1.x,i1.y,i0.z);\n"+
+"  vec3 c001=lutAt(i0.x,i0.y,i1.z);\n"+
+"  vec3 c101=lutAt(i1.x,i0.y,i1.z);\n"+
+"  vec3 c011=lutAt(i0.x,i1.y,i1.z);\n"+
+"  vec3 c111=lutAt(i1.x,i1.y,i1.z);\n"+
+"  vec3 x00=mix(c000,c100,f.x);\n"+
+"  vec3 x10=mix(c010,c110,f.x);\n"+
+"  vec3 x01=mix(c001,c101,f.x);\n"+
+"  vec3 x11=mix(c011,c111,f.x);\n"+
+"  vec3 y0=mix(x00,x10,f.y);\n"+
+"  vec3 y1=mix(x01,x11,f.y);\n"+
+"  return mix(y0,y1,f.z);\n"+
+"}\n"+
+"void main(){\n"+
+"  vec2 duv=vec2(vUv.x,1.0-vUv.y);\n"+
+"  vec2 srcUv=clamp((duv*uDst-uOff)/uSize,0.0,1.0);\n"+
+"  vec3 sharp=texture2D(uTex,srcUv).rgb;\n"+
+"  float maskV=1.0;\n"+
+"  if(uHasMask>0.5){\n"+
+"    float m=texture2D(uMask,srcUv).r;\n"+
+"    m+=texture2D(uMask,clamp(srcUv+vec2(uTexel.x*2.0,0.0),0.0,1.0)).r;\n"+
+"    m+=texture2D(uMask,clamp(srcUv-vec2(uTexel.x*2.0,0.0),0.0,1.0)).r;\n"+
+"    m+=texture2D(uMask,clamp(srcUv+vec2(0.0,uTexel.y*2.0),0.0,1.0)).r;\n"+
+"    m+=texture2D(uMask,clamp(srcUv-vec2(0.0,uTexel.y*2.0),0.0,1.0)).r;\n"+
+"    maskV=m/5.0;\n"+
+"  }\n"+
+"  float bgF=(1.0-maskV)*uHasMask;\n"+
+"  vec3 base=sharp;\n"+
+"  if(uBgMode==1){\n"+
+"    vec2 o1=vec2(1.0,0.0);\n"+
+"    vec2 o2=vec2(-1.0,0.0);\n"+
+"    vec2 o3=vec2(0.0,1.0);\n"+
+"    vec2 o4=vec2(0.0,-1.0);\n"+
+"    vec2 o5=vec2(0.7071,0.7071);\n"+
+"    vec2 o6=vec2(-0.7071,0.7071);\n"+
+"    vec2 o7=vec2(0.7071,-0.7071);\n"+
+"    vec2 o8=vec2(-0.7071,-0.7071);\n"+
+"    float r1=9.0*bgF;\n"+
+"    float r2=4.5*bgF;\n"+
+"    vec3 acc=sharp;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o1*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o2*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o3*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o4*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o5*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o6*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o7*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o8*uTexel*r1,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o5*uTexel*r2,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o6*uTexel*r2,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o7*uTexel*r2,0.0,1.0)).rgb;\n"+
+"    acc+=texture2D(uTex,clamp(srcUv+o8*uTexel*r2,0.0,1.0)).rgb;\n"+
+"    base=acc/13.0;\n"+
+"  }else if(uBgMode==2){\n"+
+"    float l=luma(base);\n"+
+"    vec3 dimmed=mix(vec3(l),base,0.55)*0.55;\n"+
+"    base=mix(base,dimmed,bgF*0.8);\n"+
+"  }\n"+
+"  vec3 graded=applyLut(base);\n"+
+"  vec3 col=mix(base,graded,uStrength);\n"+
+"  if(uFaceOn>0.01){\n"+
+"    vec2 fc=vec2(uFace.x*uAspect,uFace.y);\n"+
+"    vec2 pc=vec2(srcUv.x*uAspect,srcUv.y);\n"+
+"    float d=distance(pc,fc)/max(uFace.z,0.05);\n"+
+"    float fall=smoothstep(1.0,0.15,d);\n"+
+"    float l2=luma(col);\n"+
+"    col+=vec3(1.0,0.93,0.82)*fall*0.10*uFaceOn*(1.0-l2*0.65);\n"+
+"  }\n"+
+"  if(uGrain>0.5){\n"+
+"    vec2 gp=floor(duv*uDst);\n"+
+"    float g=fract(sin(dot(gp+vec2(mod(uTime,10.0)*60.0,mod(uTime,7.0)*43.0),vec2(12.9898,78.233)))*43758.5453);\n"+
+"    col+=(g-0.5)*0.045;\n"+
+"    vec2 vc=duv-0.5;\n"+
+"    vc.x*=uDst.x/max(uDst.y,1.0);\n"+
+"    float vd=length(vc)*1.35;\n"+
+"    col*=mix(1.0,smoothstep(1.05,0.35,vd),0.28);\n"+
+"  }\n"+
+"  gl_FragColor=vec4(col,1.0);\n"+
+"}\n"+
+"/*FRAG-END*/";
+/* ---------- GL engine ---------- */
+var gl=null,glCanvas=document.createElement("canvas"),prog=null,texSrc=null,texMask=null,lutTex={},uLoc={},glFailed=false;
+function refreshNote(){
+  var n=$("#cineNote");if(!n)return;
+  if(glFailed){n.textContent="Cinema unavailable on this device — the standard stage is running instead.";n.classList.remove("hidden");}
+  else n.classList.add("hidden");
+}
+function initGL(){
+  if(gl)return true;
+  if(glFailed)return false;
+  try{gl=glCanvas.getContext("webgl",{premultipliedAlpha:false})||glCanvas.getContext("experimental-webgl");}catch(_){gl=null;}
+  if(!gl){glFailed=true;state.ok=false;refreshNote();return false;}
+  glCanvas.addEventListener("webglcontextlost",function(e){e.preventDefault();glFailed=true;state.ok=false;refreshNote();});
+  function mkShader(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){throw new Error("shader compile: "+gl.getShaderInfoLog(s));}return s;}
+  try{
+    prog=gl.createProgram();
+    gl.attachShader(prog,mkShader(gl.VERTEX_SHADER,VSRC));
+    gl.attachShader(prog,mkShader(gl.FRAGMENT_SHADER,FSRC));
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error("program link failed");
+  }catch(e){glFailed=true;gl=null;state.ok=false;refreshNote();return false;}
+  gl.useProgram(prog);
+  var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  var aLoc=gl.getAttribLocation(prog,"aPos");gl.enableVertexAttribArray(aLoc);gl.vertexAttribPointer(aLoc,2,gl.FLOAT,false,0,0);
+  ["uTex","uLut","uMask","uDst","uOff","uSize","uStrength","uTime","uFace","uFaceOn","uAspect","uBgMode","uHasMask","uGrain","uTexel"].forEach(function(n){uLoc[n]=gl.getUniformLocation(prog,n);});
+  function mkTex(nearest){
+    var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,nearest?gl.NEAREST:gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,nearest?gl.NEAREST:gl.LINEAR);
+    return t;
+  }
+  texSrc=mkTex(false);texMask=mkTex(false);
+  ["bronze","ivory","noir"].forEach(function(name){
+    var t=mkTex(true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,buildLutCanvas(name));
+    lutTex[name]=t;
+  });
+  state.ok=true;refreshNote();
+  return true;
+}
+/* ---------- Person mask (source space) for background blur / dim ----------
+   Best source first: the multiclass segmenter's category mask (person =
+   any category > 0). The dedicated hair segmenter alone is NOT a person
+   mask, so it is only used as a union with the landmark head / hair /
+   shoulders region — and with no face landmarks it is not used at all,
+   so a face can never be blurred by mistake. No mask at all = the whole
+   frame is protected (no background change). */
+var FACE_OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+var maskCanvas=document.createElement("canvas"),maskCtx=maskCanvas.getContext("2d");
+var maskBuiltAt=0,maskSegRef=null,maskFaceRef=null;
+function buildMask(info,sw,sh){
+  var seg=info.seg,face=(info.face&&info.face.length>300)?info.face:null;
+  var mw=256,mh=Math.max(2,Math.round(256*sh/Math.max(1,sw))),imgData=null,have=false;
+  if(seg&&info.segKind==="multiclass"&&seg.categoryMask){
+    var cm=seg.categoryMask;
+    try{
+      var data=cm.getAsUint8Array();mw=cm.width;mh=cm.height;
+      imgData=maskCtx.createImageData(mw,mh);var dd=imgData.data;
+      for(var i=0;i<data.length;i++){var v=data[i]>0?255:0;var j=i*4;dd[j]=v;dd[j+1]=v;dd[j+2]=v;dd[j+3]=255;}
+      have=true;
+    }catch(_){imgData=null;}
+  }else if(seg&&face&&seg.confidenceMasks&&seg.confidenceMasks.length){
+    try{
+      var best=null,bestMean=Infinity;
+      for(var mi=0;mi<seg.confidenceMasks.length;mi++){
+        var m=seg.confidenceMasks[mi];var a=m.getAsFloat32Array();var s=0,n=0;
+        for(var i2=0;i2<a.length;i2+=5){s+=a[i2];n++;}
+        var mean=s/(n||1);if(mean<bestMean){bestMean=mean;best={a:a,w:m.width,h:m.height};}
+      }
+      if(best&&bestMean<0.98){
+        mw=best.w;mh=best.h;imgData=maskCtx.createImageData(mw,mh);var dd2=imgData.data;
+        for(var i3=0;i3<best.a.length;i3++){var v2=Math.round(Math.min(1,Math.max(0,best.a[i3]))*255);var j2=i3*4;dd2[j2]=v2;dd2[j2+1]=v2;dd2[j2+2]=v2;dd2[j2+3]=255;}
+        have=true;
+      }
+    }catch(_){imgData=null;}
+  }
+  if(maskCanvas.width!==mw||maskCanvas.height!==mh){maskCanvas.width=mw;maskCanvas.height=mh;}
+  if(imgData)maskCtx.putImageData(imgData,0,0);else maskCtx.clearRect(0,0,mw,mh);
+  if(face){
+    var X=function(x){return x*mw;},Y=function(y){return y*mh;};
+    maskCtx.fillStyle="#ffffff";
+    maskCtx.beginPath();
+    FACE_OVAL.forEach(function(ix,k){var p=face[ix];if(!p)return;if(k===0)maskCtx.moveTo(X(p.x),Y(p.y));else maskCtx.lineTo(X(p.x),Y(p.y));});
+    maskCtx.closePath();maskCtx.fill();
+    var earL=face[234],earR=face[454],top=face[10],chin=face[152],nose=face[1];
+    if(earL&&earR&&top&&chin&&nose){
+      var fw=Math.abs(earR.x-earL.x),fh=chin.y-top.y,cx=nose.x,cy=(top.y+chin.y)/2;
+      maskCtx.beginPath();maskCtx.ellipse(X(cx),Y(cy),Math.max(2,X(fw*0.68)),Math.max(2,Y(fh*0.66)),0,0,7);maskCtx.fill();
+      maskCtx.beginPath();
+      maskCtx.moveTo(X(cx-fw*0.34),Y(chin.y));
+      maskCtx.lineTo(X(cx+fw*0.34),Y(chin.y));
+      maskCtx.lineTo(X(cx+fw*1.05),mh);
+      maskCtx.lineTo(X(cx-fw*1.05),mh);
+      maskCtx.closePath();maskCtx.fill();
+    }
+    have=true;
+  }
+  if(!have){maskCtx.fillStyle="#ffffff";maskCtx.fillRect(0,0,mw,mh);}
+  maskBuiltAt=performance.now();maskSegRef=seg;maskFaceRef=info.face;
+}
+/* ---------- The grade pass. Returns true when the graded frame was drawn
+   into ctx; false = caller falls back to the plain v6 2D draw. ---------- */
+function grade(ctx,src,sw,sh,w,h,map,info){
+  if(!state.on||glFailed)return false;
+  if(!initGL())return false;
+  info=info||{};
+  if(glCanvas.width!==w||glCanvas.height!==h){glCanvas.width=w;glCanvas.height=h;}
+  gl.viewport(0,0,w,h);
+  gl.useProgram(prog);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texSrc);
+  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);}catch(e){return false;}
+  gl.uniform1i(uLoc.uTex,0);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,lutTex[state.look]||lutTex.bronze);gl.uniform1i(uLoc.uLut,2);
+  var hasMask=0;
+  if(state.bg!=="none"){
+    if(info.seg!==maskSegRef||info.face!==maskFaceRef||performance.now()-maskBuiltAt>110)buildMask(info,sw,sh);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texMask);
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maskCanvas);hasMask=1;}catch(e){hasMask=0;}
+    gl.uniform1i(uLoc.uMask,1);
+  }
+  gl.uniform1f(uLoc.uHasMask,hasMask);
+  gl.uniform2f(uLoc.uDst,w,h);
+  gl.uniform2f(uLoc.uOff,map.dx,map.dy);
+  gl.uniform2f(uLoc.uSize,map.dw,map.dh);
+  gl.uniform1f(uLoc.uStrength,state.strength/100);
+  gl.uniform1f(uLoc.uTime,(performance.now()%100000)/1000);
+  var fx=0.5,fy=0.40,fr=0.42,fon=0.55;
+  var face=(info.face&&info.face.length>300)?info.face:null;
+  if(face&&face[1]&&face[10]&&face[152]){fx=face[1].x;fy=(face[10].y+face[152].y)/2;fr=Math.max(0.16,Math.abs(face[152].y-face[10].y)*0.85);fon=1.0;}
+  gl.uniform3f(uLoc.uFace,fx,fy,fr);
+  gl.uniform1f(uLoc.uFaceOn,fon);
+  gl.uniform1f(uLoc.uAspect,sw/Math.max(1,sh));
+  gl.uniform1i(uLoc.uBgMode,state.bg==="blur"?1:(state.bg==="dim"?2:0));
+  gl.uniform1f(uLoc.uGrain,state.grain?1:0);
+  gl.uniform2f(uLoc.uTexel,1/Math.max(1,sw),1/Math.max(1,sh));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  ctx.drawImage(glCanvas,0,0);
+  return true;
+}
+function wantSeg(){return !!(state.on&&state.bg!=="none"&&!glFailed);}
+window.CINE={state:state,grade:grade,wantSeg:wantSeg,refreshNote:refreshNote};
+/* ---------- UI: CINEMA pill + sheet ---------- */
+var LOOKLBL={bronze:"BRONZE",ivory:"IVORY",noir:"NOIR"};
+function redraw(){if(window.__redrawPhoto)window.__redrawPhoto();}
+function syncUI(){
+  var on=$("#cineOn");if(on)on.checked=!!state.on;
+  var gr=$("#cineGrain");if(gr)gr.checked=!!state.grain;
+  var st=$("#cineStrength");if(st)st.value=state.strength;
+  var sv=$("#cineStrengthVal");if(sv)sv.textContent=state.strength+"%";
+  $$("#cineLooks .pill").forEach(function(p){p.classList.toggle("on",p.getAttribute("data-look")===state.look);});
+  $$("#cineBg .pill").forEach(function(p){p.classList.toggle("on",p.getAttribute("data-bg")===state.bg);});
+  var ps=$("#cinePillState");if(ps)ps.textContent=state.on?((LOOKLBL[state.look]||"BRONZE")+" "+state.strength+"%"):"OFF";
+  refreshNote();
+}
+var pill=$("#cinePill");
+if(pill)pill.addEventListener("click",function(){var ui=$("#cineUI");if(ui)ui.classList.remove("hidden");syncUI();});
+var cc=$("#cineClose");if(cc)cc.addEventListener("click",function(){var ui=$("#cineUI");if(ui)ui.classList.add("hidden");});
+var con=$("#cineOn");if(con)con.addEventListener("change",function(){state.on=con.checked;save();syncUI();redraw();});
+var cgr=$("#cineGrain");if(cgr)cgr.addEventListener("change",function(){state.grain=cgr.checked;save();redraw();});
+var cst=$("#cineStrength");if(cst)cst.addEventListener("input",function(){state.strength=parseInt(cst.value,10)||0;save();syncUI();redraw();});
+$$("#cineLooks .pill").forEach(function(p){p.addEventListener("click",function(){state.look=p.getAttribute("data-look")||"bronze";save();syncUI();redraw();});});
+$$("#cineBg .pill").forEach(function(p){p.addEventListener("click",function(){state.bg=p.getAttribute("data-bg")||"none";save();syncUI();redraw();});});
+syncUI();
+})();
+/*GLAMORA-CINE-V7-END*/
+</script>
 <script type="module">
 
 // ---------- GLAMORA v2 runtime: ONE stage, bottom tabs, sheets ----------
@@ -1186,7 +1630,7 @@ const V2=()=>window.V2||{vibe:"none",split:{},splitX:.5,skin:{smooth:0}};
 const video=$("#vid"),photoImg=$("#photoImg"),fx=$("#fx"),fctx=fx.getContext("2d");
 const stageWrap=$("#stageWrap"),statusEl=$("#stageStatus"),splitBar=$("#splitBar");
 const proc=document.createElement("canvas"),pctx=proc.getContext("2d");
-const S={tab:"makeup",mode:null,stream:null,facing:"user",photoSrc:null,lastFace:null,lastHands:null,lastSeg:null,faceAt:0,handAt:0,segAt:0,lastTs:-1,skinTs:0,raf:0,recRaw:false};
+const S={tab:"makeup",mode:null,stream:null,facing:"user",photoSrc:null,lastFace:null,lastHands:null,lastSeg:null,faceAt:0,handAt:0,segAt:0,lastTs:-1,skinTs:0,raf:0,recRaw:false,segTs:0,cineSegTried:false};
 const skinShim={ctx:fctx};
 const captures=[];
 let lastStatus="";
@@ -1198,9 +1642,12 @@ function segVideoCall(v,ts){let out=null;try{const res=window.ENG.segVideo.segme
 function detectLive(ts){
   try{
     const need=needsFor(S.tab);
-    if(need==="hand"){const res=window.ENG.handVideo.detectForVideo(video,ts);const lm=res&&res.landmarks?res.landmarks:null;S.lastHands=(lm&&lm.length)?lm:null;S.handAt=S.lastHands?performance.now():0;}
+    const cineBg=!!(window.CINE&&window.CINE.wantSeg&&window.CINE.wantSeg());
+    if(need==="hand"){const res=window.ENG.handVideo.detectForVideo(video,ts);const lm=res&&res.landmarks?res.landmarks:null;S.lastHands=(lm&&lm.length)?lm:null;S.handAt=S.lastHands?performance.now():0;
+      if(cineBg&&window.ENG.segVideo&&ts-S.segTs>66){S.segTs=ts;S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}}
     else{const res=window.ENG.faceVideo.detectForVideo(video,ts);S.lastFace=res&&res.faceLandmarks&&res.faceLandmarks[0]?res.faceLandmarks[0]:null;S.faceAt=S.lastFace?performance.now():0;
-      if(need==="seg"&&window.ENG.segVideo){S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}}
+      if(need==="seg"&&window.ENG.segVideo){S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}
+      else if(cineBg&&window.ENG.segVideo&&ts-S.segTs>66){S.segTs=ts;S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}}
   }catch(e){/* frame skipped */}
 }
 function applyVibe(ctx,w,h){
@@ -1240,7 +1687,9 @@ function dispatch(ctx,src,sw,sh,map){
 }
 function drawProcessed(ctx,src,sw,sh,w,h,map){
   ctx.clearRect(0,0,w,h);
-  ctx.drawImage(src,map.dx,map.dy,map.dw,map.dh);
+  let graded=false;
+  if(!S.recRaw&&window.CINE&&window.CINE.grade){try{graded=window.CINE.grade(ctx,src,sw,sh,w,h,map,{mode:S.mode,face:faceFresh()?S.lastFace:null,seg:S.lastSeg,segKind:hairState.segKind});}catch(e){graded=false;}}
+  if(!graded)ctx.drawImage(src,map.dx,map.dy,map.dw,map.dh);
   if(S.recRaw)return;
   dispatch(ctx,src,sw,sh,map);
   applyVibe(ctx,w,h);
@@ -1254,6 +1703,7 @@ function renderFrame(){
   const sh=S.mode==="live"?video.videoHeight:S.photoSrc.naturalHeight;
   if(!sw||!sh)return;
   const map=cover(sw,sh,w,h);
+  if(S.mode==="photo"&&!S.lastSeg&&!S.cineSegTried&&window.CINE&&window.CINE.wantSeg&&window.CINE.wantSeg()&&window.ENG.segImage){S.cineSegTried=true;try{const sres=window.ENG.segImage.segment(S.photoSrc);if(sres&&sres.categoryMask)S.lastSeg=sres;}catch(e){}}
   if(splitActive()){
     if(proc.width!==w||proc.height!==h){proc.width=w;proc.height=h;}
     drawProcessed(pctx,src,sw,sh,w,h,map);
@@ -1310,7 +1760,7 @@ async function startCamera(){
 }
 async function startPhoto(file){
   if(!file)return;
-  stopStream();S.mode=null;
+  stopStream();S.mode=null;S.cineSegTried=false;
   if(window.STAGE.resetHairMask)window.STAGE.resetHairMask();
   status("Loading on-device models…");
   try{await window.ENG.loadEngine(m=>status(m));}
@@ -1330,7 +1780,7 @@ async function startPhoto(file){
 // ---------- Tabs + sheets ----------
 const sheet=$("#sheet");
 function setTab(tab,open=true){
-  S.tab=tab;
+  S.tab=tab;S.cineSegTried=false;
   $$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   $$(".sheetpage").forEach(p=>p.classList.toggle("on",p.dataset.page===tab));
   if(open)sheet.classList.remove("closed");
@@ -1795,6 +2245,162 @@ window.GLAMORA_RENDER={assembleColor:assembleColor,assembleStyle:assembleStyle,a
 })();
 /*GLAMORA-RENDER-V6-END*/
 
+</script>
+<script>
+/*GLAMORA-PRO-V7-START — Living Look PRO (v7b): the honest manual bridge.
+   GLAMORA records her 5s clip (graded stage, current look as the guide),
+   assembles the LOCKED video identity prompt from her chosen presets, and
+   hands her a download + the exact prompt for the free lanes (PixVerse /
+   Dreamina / Flow). She brings the restyled video back and it plays as the
+   AFTER of her Living Look. NO fake processing, NO simulated results:
+   GLAMORA itself sends nothing and stores nothing. */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.from(document.querySelectorAll(s))};
+var LS={get:function(k){try{return localStorage.getItem(k)||"";}catch(_){return "";}},set:function(k,v){try{localStorage.setItem(k,v);}catch(_){}}};
+/*PRO-PROMPT-START — pure prompt assembly (no DOM), mock-tested at build time.
+   Template: the video identity lock from the v7 deep-hunt report §6.3. */
+var VLOCK="Restyle this exact video. Keep the same woman: identical face, identical facial features, identical skin tone, identical body and hands, identical movements, identical timing, identical camera framing. Do not change her identity, age or expression. Photorealistic, natural skin texture, no beauty filter, no text, no watermark.";
+var VNEG="different person, face swap, cartoon, plastic skin, extra fingers, warped hands, flicker, morphing, logo, text";
+var TECHW={solid:"solid all-over color",balayage:"balayage — natural roots melting into the shade, brightest at the ends",ombre:"ombré — natural roots in the top third, melting fully into the shade at the ends",highlights:"fine woven ribbon highlights through her natural base, brightest around the face"};
+var STRW={1:"barely-there — the lightest possible hand",2:"soft and daytime-gentle",3:"full professional salon strength, photo-ready",4:"maximum glam, evening impact"};
+var SCENES={
+  salon:{setting:"a bright luxury salon interior, ivory and bronze, soft daylight",outfit:"an elegant salon-professional outfit in warm bronze tones"},
+  studio:{setting:"a clean beauty studio, soft ivory backdrop, professional softbox light",outfit:"a polished beauty-editorial outfit with clean lines"},
+  street:{setting:"a golden-hour city street, warm sunset light, soft bokeh behind her",outfit:"a chic evening outfit with soft glam styling"}};
+function assembleVideoPrompt(p){
+  var sc=SCENES[p.scene]||SCENES.salon;
+  var lines=[
+    "Hair: "+p.hairName+" — "+(TECHW[p.tech]||TECHW.solid)+"; styled as "+p.style+".",
+    "Makeup: "+p.look+", "+(STRW[p.strength]||STRW[2])+".",
+    "Outfit: "+sc.outfit+".",
+    "Setting: "+sc.setting+"."];
+  return VLOCK+"\n\n"+lines.join("\n")+"\n\nAvoid: "+VNEG;
+}
+/*PRO-PROMPT-END*/
+function currentPreset(){
+  var hs=(window.G&&window.G.hairState)||{name:"Honey Blonde",tech:"solid"};
+  var style="Long Layers";
+  var sn=$("#styleSvcName");
+  if(sn&&sn.textContent){var parts=sn.textContent.split("—");if(parts.length>1&&parts[1].trim())style=parts[1].trim();}
+  else if(window.G&&window.G.wigState&&window.G.wigState.styleName)style=window.G.wigState.styleName;
+  var look="Natural",str=2;
+  var lp=$("#lookPills .pill.on");if(lp)look=lp.getAttribute("data-look")||look;
+  var dp=$("#lookDots .dot.on");if(dp)str=parseInt(dp.getAttribute("data-n"),10)||2;
+  return {hairName:hs.name||"Honey Blonde",tech:hs.tech||"solid",style:style,look:look,strength:str,scene:proScene};
+}
+var proScene="salon";
+function refreshPrompt(){
+  var p=currentPreset();
+  var ta=$("#proPrompt");if(ta)ta.value=assembleVideoPrompt(p);
+  var tg=$("#proTarget");
+  if(tg)tg.textContent="Hair: "+p.hairName+" ("+(TECHW[p.tech]||TECHW.solid)+") · Style: "+p.style+" · Makeup: "+p.look+" · strength "+p.strength+" · Scene: "+p.scene+". Change the picks in the Color, Wig/Cut and Makeup rooms, then reopen this panel — the prompt follows them.";
+}
+/* ---------- Clip state ---------- */
+var proRec=null,proChunks=[],proClipURL=null,proRestURL=null,proCountTimer=null;
+function proStatus(msg){var el=$("#proStatus");if(el)el.textContent=msg;}
+function setClip(url,how){
+  proClipURL=url;
+  var v=$("#proClip");if(v){v.src=url;v.classList.remove("hidden");}
+  var d=$("#proDlBtn");if(d)d.disabled=false;
+  proStatus(how+" Download it, paste the locked prompt into a free lane, and bring the result back below.");
+  maybeCompare();
+}
+function proRecord(){
+  if(proRec)return;
+  var fx=$("#fx");
+  if(!fx||!fx.captureStream||typeof MediaRecorder==="undefined"){proStatus("This browser cannot record the stage — use the Before/After video in this Look Card, then tap \u201CUse my session clip\u201D.");return;}
+  var liveBtn=$("#modeLiveBtn");
+  if(!(liveBtn&&liveBtn.classList.contains("on"))){proStatus("Open the camera first (LIVE), pick your look in the rooms, then record — your look rides along as the guide.");return;}
+  var stream;try{stream=fx.captureStream(30);}catch(e){proStatus("Stage recording is not available in this browser.");return;}
+  var mt="video/webm";try{if(MediaRecorder.isTypeSupported("video/webm;codecs=vp9"))mt="video/webm;codecs=vp9";}catch(_){}
+  proChunks=[];
+  var thisRec;try{thisRec=new MediaRecorder(stream,{mimeType:mt});}catch(e){proStatus("Recording could not start in this browser.");return;}
+  proRec=thisRec;
+  thisRec.ondataavailable=function(e){if(e.data&&e.data.size)proChunks.push(e.data);};
+  thisRec.onstop=function(){
+    proRec=null;
+    if(proCountTimer){clearInterval(proCountTimer);proCountTimer=null;}
+    var btn=$("#proRecBtn");if(btn)btn.textContent="Record my 5s clip";
+    if(!proChunks.length){proStatus("That recording came back empty — try once more.");return;}
+    var blob=new Blob(proChunks,{type:"video/webm"});
+    setClip(URL.createObjectURL(blob),"Your 5s clip is ready — graded, with your look as the guide.");
+  };
+  var btn=$("#proRecBtn"),t0=Date.now();
+  try{thisRec.start(200);}catch(e){proRec=null;proStatus("Recording could not start in this browser.");return;}
+  if(btn)btn.textContent="Recording… 5s";
+  proCountTimer=setInterval(function(){
+    var left=Math.max(0,5-(Date.now()-t0)/1000);
+    if(btn)btn.textContent="Recording… "+left.toFixed(0)+"s";
+    if(left<=0){clearInterval(proCountTimer);proCountTimer=null;try{thisRec.stop();}catch(_){}}
+  },200);
+}
+/* ---------- Bring the result back: before / after video compare ---------- */
+function maybeCompare(){
+  if(!proClipURL||!proRestURL)return;
+  var box=$("#proCompare");if(box)box.classList.remove("hidden");
+  var o=$("#proOrigVid"),r=$("#proRestVid");
+  if(o&&o.getAttribute("src")!==proClipURL)o.src=proClipURL;
+  if(r&&r.getAttribute("src")!==proRestURL){
+    r.src=proRestURL;
+    r.onloadedmetadata=function(){var b=$("#proCmpBox");if(b)r.style.width=b.clientWidth+"px";};
+  }
+  var wrap=$("#proCmpWrap"),rng=$("#proCmpRange");if(wrap&&rng)wrap.style.width=rng.value+"%";
+}
+/* ---------- Wiring ---------- */
+function showProView(which){
+  var c=$("#proConsent"),m=$("#proMain");
+  if(c)c.classList.toggle("hidden",which!=="consent");
+  if(m)m.classList.toggle("hidden",which!=="main");
+}
+function openPro(){
+  var ui=$("#proUI");if(!ui)return;
+  ui.classList.remove("hidden");
+  if(LS.get("glamora.pro.consent")==="1"){showProView("main");refreshPrompt();}
+  else showProView("consent");
+}
+function closePro(){var ui=$("#proUI");if(ui)ui.classList.add("hidden");}
+var ob=$("#proOpenBtn");if(ob)ob.addEventListener("click",openPro);
+var pc=$("#proCancel");if(pc)pc.addEventListener("click",closePro);
+var pct=$("#proContinue");if(pct)pct.addEventListener("click",function(){LS.set("glamora.pro.consent","1");showProView("main");refreshPrompt();});
+var pcl=$("#proClose");if(pcl)pcl.addEventListener("click",closePro);
+$$("#proScenes .pill").forEach(function(p){p.addEventListener("click",function(){$$("#proScenes .pill").forEach(function(x){x.classList.remove("on");});p.classList.add("on");proScene=p.getAttribute("data-scene")||"salon";refreshPrompt();});});
+var cb=$("#proCopyBtn");if(cb)cb.addEventListener("click",function(){
+  var ta=$("#proPrompt"),note=$("#proCopyNote");if(!ta)return;
+  function done(){if(note)note.textContent="Copied — paste it into the lane app exactly as-is. The lock lines are what keep her face and her moves hers.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(done).catch(function(){ta.select();try{document.execCommand("copy");done();}catch(_){if(note)note.textContent="Copy failed — long-press the prompt text and copy it manually.";}});}
+  else{ta.select();try{document.execCommand("copy");done();}catch(_){if(note)note.textContent="Copy failed — long-press the prompt text and copy it manually.";}}
+});
+var rb=$("#proRecBtn");if(rb)rb.addEventListener("click",proRecord);
+var usb=$("#proUseSessionBtn");if(usb)usb.addEventListener("click",function(){
+  var rv=$("#recVideo");
+  if(rv&&rv.getAttribute("src"))setClip(rv.src,"Session clip loaded — this is your Before/After video from this Look Card.");
+  else proStatus("No session clip yet — record a Before/After video in this Look Card first, or record your 5s clip here.");
+});
+var dlb=$("#proDlBtn");if(dlb)dlb.addEventListener("click",function(){
+  if(!proClipURL)return;
+  var a=document.createElement("a");a.href=proClipURL;a.download="glamora-living-look.webm";a.click();
+});
+var bb=$("#proBackBtn");if(bb)bb.addEventListener("click",function(){var i=$("#proBackInput");if(i){i.value="";i.click();}});
+var bi=$("#proBackInput");if(bi)bi.addEventListener("change",function(){
+  var f=bi.files&&bi.files[0];if(!f)return;
+  proRestURL=URL.createObjectURL(f);
+  if(!proClipURL){proStatus("Restyled video loaded. It needs your original beside it — record or load your clip above and the compare appears.");return;}
+  maybeCompare();
+  proStatus("Your Living Look PRO is on the card below — drag the line: your video vs the AI restyle.");
+});
+var cr=$("#proCmpRange");if(cr)cr.addEventListener("input",function(){var w=$("#proCmpWrap");if(w)w.style.width=cr.value+"%";});
+var cp=$("#proCmpPlay");if(cp)cp.addEventListener("click",function(){
+  var o=$("#proOrigVid"),r=$("#proRestVid");if(!o||!r)return;
+  if(o.paused){o.play();r.play();cp.textContent="Pause both";}
+  else{o.pause();r.pause();cp.textContent="Play both";}
+});
+var ov=$("#proOrigVid");if(ov)ov.addEventListener("timeupdate",function(){
+  var r=$("#proRestVid");if(r&&r.readyState>=2&&Math.abs(o.currentTime-r.currentTime)>0.35){try{r.currentTime=o.currentTime;}catch(_){}}
+});
+window.GLAMORA_PRO={assembleVideoPrompt:assembleVideoPrompt,currentPreset:currentPreset};
+})();
+/*GLAMORA-PRO-V7-END*/
 </script>
 </body>
 </html>
