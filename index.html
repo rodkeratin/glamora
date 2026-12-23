@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v8 — The Beauty Mall</title>
+<title>GLAMORA LIVE v9 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -580,7 +580,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v8 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v9 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -627,6 +627,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
           <span class="lbl2" style="left:8px">BEFORE</span><span class="lbl2" style="right:8px;color:var(--acc2)">AI RENDER</span>
         </div>
         <input type="range" id="rvRange" min="5" max="95" value="55" style="width:100%;margin-top:10px">
+        <p class="sub" id="rvCap" style="text-align:center"></p>
         <p class="foot">AI render — your photo, restyled. A photoreal AI result of your own photo; your live AR preview stays on stage underneath.</p>
         <div class="rowbtns"><button class="cta" id="rvUse">Use as my AFTER</button><button class="cta ghost" id="rvSave">Save</button></div>
         <div class="rowbtns"><button class="cta ghost" id="rvAgain">Render again</button><button class="cta ghost" id="rvClose">Close</button></div>
@@ -730,6 +731,27 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
   <input type="file" id="inspoInput" accept="image/*" class="hidden">
 </div>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+/*CODEC-LADDER-START*/
+/* v9 RECORDER CODEC LADDER (Filter Studio hunt SS2.1 — a real shipped bug):
+   v8 hardcoded video/webm (VP9) in both recorders and never probed MP4.
+   iOS Safari recorded MP4-only from 14.1 through 18.3 (WebM recording
+   arrived in Safari 18.4), so the MediaRecorder constructor THREW on those
+   iPhones and recording failed outright. Probe MP4-first, take the first
+   isTypeSupported hit, type the Blob from the CHOSEN mime, and if nothing
+   is supported return null so callers show a graceful message — no throw. */
+window.GLAMORA_CODEC=(function(){
+  "use strict";
+  var LADDER=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  function pick(){
+    if(typeof MediaRecorder==="undefined"||typeof MediaRecorder.isTypeSupported!=="function")return null;
+    for(var i=0;i<LADDER.length;i++){try{if(MediaRecorder.isTypeSupported(LADDER[i]))return LADDER[i];}catch(_){}}
+    return null;
+  }
+  return {LADDER:LADDER,pick:pick};
+})();
+/*CODEC-LADDER-END*/
+</script>
 <script type="module">
 
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -1277,7 +1299,142 @@ function sampleSkin(r,source,srcW,srcH,lm,map){
     +`<p style="color:var(--mut)">Foundation direction: ${undertone.startsWith("Warm")?"golden / warm-neutral shades":undertone.startsWith("Cool")?"rosy / cool-neutral shades":"neutral shades"} in the ${depth.toLowerCase()} range. <b>Appearance education only — never a diagnosis.</b></p>`;
   Object.values(pts).forEach(i=>{const p=lm[i];if(!p)return;r.ctx.beginPath();r.ctx.arc(map.X(p.x),map.Y(p.y),5,0,7);r.ctx.strokeStyle="#8fd0a0";r.ctx.lineWidth=2;r.ctx.stroke();});
 }
-window.STAGE={drawMakeup,drawWig,drawNails,applyHairMask,drawGuidedHair,sampleSkin,drawSkinSmooth,cover,hexRgb,resetHairMask:()=>{smMask=null;smMW=0;smMH=0;}};
+// ---------- v9 HAIR — MIRAVISO GLSL (multiply / relight, filter hunt SS3) ----------
+// Replaces the 2D per-pixel tint when WebGL is available: the smoothed
+// confidence mask becomes a GPU texture and the recolor runs as ONE fragment
+// pass over the graded stage frame. Recipe (Miraviso Colore, published):
+// multiply class for darkening — tint x her own relative luminance, full
+// texture kept; RELIGHT for lightening past a 0.12 luminance gap — tint
+// re-lit by her shading with 60% of local texture preserved; relative
+// shading clamped 0.45–1.5; gamut overflow scales the whole color, never
+// clips channels. Balayage / Ombre / Highlights are gradient masks along
+// the hair bounding box, evaluated in the shader. ANY failure returns
+// false and the v8 2D applyHairMask below runs instead.
+const hairGLCv=document.createElement("canvas");
+const hairMaskCv=document.createElement("canvas");
+let hairGL=null,hairGLFailed=false,hairGLProg=null,hairGLTexF=null,hairGLTexM=null,hairGLQuad=null;
+const HAIR_VS="attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}";
+const HAIR_FS=[
+"precision mediump float;",
+"varying vec2 vUv;",
+"uniform sampler2D uFrame;uniform sampler2D uMask;",
+"uniform vec2 uStage;uniform vec4 uMap;uniform vec4 uBox;",
+"uniform vec3 uTint;uniform float uLt;uniform float uMean;uniform float uAlpha;uniform float uTech;uniform vec2 uMaskSize;",
+"float lum(vec3 c){return 0.2126*c.r+0.7152*c.g+0.0722*c.b;}",
+"void main(){",
+" vec2 iuv=vec2(vUv.x,1.0-vUv.y);",
+" vec3 frame=texture2D(uFrame,iuv).rgb;",
+" vec2 cp=iuv*uStage;",
+" vec2 srcUv=(cp-uMap.xy)/uMap.zw;",
+" vec3 col=frame;",
+" if(srcUv.x>=0.0&&srcUv.x<=1.0&&srcUv.y>=0.0&&srcUv.y<=1.0){",
+"  float conf=texture2D(uMask,srcUv).r;",
+"  float mA=clamp((conf-0.10)/0.5,0.0,1.0);",
+"  if(mA>0.003){",
+"   float tf=1.0;",
+"   float relY=(srcUv.y-uBox.y)/max(0.0001,(uBox.w-uBox.y));",
+"   if(uTech>0.5&&uTech<1.5){tf=clamp((relY-0.30)/0.45,0.0,1.0);}",
+"   else if(uTech>1.5&&uTech<2.5){tf=clamp((relY-0.34)/0.30,0.0,1.0);}",
+"   else if(uTech>2.5){float st=0.5+0.5*sin(srcUv.x*uMaskSize.x*0.42+sin(srcUv.y*uMaskSize.y*0.02)*2.0);tf=0.25+0.75*st*st;}",
+"   float a=uAlpha*tf*mA;",
+"   if(a>0.003){",
+"    float L=lum(frame);",
+"    float shadeRaw=clamp(L/max(uMean,0.001),0.45,1.5);",
+"    vec3 ncol;",
+"    if(uLt>uMean+0.12){ncol=uTint*mix(1.0,shadeRaw,0.6);}",
+"    else{ncol=uTint*shadeRaw;}",
+"    float mx=max(ncol.r,max(ncol.g,ncol.b));",
+"    if(mx>1.0)ncol/=mx;",
+"    col=mix(frame,ncol,a);",
+"   }",
+"  }",
+" }",
+" gl_FragColor=vec4(col,1.0);}"
+].join("\n");
+function hairGLInit(){
+  const gl=hairGLCv.getContext("webgl",{alpha:false,premultipliedAlpha:false})||hairGLCv.getContext("experimental-webgl",{alpha:false});
+  if(!gl)return false;
+  function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error("hair shader: "+gl.getShaderInfoLog(s));return s;}
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,HAIR_VS));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,HAIR_FS));
+  gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;
+  hairGL=gl;hairGLProg={pr:pr,aPos:gl.getAttribLocation(pr,"aPos"),
+    uFrame:gl.getUniformLocation(pr,"uFrame"),uMask:gl.getUniformLocation(pr,"uMask"),
+    uStage:gl.getUniformLocation(pr,"uStage"),uMap:gl.getUniformLocation(pr,"uMap"),
+    uBox:gl.getUniformLocation(pr,"uBox"),uTint:gl.getUniformLocation(pr,"uTint"),
+    uLt:gl.getUniformLocation(pr,"uLt"),uMean:gl.getUniformLocation(pr,"uMean"),
+    uAlpha:gl.getUniformLocation(pr,"uAlpha"),uTech:gl.getUniformLocation(pr,"uTech"),
+    uMaskSize:gl.getUniformLocation(pr,"uMaskSize")};
+  hairGLQuad=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,hairGLQuad);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+  function mkT(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;}
+  hairGLTexF=mkT();hairGLTexM=mkT();
+  hairGLCv.addEventListener("webglcontextlost",function(){hairGLFailed=true;});
+  return true;
+}
+function applyHairGL(ctx,source,srcW,srcH,segResult,map){
+  if(hairGLFailed)return false;
+  if(hairState.maskOk!==true)return false;
+  const ext=extractHairConf(segResult);if(!ext)return false;
+  const conf=ext.conf,mw=ext.mw,mh=ext.mh;
+  if(!smMask||smMW!==mw||smMH!==mh){smMask=new Float32Array(conf);smMW=mw;smMH=mh;}
+  else{const A=0.45;for(let i=0;i<conf.length;i++)smMask[i]+=(conf[i]-smMask[i])*A;}
+  const bl=new Float32Array(smMask.length);
+  for(let y=0;y<mh;y++){const yu=y>0?y-1:0,yd=y<mh-1?y+1:mh-1;
+    for(let x=0;x<mw;x++){const xl=x>0?x-1:0,xr=x<mw-1?x+1:mw-1;
+      bl[y*mw+x]=(smMask[yu*mw+xl]+smMask[yu*mw+x]+smMask[yu*mw+xr]+smMask[y*mw+xl]+smMask[y*mw+x]+smMask[y*mw+xr]+smMask[yd*mw+xl]+smMask[yd*mw+x]+smMask[yd*mw+xr])/9;}}
+  let bt=mh,bb=-1,blf=mw,brg=-1;
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){if(bl[y*mw+x]>0.25){if(y<bt)bt=y;if(y>bb)bb=y;if(x<blf)blf=x;if(x>brg)brg=x;}}
+  if(bb<0)return false;
+  /* hair mean luminance over confident pixels (the relight reference tone) */
+  hairSrc.width=mw;hairSrc.height=mh;const sctx2=hairSrc.getContext("2d");sctx2.drawImage(source,0,0,mw,mh);
+  const srcData=sctx2.getImageData(0,0,mw,mh);
+  let lsum=0,ln=0;
+  for(let i=0;i<bl.length;i++){if(bl[i]>0.25){const j=i*4;lsum+=0.2126*srcData.data[j]/255+0.7152*srcData.data[j+1]/255+0.0722*srcData.data[j+2]/255;ln++;}}
+  const mean=ln?lsum/ln:0;
+  if(!(mean>0.001))return false;
+  try{
+    if(!hairGL&&!hairGLInit()){hairGLFailed=true;return false;}
+    const gl=hairGL,W=ctx.canvas.width,H=ctx.canvas.height;
+    if(!W||!H)return false;
+    if(hairGLCv.width!==W||hairGLCv.height!==H){hairGLCv.width=W;hairGLCv.height=H;}
+    /* mask -> byte canvas -> GPU texture */
+    hairMaskCv.width=mw;hairMaskCv.height=mh;
+    const mctx=hairMaskCv.getContext("2d");
+    const mid=mctx.createImageData(mw,mh);
+    for(let i=0;i<bl.length;i++){const v=Math.max(0,Math.min(255,Math.round(bl[i]*255)));const j=i*4;mid.data[j]=v;mid.data[j+1]=v;mid.data[j+2]=v;mid.data[j+3]=255;}
+    mctx.putImageData(mid,0,0);
+    gl.viewport(0,0,W,H);
+    gl.useProgram(hairGLProg.pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,hairGLQuad);
+    gl.enableVertexAttribArray(hairGLProg.aPos);
+    gl.vertexAttribPointer(hairGLProg.aPos,2,gl.FLOAT,false,0,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,hairGLTexF);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ctx.canvas);
+    gl.uniform1i(hairGLProg.uFrame,0);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,hairGLTexM);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,hairMaskCv);
+    gl.uniform1i(hairGLProg.uMask,1);
+    const tc=hexRgb(hairState.color);
+    gl.uniform2f(hairGLProg.uStage,W,H);
+    gl.uniform4f(hairGLProg.uMap,map.dx,map.dy,map.dw,map.dh);
+    gl.uniform4f(hairGLProg.uBox,blf/mw,bt/mh,brg/mw,bb/mh);
+    gl.uniform3f(hairGLProg.uTint,tc[0]/255,tc[1]/255,tc[2]/255);
+    gl.uniform1f(hairGLProg.uLt,(0.2126*tc[0]+0.7152*tc[1]+0.0722*tc[2])/255);
+    gl.uniform1f(hairGLProg.uMean,mean);
+    gl.uniform1f(hairGLProg.uAlpha,hairState.alpha);
+    gl.uniform1f(hairGLProg.uTech,{solid:0,balayage:1,ombre:2,highlights:3}[hairState.tech||"solid"]||0);
+    gl.uniform2f(hairGLProg.uMaskSize,mw,mh);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    ctx.drawImage(hairGLCv,0,0);
+    return true;
+  }catch(e){hairGLFailed=true;return false;}
+}
+window.STAGE={drawMakeup,drawWig,drawNails,applyHairMask,applyHairGL,drawGuidedHair,sampleSkin,drawSkinSmooth,cover,hexRgb,resetHairMask:()=>{smMask=null;smMW=0;smMH=0;}};
 </script>
 <script type="module">
 
@@ -1756,12 +1913,344 @@ syncUI();
 })();
 /*GLAMORA-CINE-V7-END*/
 </script>
+<script>
+/*GLAMORA-UVMESH-V9-START*/
+(function(){
+"use strict";
+/* =====================================================================
+   GLAMORA v9 — UV-MESH TEXTURED MAKEUP (Priority 1) + frequency-separation
+   foundation (Filter Studio hunt SS3.4). The pros do NOT draw polygons:
+   makeup is painted ONCE as a texture in canonical UV space and warped
+   onto the live face mesh, blended INTO the skin (multiply pigment /
+   soft-light blush / screen gloss) so her own texture shows through.
+   DATA: MediaPipe canonical_face_model.obj (Google, Apache-2.0) — 468
+   per-landmark UVs paired to landmarks through the OBJ's own v->vt face
+   records (the vt list is NOT in landmark order in that file; the pairing
+   used here is the file's own, verified consistent for all 468 vertices),
+   and its 898-triangle tessellation. GLSL finishes reimplemented in-house
+   from the OpenMakeupSDK recipe book (MIT lessons — gloss specular,
+   blend-mode layering); the package itself is NOT imported (repo
+   unreachable since 2026-12-02, built on the legacy face_mesh tracker).
+   ANY failure anywhere -> draw() returns false -> v8 drawMakeup runs.
+   ===================================================================== */
+/*UV-PURE-START*/
+var UV468=[0.5000,0.3475,0.5000,0.4525,0.5000,0.3976,0.4821,0.5280,0.5002,0.4728,0.4999,0.5017,0.4995,0.5989,0.2897,0.6192,0.5000,0.6876,0.5000,0.7301,0.5000,0.8930,0.5000,0.3338,0.5000,0.3208,0.5000,0.3077,0.5000,0.3047,0.5000,0.2941,0.5000,0.2806,0.5000,0.2630,0.5000,0.2186,0.4998,0.4370,0.4738,0.4261,0.1049,0.7459,0.3659,0.5904,0.3388,0.5870,0.3111,0.5905,0.2747,0.6109,0.3934,0.5963,0.3452,0.6560,0.3701,0.6539,0.3193,0.6527,0.2979,0.6464,0.2478,0.5892,0.3969,0.1572,0.2801,0.6244,0.1063,0.6000,0.2099,0.6086,0.3558,0.4656,0.4718,0.3496,0.4742,0.3198,0.4398,0.3428,0.4146,0.3335,0.4504,0.3191,0.4288,0.3173,0.3750,0.2722,0.4867,0.4524,0.4853,0.4726,0.2578,0.6855,0.4012,0.5448,0.4298,0.4514,0.4214,0.4663,0.2769,0.4679,0.4834,0.5004,0.3372,0.7171,0.2964,0.7068,0.1693,0.8062,0.4476,0.6974,0.3924,0.6461,0.3545,0.3032,0.0673,0.2699,0.4427,0.4272,0.4571,0.4152,0.3820,0.3053,0.3924,0.3058,0.2771,0.7281,0.4226,0.4368,0.3859,0.7186,0.3831,0.7442,0.3314,0.8803,0.2299,0.7680,0.3645,0.8109,0.2296,0.7005,0.1733,0.7213,0.4729,0.3338,0.4468,0.3315,0.4228,0.3261,0.4453,0.4199,0.3881,0.3060,0.4030,0.2935,0.4036,0.3060,0.4600,0.4429,0.4312,0.3076,0.4522,0.3076,0.4754,0.3076,0.4658,0.2208,0.4723,0.2638,0.4731,0.2821,0.4731,0.2954,0.4730,0.3047,0.4279,0.3047,0.4265,0.2965,0.4232,0.2882,0.4183,0.2799,0.3901,0.3604,0.0140,0.4400,0.4999,0.4199,0.4132,0.3046,0.4096,0.2982,0.4681,0.3985,0.4227,0.4140,0.4631,0.4062,0.3721,0.5266,0.3346,0.5039,0.4117,0.4530,0.2422,0.8523,0.2908,0.7986,0.3273,0.7435,0.3995,0.2511,0.4417,0.7383,0.4298,0.8122,0.4122,0.8911,0.2890,0.6010,0.2189,0.5646,0.4128,0.6010,0.2571,0.6446,0.4277,0.5620,0.4483,0.4631,0.1786,0.5424,0.2473,0.5428,0.2863,0.5323,0.3328,0.5393,0.3688,0.5528,0.3990,0.5673,0.4764,0.5942,0.1892,0.4761,0.2290,0.6510,0.4907,0.4376,0.4047,0.5149,0.0195,0.5984,0.4262,0.5796,0.3970,0.4512,0.2665,0.6230,0.4391,0.4810,0.0323,0.3556,0.4191,0.6128,0.4628,0.4943,0.2390,0.2203,0.1982,0.1681,0.1076,0.4592,0.1836,0.2597,0.1344,0.6663,0.3858,0.1168,0.4910,0.4206,0.3824,0.4914,0.1744,0.6023,0.3188,0.6038,0.3434,0.5994,0.3961,0.2898,0.1879,0.4115,0.4310,0.0559,0.3190,0.1017,0.2662,0.1303,0.5000,0.8094,0.5000,0.0455,0.3662,0.6012,0.3932,0.6045,0.4104,0.6089,0.1950,0.6579,0.3887,0.6377,0.3660,0.6440,0.3434,0.6446,0.3188,0.6417,0.3014,0.6368,0.0581,0.6809,0.3014,0.6126,0.5000,0.3816,0.4158,0.3758,0.4457,0.4339,0.4658,0.3794,0.4999,0.6485,0.2887,0.1801,0.3353,0.1472,0.4405,0.0976,0.1283,0.2081,0.4088,0.6261,0.4556,0.5482,0.4999,0.0910,0.3754,0.0758,0.1142,0.3850,0.4487,0.3047,0.4480,0.2954,0.4471,0.2842,0.4448,0.2692,0.4300,0.2332,0.4068,0.3143,0.4007,0.3189,0.3924,0.3223,0.3679,0.3361,0.2479,0.3987,0.4528,0.5792,0.4364,0.6401,0.4162,0.6313,0.4134,0.3076,0.2280,0.3164,0.4683,0.6473,0.4114,0.1957,0.5000,0.5302,0.4792,0.5573,0.5000,0.5604,0.4321,0.5064,0.4999,0.1331,0.4999,0.1783,0.4565,0.1808,0.3445,0.2546,0.3789,0.4260,0.3743,0.2198,0.3197,0.4293,0.3572,0.3957,0.2953,0.3784,0.4477,0.1375,0.4110,0.4913,0.3140,0.2247,0.3541,0.1874,0.3245,0.2960,0.1891,0.3537,0.2798,0.2853,0.1338,0.3173,0.3368,0.3553,0.4299,0.5335,0.4555,0.4514,0.4371,0.4411,0.4673,0.4701,0.4147,0.6648,0.3770,0.6772,0.3441,0.6798,0.3129,0.6777,0.2835,0.6668,0.2412,0.6172,0.1030,0.5312,0.2676,0.5754,0.2979,0.5668,0.3334,0.5661,0.3664,0.5739,0.3960,0.5833,0.4201,0.5898,0.0076,0.5192,0.4329,0.4305,0.4586,0.5209,0.4735,0.4543,0.4761,0.4362,0.4685,0.4449,0.4340,0.4176,0.4835,0.4370,0.4825,0.4222,0.4264,0.6102,0.4390,0.6035,0.4501,0.5996,0.2897,0.6317,0.2767,0.6366,0.5179,0.5281,0.7103,0.6192,0.5262,0.4261,0.8951,0.7459,0.6341,0.5904,0.6612,0.5870,0.6889,0.5905,0.7253,0.6109,0.6066,0.5963,0.6548,0.6560,0.6299,0.6539,0.6807,0.6527,0.7021,0.6464,0.7522,0.5892,0.6029,0.1571,0.7199,0.6244,0.8937,0.6000,0.7901,0.6086,0.6440,0.4655,0.5282,0.3496,0.5259,0.3198,0.5602,0.3428,0.5854,0.3335,0.5496,0.3191,0.5712,0.3173,0.6249,0.2719,0.5131,0.4527,0.5151,0.4727,0.7422,0.6855,0.5986,0.5450,0.5703,0.4514,0.5786,0.4664,0.7231,0.4679,0.5164,0.5004,0.6628,0.7171,0.7036,0.7067,0.8307,0.8062,0.5524,0.6974,0.6076,0.6461,0.6454,0.3033,0.9327,0.2699,0.5573,0.4272,0.5429,0.4152,0.6180,0.3053,0.6076,0.3058,0.7229,0.7280,0.5774,0.4368,0.6141,0.7186,0.6169,0.7441,0.6685,0.8801,0.7701,0.7680,0.6355,0.8108,0.7704,0.7004,0.8267,0.7212,0.5271,0.3338,0.5532,0.3315,0.5772,0.3261,0.5547,0.4199,0.6119,0.3060,0.5970,0.2935,0.5964,0.3060,0.5400,0.4429,0.5688,0.3076,0.5478,0.3076,0.5246,0.3076,0.5341,0.2209,0.5277,0.2638,0.5269,0.2821,0.5269,0.2954,0.5270,0.3047,0.5721,0.3047,0.5735,0.2965,0.5768,0.2882,0.5817,0.2799,0.6099,0.3601,0.9860,0.4400,0.5868,0.3046,0.5904,0.2982,0.5319,0.3985,0.5773,0.4141,0.5369,0.4062,0.6275,0.5266,0.6656,0.5040,0.5884,0.4531,0.7578,0.8523,0.7093,0.7985,0.6727,0.7434,0.6004,0.2510,0.5583,0.7383,0.5703,0.8121,0.5882,0.8910,0.7110,0.6010,0.7811,0.5646,0.5872,0.6011,0.7429,0.6446,0.5722,0.5623,0.5519,0.4634,0.8214,0.5424,0.7527,0.5428,0.7138,0.5324,0.6671,0.5393,0.6311,0.5528,0.6009,0.5675,0.5235,0.5944,0.8107,0.4761,0.7710,0.6510,0.5091,0.4373,0.5953,0.5150,0.9805,0.5984,0.5735,0.5800,0.6030,0.4513,0.7335,0.6230,0.5606,0.4810,0.9677,0.3556,0.5810,0.6128,0.5377,0.4946,0.7610,0.2202,0.8018,0.1681,0.8924,0.4592,0.8164,0.2597,0.8656,0.6663,0.6141,0.1168,0.5090,0.4206,0.6179,0.4917,0.8256,0.6023,0.6812,0.6038,0.6566,0.5994,0.6039,0.2898,0.8121,0.4115,0.5680,0.0554,0.6810,0.1017,0.7338,0.1303,0.6338,0.6012,0.6068,0.6045,0.5897,0.6089,0.8050,0.6579,0.6113,0.6377,0.6340,0.6440,0.6566,0.6446,0.6812,0.6417,0.6986,0.6368,0.9419,0.6809,0.6986,0.6126,0.5842,0.3759,0.5543,0.4339,0.5342,0.3794,0.7112,0.1800,0.6646,0.1471,0.5591,0.0974,0.8717,0.2081,0.5912,0.6261,0.5443,0.5484,0.6246,0.0758,0.8858,0.3850,0.5513,0.3047,0.5520,0.2954,0.5529,0.2842,0.5552,0.2692,0.5699,0.2330,0.5932,0.3143,0.5993,0.3189,0.6076,0.3223,0.6319,0.3365,0.7520,0.3987,0.5472,0.5796,0.5635,0.6402,0.5838,0.6313,0.5866,0.3076,0.7719,0.3164,0.5316,0.6475,0.5884,0.1956,0.5208,0.5574,0.5680,0.5065,0.5433,0.1807,0.6553,0.2545,0.6210,0.4260,0.6256,0.2197,0.6802,0.4293,0.6428,0.3957,0.7047,0.3785,0.5520,0.1374,0.5891,0.4914,0.6859,0.2246,0.6457,0.1874,0.6753,0.2960,0.8109,0.3537,0.7201,0.2853,0.8662,0.3173,0.6632,0.3554,0.5701,0.5337,0.5446,0.4516,0.5628,0.4412,0.5320,0.4699,0.5853,0.6648,0.6230,0.6772,0.6559,0.6798,0.6871,0.6777,0.7165,0.6668,0.7588,0.6172,0.8970,0.5312,0.7324,0.5755,0.7021,0.5668,0.6665,0.5661,0.6335,0.5739,0.6039,0.5834,0.5797,0.5901,0.9924,0.5192,0.5672,0.4306,0.5414,0.5211,0.5266,0.4539,0.5239,0.4362,0.5315,0.4449,0.5660,0.4177,0.5163,0.4369,0.5175,0.4221,0.5736,0.6102,0.5607,0.6047,0.5498,0.6002,0.7103,0.6317,0.7233,0.6366];
+var TRI468=[173,155,133,246,33,7,382,398,362,263,466,249,308,415,324,78,95,191,356,389,264,127,34,162,368,264,389,139,162,34,267,0,302,37,72,0,11,302,0,11,0,72,349,451,350,120,121,231,452,350,451,232,231,121,267,302,269,37,39,72,303,269,302,73,72,39,357,343,350,128,121,114,277,350,343,47,114,121,350,452,357,121,128,232,453,357,452,233,232,128,299,333,297,69,67,104,332,297,333,103,104,67,175,152,396,175,171,152,377,396,152,148,152,171,381,384,382,154,155,157,398,382,384,173,157,155,280,347,330,50,101,118,348,330,347,119,118,101,269,303,270,39,40,73,304,270,303,74,73,40,9,336,151,9,151,107,337,151,336,108,107,151,344,278,360,115,131,48,279,360,278,49,48,131,262,431,418,32,194,211,424,418,431,204,211,194,304,408,270,74,40,184,409,270,408,185,184,40,272,310,407,42,183,80,415,407,310,191,80,183,322,270,410,92,186,40,409,410,270,185,40,186,347,449,348,118,119,229,450,348,449,230,229,119,434,432,430,214,210,212,422,430,432,202,212,210,313,314,18,83,18,84,17,18,314,17,84,18,307,375,306,77,76,146,291,306,375,61,146,76,259,387,260,29,30,160,388,260,387,161,160,30,286,414,384,56,157,190,398,384,414,173,190,157,418,424,406,194,182,204,335,406,424,106,204,182,367,416,364,138,135,192,434,364,416,214,192,135,391,423,327,165,98,203,358,327,423,129,203,98,298,301,284,68,54,71,251,284,301,21,71,54,4,275,5,4,5,45,281,5,275,51,45,5,254,373,253,24,23,144,374,253,373,145,144,23,320,321,307,90,77,91,375,307,321,146,91,77,280,425,411,50,187,205,427,411,425,207,205,187,421,313,200,201,200,83,18,200,313,18,83,200,335,321,406,106,182,91,405,406,321,181,91,182,405,321,404,181,180,91,320,404,321,90,91,180,17,314,16,17,16,84,315,16,314,85,84,16,425,266,426,205,206,36,423,426,266,203,36,206,369,396,400,140,176,171,377,400,396,148,171,176,391,269,322,165,92,39,270,322,269,40,39,92,417,465,413,193,189,245,464,413,465,244,245,189,257,258,386,27,159,28,385,386,258,158,28,159,260,388,467,30,247,161,466,467,388,246,161,247,248,456,419,3,196,236,399,419,456,174,236,196,333,298,332,104,103,68,284,332,298,54,68,103,285,8,417,55,193,8,168,417,8,168,8,193,340,261,346,111,117,31,448,346,261,228,31,117,285,417,441,55,221,193,413,441,417,189,193,221,327,460,326,98,97,240,328,326,460,99,240,97,277,355,329,47,100,126,371,329,355,142,126,100,309,392,438,79,218,166,439,438,392,219,166,218,381,382,256,154,26,155,341,256,382,112,155,26,360,279,420,131,198,49,429,420,279,209,49,198,365,364,379,136,150,135,394,379,364,169,135,150,355,277,437,126,217,47,343,437,277,114,47,217,443,444,282,223,52,224,283,282,444,53,224,52,281,275,363,51,134,45,440,363,275,220,45,134,431,262,395,211,170,32,369,395,262,140,32,170,337,299,338,108,109,69,297,338,299,67,69,109,335,273,321,106,91,43,375,321,273,146,43,91,348,450,349,119,120,230,451,349,450,231,230,120,467,359,342,247,113,130,446,342,359,226,130,113,282,283,334,52,105,53,293,334,283,63,53,105,250,458,462,20,242,238,461,462,458,241,238,242,276,353,300,46,70,124,383,300,353,156,124,70,325,292,324,96,95,62,308,324,292,78,62,95,283,276,293,53,63,46,300,293,276,70,46,63,447,264,345,227,116,34,372,345,264,143,34,116,352,345,346,123,117,116,340,346,345,111,116,117,1,19,274,1,44,19,354,274,19,125,19,44,248,281,456,3,236,51,363,456,281,134,51,236,425,426,427,205,207,206,436,427,426,216,206,207,380,381,252,153,22,154,256,252,381,26,154,22,391,393,269,165,39,167,267,269,393,37,167,39,199,428,200,199,200,208,421,200,428,201,208,200,330,329,266,101,36,100,371,266,329,142,100,36,422,432,273,202,43,212,287,273,432,57,212,43,290,250,328,60,99,20,462,328,250,242,20,99,258,286,385,28,158,56,384,385,286,157,56,158,342,446,353,113,124,226,265,353,446,35,226,124,257,386,259,27,29,159,387,259,386,160,159,29,430,422,431,210,211,202,424,431,422,204,202,211,445,342,276,225,46,113,353,276,342,124,113,46,424,422,335,204,106,202,273,335,422,43,202,106,306,292,307,76,77,62,325,307,292,96,62,77,366,447,352,137,123,227,345,352,447,116,227,123,302,268,303,72,73,38,271,303,268,41,38,73,371,358,266,142,36,129,423,266,358,203,129,36,327,294,460,98,240,64,455,460,294,235,64,240,294,331,278,64,48,102,279,278,331,49,102,48,303,271,304,73,74,41,272,304,271,42,41,74,427,436,434,207,214,216,432,434,436,212,216,214,304,272,408,74,184,42,407,408,272,183,42,184,394,430,395,169,170,210,431,395,430,211,210,170,395,369,378,170,149,140,400,378,369,176,140,149,296,334,299,66,69,105,333,299,334,104,105,69,417,168,351,193,122,168,6,351,168,6,168,122,280,411,352,50,123,187,376,352,411,147,187,123,319,320,325,89,96,90,307,325,320,77,90,96,285,295,336,55,107,65,296,336,295,66,65,107,404,320,403,180,179,90,319,403,320,89,90,179,330,348,329,101,100,119,349,329,348,120,119,100,334,293,333,105,104,63,298,333,293,68,63,104,323,454,366,93,137,234,447,366,454,227,234,137,16,315,15,16,15,85,316,15,315,86,85,15,429,279,358,209,129,49,331,358,279,102,49,129,15,316,14,15,14,86,317,14,316,87,86,14,8,285,9,8,9,55,336,9,285,107,55,9,329,349,277,100,47,120,350,277,349,121,120,47,252,253,380,22,153,23,374,380,253,145,23,153,402,403,318,178,88,179,319,318,403,89,179,88,351,6,419,122,196,6,197,419,6,197,6,196,324,318,325,95,96,88,319,325,318,89,88,96,397,367,365,172,136,138,364,365,367,135,138,136,288,435,397,58,172,215,367,397,435,138,215,172,438,439,344,218,115,219,278,344,439,48,219,115,271,311,272,41,42,81,310,272,311,80,81,42,5,281,195,5,195,51,248,195,281,3,51,195,273,287,375,43,146,57,291,375,287,61,57,146,396,428,175,171,175,208,199,175,428,199,208,175,268,312,271,38,41,82,311,271,312,81,82,41,444,445,283,224,53,225,276,283,445,46,225,53,254,339,373,24,144,110,390,373,339,163,110,144,295,282,296,65,66,52,334,296,282,105,52,66,346,448,347,117,118,228,449,347,448,229,228,118,454,356,447,234,227,127,264,447,356,34,127,227,336,296,337,107,108,66,299,337,296,69,66,108,151,337,10,151,10,108,338,10,337,109,108,10,278,439,294,48,64,219,455,294,439,235,219,64,407,415,292,183,62,191,308,292,415,78,191,62,358,371,429,129,209,142,355,429,371,126,142,209,345,372,340,116,111,143,265,340,372,35,143,111,388,390,466,161,246,163,249,466,390,7,163,246,352,346,280,123,50,117,347,280,346,118,117,50,295,442,282,65,52,222,443,282,442,223,222,52,19,94,354,19,125,94,370,354,94,141,94,125,295,285,442,65,222,55,441,442,285,221,55,222,419,197,248,196,3,197,195,248,197,195,197,3,359,263,255,130,25,33,249,255,263,7,33,25,275,274,440,45,220,44,457,440,274,237,44,220,300,383,301,70,71,156,368,301,383,139,156,71,417,351,465,193,245,122,412,465,351,188,122,245,466,263,467,246,247,33,359,467,263,130,33,247,389,251,368,162,139,21,301,368,251,71,21,139,374,386,380,145,153,159,385,380,386,158,159,153,379,394,378,150,149,169,395,378,394,170,169,149,351,419,412,122,188,196,399,412,419,174,196,188,426,322,436,206,216,92,410,436,322,186,92,216,387,373,388,160,161,144,390,388,373,163,144,161,393,326,164,167,164,97,2,164,326,2,97,164,354,370,461,125,241,141,462,461,370,242,141,241,0,267,164,0,164,37,393,164,267,167,37,164,11,12,302,11,72,12,268,302,12,38,12,72,386,374,387,159,160,145,373,387,374,144,145,160,12,13,268,12,38,13,312,268,13,82,13,38,293,300,298,63,68,70,301,298,300,71,70,68,340,265,261,111,31,35,446,261,265,226,35,31,380,385,381,153,154,158,384,381,385,157,158,154,280,330,425,50,205,101,266,425,330,36,101,205,423,391,426,203,206,165,322,426,391,92,165,206,429,355,420,209,198,126,437,420,355,217,126,198,391,327,393,165,167,98,326,393,327,97,98,167,457,438,440,237,220,218,344,440,438,115,218,220,382,362,341,155,112,133,463,341,362,243,133,112,457,461,459,237,239,241,458,459,461,238,241,239,434,430,364,214,135,210,394,364,430,169,210,135,414,463,398,190,173,243,362,398,463,133,243,173,262,428,369,32,140,208,396,369,428,171,208,140,457,274,461,237,241,44,354,461,274,125,44,241,316,403,317,86,87,179,402,317,403,178,179,87,315,404,316,85,86,180,403,316,404,179,180,86,314,405,315,84,85,181,404,315,405,180,181,85,313,406,314,83,84,182,405,314,406,181,182,84,418,406,421,194,201,182,313,421,406,83,182,201,366,401,323,137,93,177,361,323,401,132,177,93,408,407,306,184,76,183,292,306,407,62,183,76,408,306,409,184,185,76,291,409,306,61,76,185,410,409,287,186,57,185,291,287,409,61,185,57,436,410,432,216,212,186,287,432,410,57,186,212,434,416,427,214,207,192,411,427,416,187,192,207,264,368,372,34,143,139,383,372,368,156,139,143,457,459,438,237,218,239,309,438,459,79,239,218,352,376,366,123,137,147,401,366,376,177,147,137,4,1,275,4,45,1,274,275,1,44,1,45,428,262,421,208,201,32,418,421,262,194,32,201,327,358,294,98,64,129,331,294,358,102,129,64,367,435,416,138,192,215,433,416,435,213,215,192,455,439,289,235,59,219,392,289,439,166,219,59,328,462,326,99,97,242,370,326,462,141,242,97,326,370,2,97,2,141,94,2,370,94,141,2,460,455,305,240,75,235,289,305,455,59,235,75,448,339,449,228,229,110,254,449,339,24,110,229,261,446,255,31,25,226,359,255,446,130,226,25,449,254,450,229,230,24,253,450,254,23,24,230,450,253,451,230,231,23,252,451,253,22,23,231,451,252,452,231,232,22,256,452,252,26,22,232,256,341,452,26,232,112,453,452,341,233,112,232,413,464,414,189,190,244,463,414,464,243,244,190,441,413,286,221,56,189,414,286,413,190,189,56,441,286,442,221,222,56,258,442,286,28,56,222,442,258,443,222,223,28,257,443,258,27,28,223,444,443,259,224,29,223,257,259,443,27,223,29,259,260,444,29,224,30,445,444,260,225,30,224,260,467,445,30,225,247,342,445,467,113,247,225,250,309,458,20,238,79,459,458,309,239,79,238,290,305,392,60,166,75,289,392,305,59,75,166,460,305,328,240,99,75,290,328,305,60,75,99,376,433,401,147,177,213,435,401,433,215,213,177,250,290,309,20,79,60,392,309,290,166,60,79,411,416,376,187,147,192,433,376,416,213,192,147,341,463,453,112,233,243,464,453,463,244,243,233,453,464,357,233,128,244,465,357,464,245,244,128,412,343,465,188,245,114,357,465,343,128,114,245,437,343,399,217,174,114,412,399,343,188,114,174,363,440,360,134,131,220,344,360,440,115,220,131,456,420,399,236,174,198,437,399,420,217,198,174,456,363,420,236,198,134,360,420,363,131,134,198,361,401,288,132,58,177,435,288,401,215,177,58,353,265,383,124,156,35,372,383,265,143,35,156,255,249,339,25,110,7,390,339,249,163,7,110,261,255,448,31,228,25,339,448,255,110,25,228,14,317,13,14,13,87,312,13,317,82,87,13,317,402,312,87,82,178,311,312,402,81,178,82,402,318,311,178,81,88,310,311,318,80,88,81,318,324,310,88,80,95,415,310,324,191,95,80];
+var LIPS_OUT=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
+var LIPS_IN=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
+var EYE_A_UP=[33,246,161,160,159,158,157,173,133], EYE_A_LO=[33,7,163,144,145,153,154,155,133];
+var EYE_B_UP=[362,398,384,385,386,387,388,466,263], EYE_B_LO=[362,382,381,380,374,373,390,249,263];
+var BROW_A=[46,53,52,65,55,70,63,105,66,107], BROW_B=[276,283,282,295,285,300,293,334,296,336];
+var FACE_OVAL_UV=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+function uvPts(UV,list){return list.map(function(i){return [UV[i*2],UV[i*2+1]];});}
+function uvRegions(UV){
+  function lifted(arc,brow){
+    return arc.map(function(p){
+      var bi=brow[0],bd=1e18;
+      brow.forEach(function(b){var d=Math.abs(b[0]-p[0]);if(d<bd){bd=d;bi=b;}});
+      return [p[0]+(bi[0]-p[0])*0.30, p[1]+(bi[1]-p[1])*0.58];
+    });
+  }
+  var oval=uvPts(UV,FACE_OVAL_UV);
+  var cu=0,cv=0,mnu=1,mxu=0,mnv=1,mxv=0;
+  oval.forEach(function(p){cu+=p[0];cv+=p[1];if(p[0]<mnu)mnu=p[0];if(p[0]>mxu)mxu=p[0];if(p[1]<mnv)mnv=p[1];if(p[1]>mxv)mxv=p[1];});
+  cu/=oval.length;cv/=oval.length;
+  var dx=UV[454*2]-UV[234*2], dy=UV[454*2+1]-UV[234*2+1];
+  var arcA=uvPts(UV,EYE_A_UP), arcB=uvPts(UV,EYE_B_UP);
+  return {
+    lipsOut:uvPts(UV,LIPS_OUT), lipsIn:uvPts(UV,LIPS_IN), oval:oval,
+    shadow:[{lash:arcA,lifted:lifted(arcA,uvPts(UV,BROW_A))},{lash:arcB,lifted:lifted(arcB,uvPts(UV,BROW_B))}],
+    liner:[arcA,arcB],
+    blush:[[UV[205*2],UV[205*2+1]],[UV[425*2],UV[425*2+1]]],
+    faceC:[cu,cv], faceRx:(mxu-mnu)/2, faceRy:(mxv-mnv)/2,
+    faceW:Math.sqrt(dx*dx+dy*dy)
+  };
+}
+function hxRgb(hex){var n=parseInt(hex.slice(1),16);return [n>>16&255,n>>8&255,n&255];}
+function hxDark(hex,f){var c=hxRgb(hex);return [c[0]*f,c[1]*f,c[2]*f];}
+function hxLight(hex,f){var c=hxRgb(hex);return [c[0]+(255-c[0])*f,c[1]+(255-c[1])*f,c[2]+(255-c[2])*f];}
+function rgbaS(c,a){return "rgba("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+","+Math.max(0,Math.min(1,a)).toFixed(3)+")";}
+function rgbaH(hex,a){return rgbaS(hxRgb(hex),a);}
+/* Paint the three blend layers for a look into UV-space canvases.
+   mkCanvas(w,h) is injected so this painter is mock-testable off-DOM.
+   Layer contract: PIG = shadow+liner+lipstick (stage: multiply),
+   SOFT = blush+foundation glow (stage: soft-light), GLOSS = lip specular
+   (stage: screen). Texture alpha carries the pigment strength, so the
+   strength slider/look alphas ARE the texture alpha — repainted on change,
+   never per frame. */
+function paintMakeupTextures(mk,S,mkCanvas){
+  var R=uvRegions(UV468);
+  var X=function(u){return u*S;}, Y=function(v){return (1-v)*S;};
+  var fwPx=R.faceW*S;
+  function path(ctx,pts){ctx.beginPath();pts.forEach(function(p,k){if(k===0)ctx.moveTo(X(p[0]),Y(p[1]));else ctx.lineTo(X(p[0]),Y(p[1]));});ctx.closePath();}
+  /* ---- PIG ---- */
+  var pig=mkCanvas(S,S), p=pig.getContext("2d");
+  if(mk.shadowA>0.01){
+    R.shadow.forEach(function(sh){
+      var topY=1e18,botY=-1e18;
+      sh.lifted.forEach(function(q){var y=Y(q[1]);if(y<topY)topY=y;});
+      sh.lash.forEach(function(q){var y=Y(q[1]);if(y>botY)botY=y;});
+      if(!(botY>topY))return;
+      var g=p.createLinearGradient(0,topY,0,botY);
+      g.addColorStop(0,rgbaH(mk.shadow,0));
+      g.addColorStop(0.5,rgbaH(mk.shadow,mk.shadowA*0.45));
+      g.addColorStop(1,rgbaH(mk.shadow,mk.shadowA));
+      p.beginPath();
+      sh.lash.forEach(function(q,k){if(k===0)p.moveTo(X(q[0]),Y(q[1]));else p.lineTo(X(q[0]),Y(q[1]));});
+      for(var k=sh.lifted.length-1;k>=0;k--)p.lineTo(X(sh.lifted[k][0]),Y(sh.lifted[k][1]));
+      p.closePath();p.fillStyle=g;p.fill();
+    });
+  }
+  if(mk.liner){
+    p.strokeStyle="rgba(26,17,13,0.88)";p.lineCap="round";p.lineJoin="round";
+    p.lineWidth=Math.max(1.5,S*0.006);
+    var noseU=UV468[1*2];
+    R.liner.forEach(function(arc){
+      p.beginPath();
+      arc.forEach(function(q,k){if(k===0)p.moveTo(X(q[0]),Y(q[1]));else p.lineTo(X(q[0]),Y(q[1]));});
+      p.stroke();
+      var a=arc[arc.length-1], b=arc[arc.length-2];
+      var vx=X(a[0])-X(b[0]), vy=Y(a[1])-Y(b[1]); var vl=Math.hypot(vx,vy)||1; vx/=vl; vy/=vl;
+      var dirx=(a[0]>=noseU)?1:-1, wl=S*0.016;
+      p.beginPath();p.moveTo(X(a[0]),Y(a[1]));
+      p.lineTo(X(a[0])+(vx*0.6+dirx*0.55)*wl, Y(a[1])+(vy*0.6-0.4)*wl);p.stroke();
+    });
+  }
+  if(mk.lipA>0.01){
+    var mnx=1e18,mny=1e18,mxx=-1e18,mxy=-1e18;
+    R.lipsOut.forEach(function(q){var x=X(q[0]),y=Y(q[1]);if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y;});
+    var aLip=Math.min(0.97,mk.lipA*1.15);
+    var lg=p.createLinearGradient(0,mny,0,mxy);
+    lg.addColorStop(0,rgbaS(hxDark(mk.lip,0.68),aLip));
+    lg.addColorStop(0.38,rgbaS(hxRgb(mk.lip),aLip));
+    lg.addColorStop(0.62,rgbaS(hxLight(mk.lip,0.30),aLip));
+    lg.addColorStop(1,rgbaS(hxDark(mk.lip,0.82),aLip));
+    path(p,R.lipsOut);p.fillStyle=lg;p.fill();
+    path(p,R.lipsIn);p.fillStyle=rgbaS(hxDark(mk.lip,0.55),aLip*0.55);p.fill();
+  }
+  /* ---- SOFT ---- */
+  var soft=mkCanvas(S,S), s=soft.getContext("2d");
+  var glowA=Math.max(mk.lipA,mk.blushA,mk.shadowA);
+  if(glowA>0.02){
+    var cx=X(R.faceC[0]), cy=Y(R.faceC[1]);
+    var rr=Math.max(R.faceRx,R.faceRy)*S;
+    s.save();path(s,R.oval);s.clip();
+    var gg=s.createRadialGradient(cx,cy,rr*0.1,cx,cy,rr);
+    gg.addColorStop(0,"rgba(255,238,220,"+(0.05+0.15*glowA).toFixed(3)+")");
+    gg.addColorStop(0.7,"rgba(255,226,196,"+(0.08*glowA).toFixed(3)+")");
+    gg.addColorStop(1,"rgba(255,226,196,0)");
+    s.fillStyle=gg;s.fillRect(0,0,S,S);
+    s.restore();
+  }
+  if(mk.blushA>0.01){
+    R.blush.forEach(function(c){
+      var bx=X(c[0]), by=Y(c[1]), rad=fwPx*0.21;
+      var bg=s.createRadialGradient(bx,by,rad*0.08,bx,by,rad);
+      bg.addColorStop(0,rgbaH(mk.blush,mk.blushA));
+      bg.addColorStop(0.55,rgbaH(mk.blush,mk.blushA*0.45));
+      bg.addColorStop(1,rgbaH(mk.blush,0));
+      s.save();s.translate(bx,by);s.scale(1.3,0.78);s.translate(-bx,-by);
+      s.fillStyle=bg;s.beginPath();s.arc(bx,by,rad,0,7);s.fill();s.restore();
+    });
+  }
+  /* ---- GLOSS ---- */
+  var gloss=mkCanvas(S,S), gc=gloss.getContext("2d");
+  if(mk.lipA>0.01){
+    var gx=(mnx+mxx)/2, gy=mny+(mxy-mny)*0.68, gr=Math.max(2,fwPx*0.075);
+    gc.save();path(gc,R.lipsOut);gc.clip();
+    var sg=gc.createRadialGradient(gx,gy,1,gx,gy,gr);
+    sg.addColorStop(0,"rgba(255,255,255,"+(0.55*mk.lipA).toFixed(3)+")");
+    sg.addColorStop(1,"rgba(255,255,255,0)");
+    gc.translate(gx,gy);gc.scale(1,0.32);gc.translate(-gx,-gy);
+    gc.fillStyle=sg;gc.beginPath();gc.arc(gx,gy,gr,0,7);gc.fill();
+    gc.restore();
+  }
+  return {pig:pig,soft:soft,gloss:gloss};
+}
+/*UV-PURE-END*/
+/* ---------------- WebGL mesh renderer + skin foundation ---------------- */
+var TEXS=1024;
+var gl=null,glCv=null,meshProg=null,skinProg=null,posBuf=null,uvBuf=null,idxBuf=null,quadBuf=null;
+var texPig=null,texSoft=null,texGloss=null,texFrame=null,texMask=null;
+var maskCv=null,maskTmp=null;
+var failed=false,lastKey="",smLm=null;
+var MESH_VS="attribute vec2 aPos;attribute vec2 aUv;varying vec2 vUv;void main(){vUv=aUv;gl_Position=vec4(aPos,0.0,1.0);}";
+var MESH_FS="precision mediump float;varying vec2 vUv;uniform sampler2D uTex;void main(){gl_FragColor=texture2D(uTex,vec2(vUv.x,1.0-vUv.y));}";
+var SKIN_VS="attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}";
+var SKIN_FS=[
+"precision mediump float;",
+"varying vec2 vUv;",
+"uniform sampler2D uFrame;uniform sampler2D uMask;",
+"uniform vec2 uStage;uniform float uRad;uniform float uStr;",
+"vec3 bilat(vec2 iuv,float r){",
+" vec3 c0=texture2D(uFrame,iuv).rgb;",
+" vec3 acc=c0;float ws=1.0;",
+" for(int k=0;k<8;k++){",
+"  float an=float(k)*0.78539816;",
+"  vec2 off=vec2(cos(an),sin(an))*vec2(r/uStage.x,r/uStage.y);",
+"  vec3 cn=texture2D(uFrame,iuv+off).rgb;",
+"  float d=distance(cn,c0);",
+"  float w=exp(-(d*d)/0.0288);",
+"  acc+=cn*w;ws+=w;}",
+" return acc/ws;}",
+"void main(){",
+" vec2 iuv=vec2(vUv.x,1.0-vUv.y);",
+" vec3 src=texture2D(uFrame,iuv).rgb;",
+" float m=texture2D(uMask,iuv).a;",
+" if(uStr<=0.003||m<=0.003){gl_FragColor=vec4(src,1.0);return;}",
+" vec3 base=bilat(iuv,uRad);",
+" vec3 base2=bilat(iuv,uRad*2.2);",
+" vec3 detail=src-base;",
+" vec3 smoothed=mix(base,base2,uStr)+detail;",
+" vec3 fin=mix(src,smoothed,m);",
+" float lum=0.2126*src.r+0.7152*src.g+0.0722*src.b;",
+" float spec=smoothstep(0.72,0.95,lum);",
+" fin=mix(fin,src,spec*0.6*m);",
+" gl_FragColor=vec4(fin,1.0);}"
+].join("\n");
+function curMk(){var d={lip:"#a31621",lipA:.62,blush:"#e07856",blushA:.38,shadow:"#b87333",shadowA:.34,liner:true};try{return (window.G&&window.G.mk)||d;}catch(_){return d;}}
+function mkKey(m){return [m.lip,m.lipA,m.blush,m.blushA,m.shadow,m.shadowA,m.liner].join("|");}
+function realCanvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
+function smoothLm9(lm){
+  if(!smLm||smLm.length!==lm.length){smLm=lm.map(function(p){return {x:p.x,y:p.y};});return smLm;}
+  var a=lm[1],b=smLm[1];
+  if(a&&b&&(a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)>0.04){for(var i=0;i<lm.length;i++){smLm[i].x=lm[i].x;smLm[i].y=lm[i].y;}return smLm;}
+  for(var j=0;j<lm.length;j++){var p=lm[j],s2=smLm[j];if(!p||!s2)continue;s2.x+=(p.x-s2.x)*0.45;s2.y+=(p.y-s2.y)*0.45;}
+  return smLm;
+}
+function compile(type,src){var sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error("shader: "+gl.getShaderInfoLog(sh));return sh;}
+function makeProg(vs,fs){var pr=gl.createProgram();gl.attachShader(pr,compile(gl.VERTEX_SHADER,vs));gl.attachShader(pr,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error("link failed");return pr;}
+function makeTex(){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;}
+function uploadTex(t,src){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);}
+function initGL(){
+  glCv=document.createElement("canvas");
+  gl=glCv.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:true})||glCv.getContext("experimental-webgl",{alpha:true,premultipliedAlpha:false});
+  if(!gl)return false;
+  glCv.addEventListener("webglcontextlost",function(){failed=true;});
+  meshProg={pr:makeProg(MESH_VS,MESH_FS)};
+  meshProg.aPos=gl.getAttribLocation(meshProg.pr,"aPos");
+  meshProg.aUv=gl.getAttribLocation(meshProg.pr,"aUv");
+  meshProg.uTex=gl.getUniformLocation(meshProg.pr,"uTex");
+  skinProg={pr:makeProg(SKIN_VS,SKIN_FS)};
+  skinProg.aPos=gl.getAttribLocation(skinProg.pr,"aPos");
+  skinProg.uFrame=gl.getUniformLocation(skinProg.pr,"uFrame");
+  skinProg.uMask=gl.getUniformLocation(skinProg.pr,"uMask");
+  skinProg.uStage=gl.getUniformLocation(skinProg.pr,"uStage");
+  skinProg.uRad=gl.getUniformLocation(skinProg.pr,"uRad");
+  skinProg.uStr=gl.getUniformLocation(skinProg.pr,"uStr");
+  posBuf=gl.createBuffer();
+  uvBuf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(UV468),gl.STATIC_DRAW);
+  idxBuf=gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(TRI468),gl.STATIC_DRAW);
+  quadBuf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+  texPig=makeTex();texSoft=makeTex();texGloss=makeTex();texFrame=makeTex();texMask=makeTex();
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  return true;
+}
+function buildMask(slm,map,W,H){
+  var mw=Math.max(2,W>>1), mh=Math.max(2,H>>1);
+  if(!maskCv){maskCv=document.createElement("canvas");maskTmp=document.createElement("canvas");}
+  if(maskCv.width!==mw||maskCv.height!==mh){maskCv.width=mw;maskCv.height=mh;}
+  var tw=Math.max(2,W>>4), th=Math.max(2,H>>4);
+  if(maskTmp.width!==tw||maskTmp.height!==th){maskTmp.width=tw;maskTmp.height=th;}
+  var tc=maskTmp.getContext("2d");
+  tc.clearRect(0,0,tw,th);
+  tc.fillStyle="#ffffff";
+  tc.beginPath();
+  FACE_OVAL_UV.forEach(function(ix,k){var p=slm[ix];if(!p)return;var x=map.X(p.x)/16,y=map.Y(p.y)/16;if(k===0)tc.moveTo(x,y);else tc.lineTo(x,y);});
+  tc.closePath();tc.fill();
+  var mc=maskCv.getContext("2d");
+  mc.clearRect(0,0,mw,mh);
+  mc.imageSmoothingEnabled=true;
+  mc.drawImage(maskTmp,0,0,mw,mh);
+}
+function skinPass(ctx,slm,map,mk,W,H){
+  var glowA=Math.max(mk.lipA,mk.blushA,mk.shadowA);
+  if(glowA<0.05)return;
+  buildMask(slm,map,W,H);
+  uploadTex(texFrame,ctx.canvas);
+  uploadTex(texMask,maskCv);
+  gl.viewport(0,0,W,H);
+  gl.useProgram(skinProg.pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
+  gl.enableVertexAttribArray(skinProg.aPos);
+  gl.vertexAttribPointer(skinProg.aPos,2,gl.FLOAT,false,0,0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texFrame);gl.uniform1i(skinProg.uFrame,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texMask);gl.uniform1i(skinProg.uMask,1);
+  gl.uniform2f(skinProg.uStage,W,H);
+  var fwPx=Math.abs(map.X(slm[454].x)-map.X(slm[234].x));
+  gl.uniform1f(skinProg.uRad,Math.max(1.0,fwPx/220)); /* hunt SS3.4: radius = face width / 220 */
+  gl.uniform1f(skinProg.uStr,Math.min(0.6,glowA*0.7));
+  gl.disable(gl.BLEND);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.enable(gl.BLEND);
+  ctx.drawImage(glCv,0,0);
+}
+var posArr=new Float32Array(468*2);
+function drawMeshLayer(tex){
+  gl.viewport(0,0,glCv.width,glCv.height);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.BLEND); /* the texture IS the layer: store it verbatim so the
+    stage's own blend mode (multiply / soft-light / screen) does the mixing */
+  gl.useProgram(meshProg.pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,posArr,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(meshProg.aPos);
+  gl.vertexAttribPointer(meshProg.aPos,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);
+  gl.enableVertexAttribArray(meshProg.aUv);
+  gl.vertexAttribPointer(meshProg.aUv,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.uniform1i(meshProg.uTex,0);
+  gl.drawElements(gl.TRIANGLES,TRI468.length,gl.UNSIGNED_SHORT,0);
+}
+function draw(ctx,lm,map){
+  if(failed)return false;
+  try{
+    if(!gl){if(!initGL()){failed=true;return false;}}
+    if(!lm||!lm[234]||!lm[454])return false;
+    var W=ctx.canvas.width,H=ctx.canvas.height;
+    if(!W||!H)return false;
+    var slm=smoothLm9(lm);
+    var mk=curMk();
+    var key=mkKey(mk);
+    if(key!==lastKey){
+      lastKey=key;
+      var t=paintMakeupTextures(mk,TEXS,realCanvas);
+      uploadTex(texPig,t.pig);uploadTex(texSoft,t.soft);uploadTex(texGloss,t.gloss);
+    }
+    if(glCv.width!==W||glCv.height!==H){glCv.width=W;glCv.height=H;}
+    /* 1) foundation — frequency separation on the frame (skin only) */
+    skinPass(ctx,slm,map,mk,W,H);
+    /* 2) the textured mesh, one blend class per layer */
+    for(var i=0;i<468;i++){var p=slm[i];if(!p)continue;posArr[i*2]=(map.X(p.x)/W)*2-1;posArr[i*2+1]=1-(map.Y(p.y)/H)*2;}
+    var layers=[[texPig,"multiply"],[texSoft,"soft-light"],[texGloss,"screen"]];
+    for(var li=0;li<layers.length;li++){
+      drawMeshLayer(layers[li][0]);
+      ctx.save();
+      try{ctx.globalCompositeOperation=layers[li][1];}catch(_){}
+      ctx.drawImage(glCv,0,0);
+      ctx.restore();
+    }
+    return true;
+  }catch(e){failed=true;return false;}
+}
+window.UVMAKEUP={draw:draw,paintMakeupTextures:paintMakeupTextures,uvRegions:uvRegions,isFailed:function(){return failed;}};
+})();
+/*GLAMORA-UVMESH-V9-END*/
+</script>
 <script type="module">
 
 // ---------- GLAMORA v2 runtime: ONE stage, bottom tabs, sheets ----------
 (function(){
 const {hairState}=window.G;
-const {drawMakeup,drawWig,drawNails,applyHairMask,drawGuidedHair,sampleSkin,drawSkinSmooth,cover}=window.STAGE;
+const {drawMakeup,drawWig,drawNails,applyHairMask,applyHairGL,drawGuidedHair,sampleSkin,drawSkinSmooth,cover}=window.STAGE;
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const V2=()=>window.V2||{vibe:"none",split:{},splitX:.5,skin:{smooth:0}};
 const video=$("#vid"),photoImg=$("#photoImg"),fx=$("#fx"),fctx=fx.getContext("2d");
@@ -1831,10 +2320,11 @@ function dispatch(ctx,src,sw,sh,map){
   // v8 gate: dark frame or implausible face = NO FACE. No overlay is drawn, and
   // the only message is the friendly light pill. (Split mode routes through here
   // too, so a black frame can never grow shapes on either side of the line.)
-  if(t==="makeup"){if(faceVisible()){drawMakeup(ctx,S.lastFace,map);hintOk();}else status(faceFresh()?DARK_HINT:"No face found yet — center your face in the light.");}
+  if(t==="makeup"){if(faceVisible()){let uvOk=false;try{uvOk=!!(window.UVMAKEUP&&window.UVMAKEUP.draw(ctx,S.lastFace,map));}catch(e){uvOk=false;}if(!uvOk)drawMakeup(ctx,S.lastFace,map);hintOk();}else status(faceFresh()?DARK_HINT:"No face found yet — center your face in the light.");}
   else if(t==="color"){
     let used=false;
-    if(segFresh())used=applyHairMask(ctx,src,sw,sh,S.lastSeg,map);
+    if(segFresh()){try{used=!!applyHairGL(ctx,src,sw,sh,S.lastSeg,map);}catch(e){used=false;}}
+    if(!used&&segFresh())used=applyHairMask(ctx,src,sw,sh,S.lastSeg,map);
     if(used)status("Real hair mask active — tint applies only to pixels the segmenter labels hair.");
     else if(faceVisible()){drawGuidedHair(ctx,S.lastFace,map);status("Guided preview — full AI color render in Photo mode. (Segmentation mask unavailable; this region follows your face oval and is NOT a hair mask.)");}
     else if(faceFresh())status(DARK_HINT);
@@ -2030,12 +2520,13 @@ $("#recBtn").addEventListener("click",()=>{
   if(!S.mode){status("Open the camera or a photo first — the video records this stage.");return;}
   if(typeof MediaRecorder==="undefined"||!fx.captureStream){status("This browser cannot record the stage canvas — video export unavailable here.");return;}
   let stream;try{stream=fx.captureStream(30);}catch(e){status("Stage recording is not available in this browser.");return;}
-  let mt="video/webm";try{if(MediaRecorder.isTypeSupported("video/webm;codecs=vp9"))mt="video/webm;codecs=vp9";}catch(_){}
-  const chunks=[];const thisRec=new MediaRecorder(stream,{mimeType:mt});rec=thisRec;
+  const mt=window.GLAMORA_CODEC?window.GLAMORA_CODEC.pick():null;
+  if(!mt){status("Recording is not supported in this browser — video export unavailable here.");return;}
+  const chunks=[];const thisRec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:5000000});rec=thisRec;
   thisRec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
   thisRec.onstop=()=>{
     rec=null;S.recRaw=false;renderFrame();
-    const blob=new Blob(chunks,{type:"video/webm"});const url=URL.createObjectURL(blob);
+    const blob=new Blob(chunks,{type:mt});window.__lastRecExt=mt.indexOf("mp4")>=0?"mp4":"webm";const url=URL.createObjectURL(blob);
     $("#recVideo").src=url;$("#recDl").href=url;$("#recWrap").classList.remove("hidden");
     $("#recBadge").classList.add("hidden");$("#recBtn").textContent="Record 5s Before/After video";
     status("Video ready — preview it or download it below. First half BEFORE (raw), second half AFTER (styled).");
@@ -2301,8 +2792,9 @@ function parseRenderResponse(res,lane){
     throw new Error(lane+" sent back a response GLAMORA could not read as an image.");
   });
 }
-function callCloudflare(c,prompt,blob){
+function callCloudflare(c,prompt,blob,refBlob){
   var fd=new FormData();fd.append("prompt",prompt);fd.append("input_image_0",blob,"photo.jpg");
+  if(refBlob)fd.append("input_image_1",refBlob,"style.jpg");
   var url,headers={};
   if(c.worker){url=c.worker;}
   else{url="https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(c.acct)+"/ai/run/@cf/black-forest-labs/flux-2-klein-4b";headers["Authorization"]="Bearer "+c.tok;}
@@ -2336,6 +2828,30 @@ function startRender(room){
   if(LS.get("glamora.render.consent")!=="1"){openRender();showView("rvConsent");return;}
   doRender();
 }
+/* ----- v9 STYLE-REFERENCE RENDER (Triple Look, door 2) -----
+   When a model photo card is selected in Color / Wig / Cut, the Cloudflare
+   lane receives TWO images: her photo (input_image_0) and the card photo
+   (input_image_1), and the locked prompt gains a style-reference line.
+   The Pollinations lane takes one image only: it gets the plain locked
+   prompt and the result caption says so. If the two-image call errors, the
+   render retries prompt-only and the caption says that too. */
+var lastRefNote="";
+function selectedStyleRef(room){
+  var sel=null;
+  if(room==="color")sel=document.querySelector("#colorCards .stylecard.on img");
+  else if(room==="wig")sel=document.querySelector("#wigCards .stylecard.on img");
+  else if(room==="cut")sel=document.querySelector("#cutCards .stylecard.on img");
+  if(!sel||!sel.getAttribute("src")||sel.style.display==="none")return Promise.resolve(null);
+  var card=sel.closest?sel.closest(".stylecard"):null;
+  var nm=card?card.querySelector(".scName"):null;
+  var name=nm?nm.textContent.trim():"the selected look";
+  return fetch(sel.getAttribute("src")).then(function(r){if(!r.ok)throw new Error("ref fetch "+r.status);return r.blob();}).then(function(b){return {blob:b,name:name};}).catch(function(){return null;});
+}
+function promptWithRef(prompt){
+  var line="STYLE REFERENCE — a second image is attached showing the target look on a model. Give her the exact hairstyle and hair color from the second image — the same cut, the same shade, the same technique and finish — adapted naturally to her own head shape, hairline and the lighting of her photo. The second image is a style reference only: never copy the model's face, skin, body or identity.";
+  if(prompt.indexOf("\n\nAvoid: ")>=0)return prompt.replace("\n\nAvoid: ","\n\n"+line+"\n\nAvoid: ");
+  return prompt+"\n\n"+line;
+}
 function doRender(){
   var c=laneConfig();
   if(!cfConfigured(c)&&!c.poll){openRender();showView("rvSetup");return;}
@@ -2343,17 +2859,27 @@ function doRender(){
   var t0=Date.now(),pt=$("#rvProgTxt");
   if(pt)pt.textContent="Rendering… 0s";
   progTimer=setInterval(function(){if(pt)pt.textContent="Rendering… "+Math.round((Date.now()-t0)/1000)+"s";},500);
-  var prompt=promptFor(lastRoom);
-  canvasBlob(downscale(lastOriginal,512),"image/jpeg",0.92).then(function(blob){
-    var errors=[],out=null;
-    var chain=Promise.resolve();
-    if(cfConfigured(c))chain=chain.then(function(){return callCloudflare(c,prompt,blob).then(function(b){out=b;}).catch(function(e){errors.push(e.message||String(e));});});
-    chain=chain.then(function(){
-      if(!out&&c.poll)return callPollinations(c,prompt,blob).then(function(b){out=b;}).catch(function(e){errors.push(e.message||String(e));});
-    });
-    return chain.then(function(){
-      if(!out)throw new Error(errors.join("\n")||"No render lane answered.");
-      return out;
+  var basePrompt=promptFor(lastRoom);
+  var refWanted=(lastRoom==="color"||lastRoom==="wig"||lastRoom==="cut");
+  var refP=refWanted?selectedStyleRef(lastRoom):Promise.resolve(null);
+  refP.then(function(ref){
+    var prompt=ref?promptWithRef(basePrompt):basePrompt;
+    var refNote=ref?("Rendered with the \u201C"+ref.name+"\u201D model photo as the style reference — the lane saw both photos."):"";
+    return canvasBlob(downscale(lastOriginal,512),"image/jpeg",0.92).then(function(blob){
+      var errors=[],out=null;
+      var chain=Promise.resolve();
+      if(cfConfigured(c))chain=chain.then(function(){return callCloudflare(c,prompt,blob,ref?ref.blob:null).then(function(b){out=b;}).catch(function(e){errors.push(e.message||String(e));
+        if(ref){refNote="The style-reference photo could not be sent to the render lane, so this render used the written description only.";
+          return callCloudflare(c,basePrompt,blob,null).then(function(b){out=b;}).catch(function(e2){errors.push(e2.message||String(e2));});}
+      });});
+      chain=chain.then(function(){
+        if(!out&&c.poll)return callPollinations(c,basePrompt,blob).then(function(b){out=b;if(ref)refNote="The backup lane cannot take a reference photo, so this render used the written description only.";}).catch(function(e){errors.push(e.message||String(e));});
+      });
+      return chain.then(function(){
+        if(!out)throw new Error(errors.join("\n")||"No render lane answered.");
+        lastRefNote=refNote;
+        return out;
+      });
     });
   }).then(function(out){
     if(lastRenderURL)URL.revokeObjectURL(lastRenderURL);
@@ -2362,6 +2888,7 @@ function doRender(){
     var ra=$("#rvAfter");
     if(ra){ra.onload=function(){var bw=$("#rvAfterWrap").parentElement.clientWidth;ra.style.width=bw+"px";ra.style.maxWidth="none";};ra.src=lastRenderURL;}
     var wrap=$("#rvAfterWrap"),rng=$("#rvRange");if(wrap&&rng)wrap.style.width=rng.value+"%";
+    var cap=$("#rvCap");if(cap)cap.textContent=lastRefNote||"AI render — your photo, restyled with the locked prompt.";
     showView("rvResult");
   }).catch(function(e){
     var et=$("#rvErrTxt");if(et)et.textContent=(e&&e.message)||String(e);
@@ -2461,7 +2988,7 @@ function refreshPrompt(){
   if(tg)tg.textContent="Hair: "+p.hairName+" ("+(TECHW[p.tech]||TECHW.solid)+") · Style: "+p.style+" · Makeup: "+p.look+" · strength "+p.strength+" · Scene: "+p.scene+". Change the picks in the Color, Wig/Cut and Makeup rooms, then reopen this panel — the prompt follows them.";
 }
 /* ---------- Clip state ---------- */
-var proRec=null,proChunks=[],proClipURL=null,proRestURL=null,proCountTimer=null;
+var proRec=null,proChunks=[],proClipURL=null,proRestURL=null,proCountTimer=null,proClipExt="webm";
 function proStatus(msg){var el=$("#proStatus");if(el)el.textContent=msg;}
 function setClip(url,how){
   proClipURL=url;
@@ -2477,9 +3004,10 @@ function proRecord(){
   var liveBtn=$("#modeLiveBtn");
   if(!(liveBtn&&liveBtn.classList.contains("on"))){proStatus("Open the camera first (LIVE), pick your look in the rooms, then record — your look rides along as the guide.");return;}
   var stream;try{stream=fx.captureStream(30);}catch(e){proStatus("Stage recording is not available in this browser.");return;}
-  var mt="video/webm";try{if(MediaRecorder.isTypeSupported("video/webm;codecs=vp9"))mt="video/webm;codecs=vp9";}catch(_){}
+  var mt=window.GLAMORA_CODEC?window.GLAMORA_CODEC.pick():null;
+  if(!mt){proStatus("Recording is not supported in this browser — use a newer browser, or record the Before/After video in the Look Card instead.");return;}
   proChunks=[];
-  var thisRec;try{thisRec=new MediaRecorder(stream,{mimeType:mt});}catch(e){proStatus("Recording could not start in this browser.");return;}
+  var thisRec;try{thisRec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:5000000});}catch(e){proStatus("Recording could not start in this browser.");return;}
   proRec=thisRec;
   thisRec.ondataavailable=function(e){if(e.data&&e.data.size)proChunks.push(e.data);};
   thisRec.onstop=function(){
@@ -2487,7 +3015,7 @@ function proRecord(){
     if(proCountTimer){clearInterval(proCountTimer);proCountTimer=null;}
     var btn=$("#proRecBtn");if(btn)btn.textContent="Record my 5s clip";
     if(!proChunks.length){proStatus("That recording came back empty — try once more.");return;}
-    var blob=new Blob(proChunks,{type:"video/webm"});
+    var blob=new Blob(proChunks,{type:mt});proClipExt=mt.indexOf("mp4")>=0?"mp4":"webm";
     setClip(URL.createObjectURL(blob),"Your 5s clip is ready — graded, with your look as the guide.");
   };
   var btn=$("#proRecBtn"),t0=Date.now();
@@ -2538,12 +3066,12 @@ var cb=$("#proCopyBtn");if(cb)cb.addEventListener("click",function(){
 var rb=$("#proRecBtn");if(rb)rb.addEventListener("click",proRecord);
 var usb=$("#proUseSessionBtn");if(usb)usb.addEventListener("click",function(){
   var rv=$("#recVideo");
-  if(rv&&rv.getAttribute("src"))setClip(rv.src,"Session clip loaded — this is your Before/After video from this Look Card.");
+  if(rv&&rv.getAttribute("src")){proClipExt=window.__lastRecExt||proClipExt;setClip(rv.src,"Session clip loaded — this is your Before/After video from this Look Card.");}
   else proStatus("No session clip yet — record a Before/After video in this Look Card first, or record your 5s clip here.");
 });
 var dlb=$("#proDlBtn");if(dlb)dlb.addEventListener("click",function(){
   if(!proClipURL)return;
-  var a=document.createElement("a");a.href=proClipURL;a.download="glamora-living-look.webm";a.click();
+  var a=document.createElement("a");a.href=proClipURL;a.download="glamora-living-look."+proClipExt;a.click();
 });
 var bb=$("#proBackBtn");if(bb)bb.addEventListener("click",function(){var i=$("#proBackInput");if(i){i.value="";i.click();}});
 var bi=$("#proBackInput");if(bi)bi.addEventListener("change",function(){
