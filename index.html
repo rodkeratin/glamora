@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v4 — The Beauty Mall</title>
+<title>GLAMORA LIVE v5 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -54,13 +54,14 @@ html[data-theme="ivory"] body{background:#e7dac7}
 .brand .spark{width:17px;height:17px;flex:none;fill:var(--acc2);filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
 .brand small{display:block;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:400;font-size:7.5px;letter-spacing:.32em;color:var(--acc2);margin-top:2px}
 #topbar .sp{flex:1}
-.modeToggle{display:flex;background:rgba(22,14,6,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.30);border-radius:999px;overflow:hidden;padding:2px}
-.modeToggle button{border:0;background:transparent;color:#f3e7d3;font-size:10.5px;letter-spacing:.12em;padding:6px 11px;cursor:pointer;border-radius:999px}
+.modeToggle{display:flex;flex:none;background:rgba(22,14,6,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.30);border-radius:999px;overflow:hidden;padding:2px}
+.modeToggle button{border:0;background:transparent;color:#f3e7d3;font-size:10px;letter-spacing:.06em;padding:6px 9px;cursor:pointer;border-radius:999px;flex:none;white-space:nowrap}
 .modeToggle button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--btnink);font-weight:700}
-.tbtn{border:1px solid rgba(255,255,255,.30);background:rgba(22,14,6,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f3e7d3;font-size:10.5px;letter-spacing:.06em;padding:7px 11px;border-radius:999px;cursor:pointer}
+.tbtn{border:1px solid rgba(255,255,255,.30);background:rgba(22,14,6,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f3e7d3;font-size:10.5px;letter-spacing:.06em;padding:7px 11px;border-radius:999px;cursor:pointer;flex:none;white-space:nowrap}
 .tbtn.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--btnink);border-color:transparent;font-weight:700}
-#flipBtn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.30);background:rgba(22,14,6,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#flipBtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.30);background:rgba(22,14,6,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:flex;align-items:center;justify-content:center}
 #flipBtn svg{width:18px;height:18px;stroke:#f3e7d3;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:430px){#topbar{gap:6px;padding-left:10px;padding-right:10px}.brand{font-size:16px;letter-spacing:.16em}.brand small{font-size:6.5px;letter-spacing:.22em}.modeToggle button{font-size:9.5px;padding:6px 8px;letter-spacing:.05em}.tbtn{font-size:10px;padding:7px 8px}}
 /* ---------- APERTURE / CAPTURE BUTTON ---------- */
 #apertureBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:100px;z-index:9;width:74px;height:74px;border-radius:50%;border:2px solid var(--acc2);background:radial-gradient(circle at 50% 32%,rgba(255,246,228,.30),rgba(30,19,8,.55) 75%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 8px rgba(201,150,63,.12),0 0 0 9px rgba(201,150,63,.28),0 0 34px rgba(201,150,63,.42);cursor:pointer;display:flex;align-items:center;justify-content:center}
 #apertureBtn svg{width:31px;height:31px;stroke:var(--acc2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -335,6 +336,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <section class="sheetpage" data-page="wig">
       <div class="roomtitle">Wig Room</div>
       <div class="roomsub">Hairstyle shapes anchored to your head landmarks — position, scale and tilt follow you. Label: Live preview (shaped overlay, not a photo render).</div>
+      <p class="foot">Live preview — shaped overlay anchored to your head landmarks. It frames your face and never covers it; the photoreal version is the Photo render.</p>
       <label class="lbl">Style — full catalog, tap a family</label>
       <div class="pills" id="wigCats"><button class="pill" data-cat="short">Short</button><button class="pill" data-cat="bob">Bob</button><button class="pill" data-cat="medium">Medium</button><button class="pill on" data-cat="long">Long</button><button class="pill" data-cat="curly">Curly</button><button class="pill" data-cat="updos">Updos</button><button class="pill" data-cat="braids">Braids</button><button class="pill" data-cat="bangs">Bangs</button><button class="pill" data-cat="pixie">Pixie</button></div>
       <label class="lbl">Styles</label>
@@ -369,6 +371,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <section class="sheetpage" data-page="cut">
       <div class="roomtitle">Cut Studio</div>
       <div class="roomsub">The same live, head-anchored preview as the Wig Room — here it is about the cut: pick the silhouette, watch it move with your head, then capture it for your stylist. Label: Live preview.</div>
+      <p class="foot">Live preview — shaped overlay anchored to your head landmarks. It frames your face and never covers it; the photoreal version is the Photo render.</p>
       <label class="lbl">Cut — full catalog, tap a family</label>
       <div class="pills" id="cutCats"><button class="pill" data-cat="short">Short</button><button class="pill" data-cat="bob">Bob</button><button class="pill" data-cat="medium">Medium</button><button class="pill on" data-cat="long">Long</button><button class="pill" data-cat="curly">Curly</button><button class="pill" data-cat="updos">Updos</button><button class="pill" data-cat="braids">Braids</button><button class="pill" data-cat="bangs">Bangs</button><button class="pill" data-cat="pixie">Pixie</button></div>
       <label class="lbl">Styles</label>
@@ -512,7 +515,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v4 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v5 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -675,53 +678,115 @@ function drawMakeup(ctx,lm,map){
 }
 // ---------- WIG / CUT drawing anchored to head landmarks ----------
 const WSH={
- waves:{m:"blob",len:1.45},beach:{m:"blob",len:1.55,wave:1},sleek:{m:"blob",len:1.5,nx:0.92},
- hollywood:{m:"blob",len:1.5,endcurl:1},layered:{m:"blob",len:1.08,steps:1},mwaves:{m:"blob",len:1.04,wave:1},
- lob:{m:"blob",len:0.98},aline:{m:"blob",len:0.92,front:1},bob:{m:"blob",len:0.78},fbob:{m:"blob",len:0.60},
- medium:{m:"blob",len:1.02},short:{m:"blob",len:0.34},buzz:{m:"blob",len:0.10},pixie:{m:"blob",len:0.16},
- bangs:{m:"blob",len:1.1,bangs:1},
- curly:{m:"curls",r:0.16,n:14,rows:5},lcurly:{m:"curls",r:0.21,n:11,rows:4},cfringe:{m:"curls",r:0.17,n:12,rows:4,fringe:1},
- updo:{m:"cap",buns:[[0,-0.33,0.21],[0.11,-0.24,0.105]]},twist:{m:"cap",buns:[[0.02,-0.32,0.19],[-0.12,-0.22,0.12]]},
- pony:{m:"cap",tail:1},chignon:{m:"cap",buns:[[0,0.95,0.17]]},
- braids:{m:"cap",chains:[-1,1]},sbraid:{m:"cap",chains:[1]},crown:{m:"cap",crown:1},fishtail:{m:"cap",chains:[1],thin:1}
+ waves:{len:.62,exp:.26,top:.20,wave:1},beach:{len:.72,exp:.28,top:.20,wave:1},sleek:{len:.68,exp:.20,top:.16},
+ hollywood:{len:.66,exp:.27,top:.22,wave:1,endcurl:1},layered:{len:.38,exp:.24,top:.18,steps:1},mwaves:{len:.34,exp:.23,top:.17,wave:1},
+ lob:{len:.26,exp:.20,top:.16},aline:{len:.30,exp:.19,top:.16,front:1},bob:{len:.10,exp:.17,top:.15},fbob:{len:.02,exp:.15,top:.14},
+ medium:{len:.30,exp:.22,top:.17,wave:1},short:{len:-.18,exp:.10,top:.10},buzz:{len:-.45,exp:.045,top:.05},pixie:{len:-.30,exp:.08,top:.09},
+ bangs:{len:.45,exp:.24,top:.18,wave:1,bangs:1},
+ curly:{mode:"curls",len:.30,exp:.30,top:.24,r:.16},lcurly:{mode:"curls",len:.55,exp:.32,top:.24,r:.20},cfringe:{mode:"curls",len:.28,exp:.28,top:.22,r:.16,fringe:1},
+ updo:{mode:"cap",len:-.12,exp:.09,top:.10,buns:[[0,-.13,.19],[.11,-.05,.10]]},twist:{mode:"cap",len:-.12,exp:.09,top:.10,buns:[[.02,-.12,.17],[-.12,-.04,.11]]},
+ pony:{mode:"cap",len:-.12,exp:.09,top:.10,tail:1},chignon:{mode:"cap",len:-.12,exp:.09,top:.10,buns:[[0,1.06,.16]]},
+ braids:{mode:"cap",len:-.12,exp:.09,top:.10,chains:[-1,1]},sbraid:{mode:"cap",len:-.12,exp:.09,top:.10,chains:[1]},crown:{mode:"cap",len:-.12,exp:.09,top:.10,crown:1},fishtail:{mode:"cap",len:-.12,exp:.09,top:.10,chains:[1],thin:1}
 };
+const hairLayer=document.createElement("canvas");
+function shadeDark(hex,f){const c=hexRgb(hex);return[c[0]*f,c[1]*f,c[2]*f];}
+function shadeLight(hex,f){const c=hexRgb(hex);return[c[0]+(255-c[0])*f,c[1]+(255-c[1])*f,c[2]+(255-c[2])*f];}
+function rgbS(c,a){return"rgba("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+","+a+")";}
 function drawWig(ctx,lm,map){
-  const top=lm[10],chin=lm[152],nose=lm[1];
-  const cx=map.X(nose.x),topY=map.Y(top.y),chinY=map.Y(chin.y);
-  const fw=Math.abs(map.X(lm[454].x)-map.X(lm[234].x)),fh=chinY-topY;
+  const top=lm[10],chin=lm[152],earL=lm[234],earR=lm[454];
+  if(!top||!chin||!earL||!earR||!lm[1]||!lm[33]||!lm[263])return;
+  const cx=(map.X(earL.x)+map.X(earR.x))/2,topY=map.Y(top.y);
+  const fw=Math.abs(map.X(earR.x)-map.X(earL.x)),fh=map.Y(chin.y)-topY;
+  if(!(fw>8&&fh>8))return;
   const ang=Math.atan2(map.Y(lm[263].y)-map.Y(lm[33].y),map.X(lm[263].x)-map.X(lm[33].x));
-  const col=wigState.shade;const P=WSH[wigState.shape]||WSH.waves;
-  ctx.save();ctx.translate(cx,topY);ctx.rotate(ang);
-  const faceHole=()=>{ctx.moveTo(fw*0.44,fh*0.30);ctx.ellipse(0,fh*0.30,fw*0.44,fh*0.52,0,0,7);};
-  const blob=(len,nx)=>{const k=nx||1;ctx.beginPath();ctx.moveTo(-fw*0.60*k,len);ctx.bezierCurveTo(-fw*0.66*k,-fh*0.10,-fw*0.40*k,-fh*0.30,0,-fh*0.30);ctx.bezierCurveTo(fw*0.40*k,-fh*0.30,fw*0.66*k,-fh*0.10,fw*0.60*k,len);ctx.bezierCurveTo(fw*0.42*k,fh*0.42,fw*0.50*k,fh*0.30,fw*0.44,fh*0.30);faceHole();ctx.bezierCurveTo(-fw*0.50*k,fh*0.30,-fw*0.42*k,fh*0.42,-fw*0.60*k,len);ctx.closePath();};
-  ctx.fillStyle=col;
-  if(P.m==="blob"){
-    blob(fh*P.len,P.nx);ctx.fill("evenodd");
-    if(P.bangs){ctx.beginPath();ctx.moveTo(-fw*0.46,-fh*0.02);ctx.quadraticCurveTo(0,fh*0.16,fw*0.46,-fh*0.02);ctx.lineTo(fw*0.46,-fh*0.22);ctx.quadraticCurveTo(0,-fh*0.34,-fw*0.46,-fh*0.22);ctx.closePath();ctx.fill();}
-    if(P.front){[-1,1].forEach(sgn=>{ctx.beginPath();ctx.moveTo(sgn*fw*0.40,-fh*0.05);ctx.quadraticCurveTo(sgn*fw*0.52,fh*0.45,sgn*fw*0.44,fh*1.02);ctx.lineTo(sgn*fw*0.30,fh*1.02);ctx.quadraticCurveTo(sgn*fw*0.36,fh*0.4,sgn*fw*0.28,-fh*0.02);ctx.closePath();ctx.fill();});}
-    if(P.endcurl){[-1,1].forEach(sgn=>{for(let ci=0;ci<3;ci++){ctx.beginPath();ctx.arc(sgn*fw*(0.34+ci*0.10),fh*(1.30+ci*0.05),fw*0.11,0,7);ctx.fill();}});}
-    if(P.steps){ctx.strokeStyle="rgba(0,0,0,.16)";ctx.lineWidth=Math.max(1,fw*0.01);[0.45,0.7,0.92].forEach(f=>{ctx.beginPath();ctx.moveTo(-fw*0.55,fh*f);ctx.quadraticCurveTo(0,fh*(f+0.10),fw*0.55,fh*f);ctx.stroke();});ctx.fillStyle=col;}
-    ctx.strokeStyle="rgba(255,255,255,.20)";ctx.lineWidth=Math.max(1,fw*0.008);
-    for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*fw*0.13,-fh*0.24);if(P.wave){ctx.bezierCurveTo(i*fw*0.20,fh*0.25,i*fw*0.05,fh*0.6,i*fw*0.13,fh*Math.min(1.35,P.len-0.08));}else{ctx.quadraticCurveTo(i*fw*0.16,fh*0.3,i*fw*0.12,fh*Math.min(0.85,P.len-0.05));}ctx.stroke();}
-    ctx.strokeStyle="rgba(0,0,0,.18)";for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*fw*0.17,-fh*0.2);ctx.quadraticCurveTo(i*fw*0.2,fh*0.3,i*fw*0.16,fh*Math.min(0.8,Math.max(0.1,P.len-0.15)));ctx.stroke();}
+  const col=wigState.shade;const Pr=WSH[wigState.shape]||WSH.waves;
+  const rx=fw/2,ry=fh/2;
+  const halfW=rx+Pr.exp*fw,topExp=Pr.top*fh,yEnd=fh*(1+Pr.len);
+  const dark=shadeDark(col,.55),dark2=shadeDark(col,.78),base=hexRgb(col),lite=shadeLight(col,.30),lite2=shadeLight(col,.52);
+  const W=ctx.canvas.width,H=ctx.canvas.height;
+  if(hairLayer.width!==W||hairLayer.height!==H){hairLayer.width=W;hairLayer.height=H;}
+  const lc=hairLayer.getContext("2d");
+  lc.clearRect(0,0,W,H);
+  lc.save();lc.translate(cx,topY);lc.rotate(ang);
+  const grad=lc.createLinearGradient(0,-topExp,0,Math.max(yEnd,fh*.6));
+  grad.addColorStop(0,rgbS(dark,1));grad.addColorStop(.30,rgbS(dark2,1));grad.addColorStop(.55,rgbS(base,1));grad.addColorStop(1,rgbS(lite,1));
+  const silh=()=>{lc.beginPath();
+    lc.moveTo(-rx*.97,fh*.16);
+    lc.quadraticCurveTo(-halfW*.99,fh*0,0,-topExp);
+    lc.quadraticCurveTo(halfW*.99,fh*0,rx*.97,fh*.16);
+    if(Pr.wave){lc.bezierCurveTo(halfW*1.04,fh*.38,halfW*.90,fh*.62,halfW*.96,yEnd);}
+    else{lc.quadraticCurveTo(halfW,fh*.52,halfW*.95,yEnd);}
+    lc.quadraticCurveTo(halfW*.55,yEnd+fh*.03,rx*.92,fh*.88);
+    lc.quadraticCurveTo(0,fh*1.05,-rx*.92,fh*.88);
+    lc.quadraticCurveTo(-halfW*.55,yEnd+fh*.03,-halfW*.95,yEnd);
+    if(Pr.wave){lc.bezierCurveTo(-halfW*.90,fh*.62,-halfW*1.04,fh*.38,-rx*.97,fh*.16);}
+    else{lc.quadraticCurveTo(-halfW,fh*.52,-rx*.97,fh*.16);}
+    lc.closePath();};
+  silh();lc.fillStyle=grad;lc.fill();
+  // texture inside the silhouette: sheen, strands (or curl rings), layer steps
+  lc.save();silh();lc.clip();
+  lc.beginPath();lc.ellipse(0,-topExp*.20,halfW*.60,fh*.20,0,0,7);lc.fillStyle=rgbS(lite2,.10);lc.fill();
+  if(Pr.mode==="curls"){
+    const r=fw*(Pr.r||.16);
+    for(let gy=-topExp,ri=0;gy<yEnd+r;gy+=r*1.12,ri++){
+      for(let gx=-halfW+(ri%2?r*.55:0);gx<halfW+r;gx+=r*1.12){
+        lc.beginPath();lc.arc(gx,gy,r*.60,0,7);lc.fillStyle=rgbS(lite,.15);lc.fill();
+        lc.beginPath();lc.arc(gx,gy,r*.60,Math.PI*.15,Math.PI*1.05);lc.strokeStyle=rgbS(dark,.45);lc.lineWidth=Math.max(1,fw*.007);lc.stroke();
+        lc.beginPath();lc.arc(gx,gy,r*.34,Math.PI*1.1,Math.PI*1.9);lc.strokeStyle=rgbS(lite2,.35);lc.stroke();
+      }
+    }
+  }else{
+    const N=30;
+    for(let i=0;i<N;i++){
+      const t=i/(N-1),sx=t*2-1,x0=sx*rx*.92,xEnd=sx*halfW*.90;
+      const endY=fh*.95+(yEnd-fh*.95)*Math.min(1,Math.max(0,(Math.abs(sx)-.35)/.55));
+      const dk=i%2===0;
+      lc.strokeStyle=rgbS(dk?dark:lite,dk?.26:.20);lc.lineWidth=Math.max(1,fw*.006);lc.lineCap="round";
+      lc.beginPath();lc.moveTo(x0,-topExp*.55+fh*.04);
+      if(Pr.wave){lc.bezierCurveTo(x0*1.5,fh*.30,xEnd*.92+Math.sin(t*9)*fw*.03,fh*.62,xEnd,endY);}
+      else{lc.quadraticCurveTo(x0*1.45,fh*.45,xEnd,endY);}
+      lc.stroke();
+    }
+    if(Pr.steps){lc.strokeStyle=rgbS(dark,.20);lc.lineWidth=Math.max(1,fw*.009);
+      [.52,.74,.96].forEach(f=>{lc.beginPath();lc.moveTo(-halfW*.92,fh*f);lc.quadraticCurveTo(0,fh*(f+.09),halfW*.92,fh*f);lc.stroke();});}
   }
-  else if(P.m==="curls"){
-    ctx.beginPath();faceHole();
-    for(let a=0;a<P.n;a++){const t=a/P.n*Math.PI*2;const x=Math.cos(t)*fw*0.52,y=-fh*0.02+Math.sin(t)*fh*0.30-(t>Math.PI?fh*0.1:0);ctx.moveTo(x+fw*P.r,y);ctx.arc(x,y,fw*P.r,0,7);}
-    for(let a=0;a<P.rows;a++){const y=fh*(0.25+a*0.16);[-1,1].forEach(sgn=>{ctx.moveTo(sgn*fw*0.56+fw*P.r*0.85,y);ctx.arc(sgn*fw*0.56,y,fw*P.r*0.85,0,7);});}
-    ctx.fill("evenodd");
-    if(P.fringe){for(let a=0;a<5;a++){const x=-fw*0.36+a*fw*0.18;ctx.beginPath();ctx.arc(x,-fh*0.06,fw*0.085,0,7);ctx.fill();}}
+  lc.restore();
+  // accessories (buns / ponytail / braid chains / crown) — drawn before the face cut-out
+  const bead=(x,y,r)=>{const g2=lc.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);g2.addColorStop(0,rgbS(lite,1));g2.addColorStop(.55,rgbS(base,1));g2.addColorStop(1,rgbS(dark,1));lc.beginPath();lc.arc(x,y,r,0,7);lc.fillStyle=g2;lc.fill();lc.strokeStyle=rgbS(dark,.35);lc.lineWidth=1;lc.stroke();};
+  if(Pr.buns)Pr.buns.forEach(bn=>bead(bn[0]*fw,bn[1]*fh,bn[2]*fw));
+  if(Pr.tail){for(let i=0;i<7;i++){bead(halfW*.88+Math.sin(i*.7)*fw*.02,fh*(.02+i*.16),fw*(.115-i*.009));}}
+  if(Pr.chains)Pr.chains.forEach(sgn=>{const n=Pr.thin?8:6,r=Pr.thin?.060:.085;for(let i=0;i<n;i++){bead(sgn*(halfW*.86+(i%2?fw*.02:-fw*.01)),fh*(.10+i*(Pr.thin?.125:.16)),fw*r);}});
+  if(Pr.crown){for(let a=0;a<7;a++){const t=Math.PI*(.06+.88*a/6);bead(Math.cos(t)*rx*1.04,fh*.30-Math.sin(t)*fh*.34,fw*.072);}}
+  // CUT THE FACE OUT — the hair frames the face; it can never cover it
+  lc.globalCompositeOperation="destination-out";
+  lc.beginPath();lc.ellipse(0,fh/2,rx*.98,ry*.98,0,0,7);lc.fillStyle="#000";lc.fill();
+  lc.globalCompositeOperation="source-over";
+  lc.restore();
+  ctx.save();ctx.globalAlpha=.96;ctx.drawImage(hairLayer,0,0);ctx.restore();
+  // fringe / front layers / end curls — placed on the hairline edge or outside the oval
+  if(Pr.bangs||Pr.front||Pr.endcurl||Pr.fringe){
+    ctx.save();ctx.translate(cx,topY);ctx.rotate(ang);
+    const gP=ctx.createLinearGradient(0,0,0,Math.max(yEnd,fh));
+    gP.addColorStop(0,rgbS(dark2,1));gP.addColorStop(.55,rgbS(base,1));gP.addColorStop(1,rgbS(lite,1));
+    if(Pr.bangs){
+      ctx.beginPath();ctx.moveTo(-rx*.97,fh*.15);
+      ctx.quadraticCurveTo(0,-fh*.02,rx*.97,fh*.15);
+      ctx.quadraticCurveTo(rx*.55,fh*.315,0,fh*.325);
+      ctx.quadraticCurveTo(-rx*.55,fh*.315,-rx*.97,fh*.15);
+      ctx.closePath();ctx.fillStyle=gP;ctx.globalAlpha=.97;ctx.fill();ctx.globalAlpha=1;
+      ctx.strokeStyle=rgbS(dark,.35);ctx.lineWidth=Math.max(1,fw*.005);
+      for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*rx*.24,fh*.05);ctx.quadraticCurveTo(i*rx*.26,fh*.18,i*rx*.22,fh*.29);ctx.stroke();}
+    }
+    if(Pr.fringe){
+      const r=fw*(Pr.r||.16)*.55;
+      for(let a=0;a<6;a++){const fx2=-rx*.75+a*rx*.30,fy2=fh*.13+Math.sin(a*1.3)*fh*.015;
+        ctx.beginPath();ctx.arc(fx2,fy2,r,0,7);ctx.fillStyle=rgbS(base,1);ctx.fill();
+        ctx.beginPath();ctx.arc(fx2,fy2,r,Math.PI*.15,Math.PI*1.05);ctx.strokeStyle=rgbS(dark,.45);ctx.lineWidth=1;ctx.stroke();}
+    }
+    if(Pr.endcurl){[-1,1].forEach(sgn=>{for(let ci=0;ci<3;ci++){ctx.beginPath();ctx.arc(sgn*(halfW*.80-ci*fw*.015),yEnd-fh*.02-ci*fh*.015,fw*.085,0,7);ctx.fillStyle=gP;ctx.fill();ctx.strokeStyle=rgbS(dark,.3);ctx.lineWidth=1;ctx.stroke();}});}
+    if(Pr.front){[-1,1].forEach(sgn=>{ctx.beginPath();ctx.moveTo(sgn*rx*.80,fh*.80);ctx.quadraticCurveTo(sgn*rx*1.0,fh*1.15,sgn*rx*.86,yEnd+fh*.16);ctx.lineTo(sgn*rx*.60,yEnd+fh*.16);ctx.quadraticCurveTo(sgn*rx*.66,fh*1.1,sgn*rx*.62,fh*.84);ctx.closePath();ctx.fillStyle=gP;ctx.globalAlpha=.95;ctx.fill();ctx.globalAlpha=1;});}
+    ctx.restore();
   }
-  else{
-    if(P.buns)P.buns.forEach(bn=>{if(bn[1]>0.4){ctx.beginPath();ctx.arc(bn[0]*fw,fh*bn[1],fw*bn[2],0,7);ctx.fill();}});
-    blob(fh*0.14);ctx.fill("evenodd");
-    if(P.buns)P.buns.forEach(bn=>{if(bn[1]<=0.4){ctx.beginPath();ctx.arc(bn[0]*fw,fh*bn[1],fw*bn[2],0,7);ctx.fill();}});
-    if(P.tail){for(let i=0;i<7;i++){const yy=-fh*0.18+i*fh*0.19,xx=fw*(0.52+Math.sin(i*0.7)*0.03);ctx.beginPath();ctx.arc(xx,yy,fw*(0.13-i*0.008),0,7);ctx.fill();}}
-    if(P.chains)P.chains.forEach(sgn=>{const n=P.thin?8:6,r=P.thin?0.062:0.088;for(let i=0;i<n;i++){const yy=fh*(0.06+i*(P.thin?0.13:0.17)),xx=sgn*fw*(0.53+(i%2?0.03:-0.01));ctx.beginPath();ctx.arc(xx,yy,fw*r,0,7);ctx.fill();}});
-    if(P.crown){for(let a=0;a<7;a++){const t=Math.PI*(0.08+0.84*a/6);const x=Math.cos(t)*fw*0.47,y=-fh*0.16-Math.sin(t)*fh*0.13;ctx.beginPath();ctx.arc(x,y,fw*0.075,0,7);ctx.fill();}}
-  }
-  ctx.restore();
-  ctx.fillStyle="rgba(0,0,0,.55)";ctx.font="11px sans-serif";ctx.fillText("Live preview — shaped overlay anchored to your head landmarks",10,18);
 }
 // ---------- NAILS drawing on fingertip landmarks ----------
 function drawNails(ctx,hands,map){
@@ -730,21 +795,22 @@ function drawNails(ctx,hands,map){
   hands.forEach(lm=>{
     TIPS.forEach((tipI,k)=>{
       const _pn=nailState.perNail?nailState.perNail[k]:null;
-      const nCol=_pn?_pn.color:nailState.color, nFin=_pn?_pn.fin:nailState.fin;
+      const nCol=(_pn&&_pn.color)||nailState.color||"#a31621", nFin=(_pn&&_pn.fin)||nailState.fin||"gloss";
       const tip=lm[tipI],dip=lm[DIPS[k]];if(!tip||!dip)return;
-      let dx=map.X(tip.x)-map.X(dip.x),dy=map.Y(tip.y)-map.Y(dip.y);const len=Math.hypot(dx,dy)||10;dx/=len;dy/=len;
-      const px=-dy,py=dx;const scaleF=tipI===4?0.8:1;
-      const L=len*( {almond:1.15,square:0.95,coffin:1.35,stiletto:1.6}[nailState.shape] )*scaleF;
-      const W=len*0.82*scaleF;
-      const bx=map.X(tip.x)-dx*L*0.38,by=map.Y(tip.y)-dy*L*0.38,ex=map.X(tip.x)+dx*L*0.62,ey=map.Y(tip.y)+dy*L*0.62;
+      let dx=map.X(tip.x)-map.X(dip.x),dy=map.Y(tip.y)-map.Y(dip.y);const seg=Math.hypot(dx,dy)||10;dx/=seg;dy/=seg;
+      const px=-dy,py=dx;const scaleF=tipI===4?0.85:1;
+      const shapeMul={almond:1,square:0.92,coffin:1.05,stiletto:1.18}[nailState.shape]||1;
+      const L=seg*0.55*shapeMul*scaleF;
+      const W=seg*0.42*scaleF;
+      const bx=map.X(tip.x)-dx*L*0.88,by=map.Y(tip.y)-dy*L*0.88;
       window.__nailPts.push({x:map.X(tip.x),y:map.Y(tip.y),k});
-      if(nailState.sel!=="all"&&parseInt(nailState.sel,10)===k){ctx.beginPath();ctx.arc(map.X(tip.x),map.Y(tip.y),Math.max(10,W*0.85),0,7);ctx.strokeStyle="rgba(255,214,150,.95)";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);}
+      if(nailState.sel!=="all"&&parseInt(nailState.sel,10)===k){ctx.beginPath();ctx.arc(map.X(tip.x),map.Y(tip.y),Math.max(9,W*0.95),0,7);ctx.strokeStyle="rgba(255,214,150,.95)";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);}
       const pt=(along,side)=>[bx+dx*L*along+px*W*side,by+dy*L*along+py*W*side];
       ctx.beginPath();
-      if(nailState.shape==="square"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0.5),d=pt(1,-0.5);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();}
+      if(nailState.shape==="square"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0.46),d=pt(1,-0.46);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();}
       else if(nailState.shape==="coffin"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0.30),d=pt(1,-0.30);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();}
-      else if(nailState.shape==="stiletto"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1.05,0);ctx.moveTo(...a);ctx.quadraticCurveTo(...pt(0.6,0.42),...c);ctx.quadraticCurveTo(...pt(0.6,-0.42),...a);ctx.closePath();}
-      else{let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0);ctx.moveTo(...a);ctx.quadraticCurveTo(...pt(0.55,0.55),...c);ctx.quadraticCurveTo(...pt(0.55,-0.55),...a);ctx.quadraticCurveTo(...pt(0,-0.2),...b);ctx.closePath();}
+      else if(nailState.shape==="stiletto"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1.22,0);ctx.moveTo(...a);ctx.quadraticCurveTo(...pt(0.62,0.40),...c);ctx.quadraticCurveTo(...pt(0.62,-0.40),...b);ctx.closePath();}
+      else{let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1.04,0);ctx.moveTo(...a);ctx.quadraticCurveTo(...pt(0.55,0.55),...c);ctx.quadraticCurveTo(...pt(0.55,-0.55),...a);ctx.quadraticCurveTo(...pt(0,-0.18),...b);ctx.closePath();}
       const nDes=_pn?(_pn.design||nailState.design):nailState.design;
       const mixW=(hex,f)=>{const c2=hexRgb(hex);return "rgb("+Math.round(c2[0]+(255-c2[0])*f)+","+Math.round(c2[1]+(255-c2[1])*f)+","+Math.round(c2[2]+(255-c2[2])*f)+")";};
       const mixK=(hex,f)=>{const c2=hexRgb(hex);return "rgb("+Math.round(c2[0]*(1-f))+","+Math.round(c2[1]*(1-f))+","+Math.round(c2[2]*(1-f))+")";};
@@ -755,7 +821,7 @@ function drawNails(ctx,hands,map){
       ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=1;ctx.stroke();
       if(nFin==="pearl"){ctx.fillStyle="rgba(255,244,250,.30)";ctx.fill();}
       if(nFin==="glitter"){ctx.save();ctx.clip();const seed=(Math.round(map.X(tip.x))+Math.round(map.Y(tip.y)))%97;for(let gi=0;gi<16;gi++){const fr1=((Math.sin(seed*12.9+gi*78.2)*43758.5)%1+1)%1,fr2=((Math.cos(seed*7.7+gi*34.5)*12543.8)%1+1)%1;const gp=pt(0.08+fr1*0.85,(fr2-0.5)*0.8);ctx.beginPath();ctx.arc(gp[0],gp[1],Math.max(0.7,W*0.045),0,7);ctx.fillStyle=gi%3?"rgba(255,230,170,.9)":"rgba(255,255,255,.9)";ctx.fill();}ctx.restore();}
-      if(nDes==="french"){ctx.beginPath();const a=pt(0.78,-0.42),b=pt(0.78,0.42),c=pt(1,0.2),d=pt(1,-0.2);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle="#fff5ee";ctx.fill();}
+      if(nDes==="french"){ctx.beginPath();const a=pt(0.78,-0.42),b=pt(0.78,0.42),c=pt(1,0.16),d=pt(1,-0.16);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle="#fff5ee";ctx.fill();}
       if(nDes==="dots"){ctx.fillStyle="#fff6ea";[[0.35,0],[0.58,0.16],[0.58,-0.16],[0.8,0]].forEach(dp=>{const dq=pt(dp[0],dp[1]);ctx.beginPath();ctx.arc(dq[0],dq[1],Math.max(0.8,W*0.07),0,7);ctx.fill();});}
       if(nDes==="florals"){const fc=pt(0.32,0);for(let pi=0;pi<5;pi++){const an=pi/5*Math.PI*2;ctx.beginPath();ctx.arc(fc[0]+Math.cos(an)*W*0.10,fc[1]+Math.sin(an)*W*0.10,Math.max(0.8,W*0.085),0,7);ctx.fillStyle="#fdf3f6";ctx.fill();}ctx.beginPath();ctx.arc(fc[0],fc[1],Math.max(0.7,W*0.06),0,7);ctx.fillStyle="#e9c886";ctx.fill();}
       if(nFin==="gloss"||nFin==="chrome"){ctx.beginPath();const s=pt(0.3,-0.18);ctx.ellipse(s[0],s[1],W*0.09,L*0.16,Math.atan2(dy,dx),0,7);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();}
@@ -833,18 +899,38 @@ function drawGuidedHair(ctx,lm,map){
 }
 const FACE_OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
 const smCanvas=document.createElement("canvas");
+const skinFx=document.createElement("canvas");
 function drawSkinSmooth(ctx,source,srcW,srcH,lm,map){
-  const sk=(window.V2&&window.V2.skin)?window.V2.skin:{}; const s=sk.smooth||0; if(s<=0&&!(sk.glow>0)&&!(sk.warmth>0))return;
+  const sk=(window.V2&&window.V2.skin)?window.V2.skin:{}; const s=sk.smooth||0;
+  const warmth=(sk.warmth||0)*0.5; /* v5: warmth halved — the old full-strength tint read as an orange oval */
+  if(s<=0&&!(sk.glow>0)&&!(warmth>0))return;
   const w=Math.max(2,Math.round(srcW/3)),h=Math.max(2,Math.round(srcH/3));
   smCanvas.width=w;smCanvas.height=h;const sc=smCanvas.getContext("2d");
   try{sc.filter="blur(7px)";}catch(_){}
   sc.drawImage(source,-w*0.04,-h*0.04,w*1.08,h*1.08);
   try{sc.filter="none";}catch(_){}
-  ctx.save();pathFrom(ctx,lm,FACE_OVAL,map);ctx.clip();
-  ctx.globalAlpha=Math.min(0.85,s);ctx.drawImage(smCanvas,map.dx,map.dy,map.dw,map.dh);
-  if(sk.warmth>0){ctx.globalAlpha=1;ctx.fillStyle="rgba(255,176,102,"+(sk.warmth*0.55).toFixed(3)+")";ctx.fillRect(map.dx,map.dy,map.dw,map.dh);}
-  if(sk.glow>0){ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=Math.min(0.8,sk.glow);ctx.drawImage(smCanvas,map.dx,map.dy,map.dw,map.dh);ctx.globalCompositeOperation="source-over";}
-  ctx.restore();ctx.globalAlpha=1;
+  // 1) build the touch-up on a stage-size layer, clipped to the face oval as before
+  const W=ctx.canvas.width,H=ctx.canvas.height;
+  if(skinFx.width!==W||skinFx.height!==H){skinFx.width=W;skinFx.height=H;}
+  const fc=skinFx.getContext("2d");
+  fc.clearRect(0,0,W,H);
+  fc.save();pathFrom(fc,lm,FACE_OVAL,map);fc.clip();
+  fc.globalAlpha=Math.min(0.85,s);fc.drawImage(smCanvas,map.dx,map.dy,map.dw,map.dh);
+  if(warmth>0){fc.globalAlpha=1;fc.fillStyle="rgba(255,176,102,"+(warmth*0.55).toFixed(3)+")";fc.fillRect(map.dx,map.dy,map.dw,map.dh);}
+  if(sk.glow>0){fc.globalCompositeOperation="soft-light";fc.globalAlpha=Math.min(0.8,sk.glow);fc.drawImage(smCanvas,map.dx,map.dy,map.dw,map.dh);fc.globalCompositeOperation="source-over";}
+  fc.restore();fc.globalAlpha=1;
+  // 2) feather the layer away at the edge: radial-gradient alpha mask, full strength
+  //    through the middle, fading to 0 across the outer ~18% of the face radius —
+  //    the oval boundary itself can no longer be seen
+  const cx=(map.X(lm[234].x)+map.X(lm[454].x))/2, cy=(map.Y(lm[10].y)+map.Y(lm[152].y))/2;
+  const rx=Math.max(10,Math.abs(map.X(lm[454].x)-map.X(lm[234].x))/2), ry=Math.max(10,Math.abs(map.Y(lm[152].y)-map.Y(lm[10].y))/2);
+  fc.save();fc.globalCompositeOperation="destination-in";
+  fc.translate(cx,cy);fc.scale(1,ry/rx);
+  const rg=fc.createRadialGradient(0,0,rx*0.80,0,0,rx*1.02);
+  rg.addColorStop(0,"rgba(0,0,0,1)");rg.addColorStop(0.82,"rgba(0,0,0,1)");rg.addColorStop(1,"rgba(0,0,0,0)");
+  fc.fillStyle=rg;fc.fillRect(-rx*1.05,-rx*1.05,rx*2.1,rx*2.1);
+  fc.restore();fc.globalCompositeOperation="source-over";
+  ctx.drawImage(skinFx,0,0);
 }
 // ---------- SKIN sampling ----------
 const sampleCanvas=document.createElement("canvas");
@@ -1010,7 +1096,7 @@ const V2=()=>window.V2||{vibe:"none",split:{},splitX:.5,skin:{smooth:0}};
 const video=$("#vid"),photoImg=$("#photoImg"),fx=$("#fx"),fctx=fx.getContext("2d");
 const stageWrap=$("#stageWrap"),statusEl=$("#stageStatus"),splitBar=$("#splitBar");
 const proc=document.createElement("canvas"),pctx=proc.getContext("2d");
-const S={tab:"makeup",mode:null,stream:null,facing:"user",photoSrc:null,lastFace:null,lastHands:null,lastSeg:null,lastTs:-1,skinTs:0,raf:0,recRaw:false};
+const S={tab:"makeup",mode:null,stream:null,facing:"user",photoSrc:null,lastFace:null,lastHands:null,lastSeg:null,faceAt:0,handAt:0,segAt:0,lastTs:-1,skinTs:0,raf:0,recRaw:false};
 const skinShim={ctx:fctx};
 const captures=[];
 let lastStatus="";
@@ -1021,9 +1107,9 @@ function segVideoCall(v,ts){let out=null;try{const res=window.ENG.segVideo.segme
 function detectLive(ts){
   try{
     const need=needsFor(S.tab);
-    if(need==="hand"){const res=window.ENG.handVideo.detectForVideo(video,ts);S.lastHands=res&&res.landmarks?res.landmarks:null;}
-    else{const res=window.ENG.faceVideo.detectForVideo(video,ts);S.lastFace=res&&res.faceLandmarks&&res.faceLandmarks[0]?res.faceLandmarks[0]:null;
-      if(need==="seg"&&window.ENG.segVideo)S.lastSeg=segVideoCall(video,ts);}
+    if(need==="hand"){const res=window.ENG.handVideo.detectForVideo(video,ts);const lm=res&&res.landmarks?res.landmarks:null;S.lastHands=(lm&&lm.length)?lm:null;S.handAt=S.lastHands?performance.now():0;}
+    else{const res=window.ENG.faceVideo.detectForVideo(video,ts);S.lastFace=res&&res.faceLandmarks&&res.faceLandmarks[0]?res.faceLandmarks[0]:null;S.faceAt=S.lastFace?performance.now():0;
+      if(need==="seg"&&window.ENG.segVideo){S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}}
   }catch(e){/* frame skipped */}
 }
 function applyVibe(ctx,w,h){
@@ -1037,20 +1123,26 @@ function applyVibe(ctx,w,h){
   }catch(_){}
   ctx.restore();
 }
+const LM_FRESH_MS=400;
+function faceFresh(){return !!S.lastFace&&(S.mode==="photo"||performance.now()-S.faceAt<LM_FRESH_MS);}
+function handFresh(){return !!(S.lastHands&&S.lastHands.length)&&(S.mode==="photo"||performance.now()-S.handAt<LM_FRESH_MS);}
+function segFresh(){return !!S.lastSeg&&(S.mode==="photo"||performance.now()-S.segAt<LM_FRESH_MS);}
+const LM_HINTS=["No face found yet — center your face in the light.","No hand found yet — show your open hand, fingers spread.","No face found yet — center your face in soft, even light.","Looking for you — center your head in the light."];
+function hintOk(){if(LM_HINTS.indexOf(lastStatus)>=0)status(null);}
 function dispatch(ctx,src,sw,sh,map){
   const t=S.tab;
-  if(t==="makeup"){if(S.lastFace)drawMakeup(ctx,S.lastFace,map);else status("No face found yet — center your face in the light.");}
+  if(t==="makeup"){if(faceFresh()){drawMakeup(ctx,S.lastFace,map);hintOk();}else status("No face found yet — center your face in the light.");}
   else if(t==="color"){
     let used=false;
-    if(S.lastSeg)used=applyHairMask(ctx,src,sw,sh,S.lastSeg,map);
+    if(segFresh())used=applyHairMask(ctx,src,sw,sh,S.lastSeg,map);
     if(used)status("Real hair mask active — tint applies only to pixels the segmenter labels hair.");
-    else if(S.lastFace){drawGuidedHair(ctx,S.lastFace,map);status("Guided preview — full AI color render in Photo mode. (Segmentation mask unavailable; this region follows your face oval and is NOT a hair mask.)");}
+    else if(faceFresh()){drawGuidedHair(ctx,S.lastFace,map);status("Guided preview — full AI color render in Photo mode. (Segmentation mask unavailable; this region follows your face oval and is NOT a hair mask.)");}
     else status("Looking for you — center your head in the light.");
   }
-  else if(t==="wig"||t==="cut"){if(S.lastFace)drawWig(ctx,S.lastFace,map);else status("No face found yet — center your face in the light.");}
-  else if(t==="nails"){if(S.lastHands&&S.lastHands.length)drawNails(ctx,S.lastHands,map);else status("No hand found yet — show your open hand, fingers spread.");}
+  else if(t==="wig"||t==="cut"){if(faceFresh()){drawWig(ctx,S.lastFace,map);hintOk();}else status("No face found yet — center your face in the light.");}
+  else if(t==="nails"){if(handFresh()){drawNails(ctx,S.lastHands,map);hintOk();}else status("No hand found yet — show your open hand, fingers spread.");}
   else if(t==="skin"){
-    if(S.lastFace){skinShim.ctx=ctx;drawSkinSmooth(ctx,src,sw,sh,S.lastFace,map);
+    if(faceFresh()){skinShim.ctx=ctx;drawSkinSmooth(ctx,src,sw,sh,S.lastFace,map);hintOk();
       if(performance.now()-S.skinTs>700){S.skinTs=performance.now();sampleSkin(skinShim,src,sw,sh,S.lastFace,map);}}
     else status("No face found yet — center your face in soft, even light.");
   }
@@ -1095,6 +1187,7 @@ function tick(){
 }
 function stopStream(){
   if(S.raf)cancelAnimationFrame(S.raf);S.raf=0;
+  S.lastFace=null;S.lastHands=null;S.lastSeg=null;S.faceAt=0;S.handAt=0;S.segAt=0;
   if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null;}
   video.pause();video.srcObject=null;
 }
