@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v11 — The Beauty Mall</title>
+<title>GLAMORA LIVE v12 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -211,7 +211,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
 @media (min-width:700px), (min-aspect-ratio:11/10){
   .app{max-width:none}
   #sheet{left:auto;right:12px;top:12px;bottom:12px;width:min(420px,44vw);max-height:calc(100dvh - 24px);border-radius:24px}
-  #sheet.closed{transform:translateX(16px)}
+  #sheet.closed{transform:translateX(8px)} /* v12 fit: 16px slide pushed the closed side-panel 4px past the right edge (12px offset) */
   #tabbar{left:12px;right:auto;transform:none;width:min(600px,54vw)}
   #stageStatus{right:auto;max-width:52vw}
   .ovl{align-items:center}
@@ -266,6 +266,57 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
 .photocard .pcArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .photocard .pcName{font-size:11px;color:var(--mut);text-align:center}
 </style>
+<style>
+/* ===== UNIVERSAL FIT LOCK — Rodrigo 2026-12-23 (applied in GLAMORA v12) =====
+   Every screen, sheet, card and control fits ENTIRELY inside the visible
+   viewport on EVERY device — all iPhones (incl. iPhone Duo folded and
+   unfolded), all Android phones, tablets and desktop. Nothing wider than
+   the screen, nothing clipped, no horizontal scrolling, ever. Sheets are
+   never wider/taller than the visible area: they scroll INSIDE, with
+   Save/Close always reachable. Canonical lock: command-locks/UNIVERSAL-FIT.md */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-height:100dvh}
+img,video,canvas,svg{max-width:100%}
+.app{height:100dvh}
+/* 16px form text: stops the iOS focus zoom-jump that pushed the v11 Render
+   settings sheet off the right edge of the screen in Rodrigo's 02:26 photo */
+input,select,textarea{max-width:100%;font-size:16px}
+.cmdInput,.cmdslot--mini .cmdInput,.panel .fld input[type="text"],.panel .fld input[type="password"],#cineUI textarea,#proUI textarea,#cmdCard textarea{font-size:16px}
+/* overlay sheets: never wider or taller than the visible screen */
+.panel{width:min(560px,100vw - 16px);max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+#sheet{overscroll-behavior:contain}
+/* long unbroken strings (URLs, tokens, account IDs, error text) wrap inside */
+.panel .sub,.panel .err,.panel .foot,.honest,.readout,.chip,#cmdHeard,.roomsub,.cmdNote,#stageStatus,.sheetpage p,.sheetpage h4,.pick p,.pick h4,.svc p,.svc h4{overflow-wrap:anywhere}
+/* flex children may shrink: text wraps instead of pushing the row off-screen */
+.pick>div,.svc>div,.rowbtns .cta,.brand,.brand>span,#topbar .sp{min-width:0}
+.svc .amt{flex:none}
+.brand>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* top bar: if every control cannot fit on one line it wraps — never clips */
+#topbar{flex-wrap:wrap;row-gap:4px}
+@media (max-width:430px){
+  #flipBtn,#gearBtn{width:32px;height:32px}
+  .tbtn{padding:6px 8px}
+}
+@media (max-width:360px){
+  .brand small{display:none}
+  .modeToggle button{padding:5px 7px}
+}
+/* wide screens (Duo unfolded, tablet, desktop): side-panel sheets, no stretch */
+@media (min-width:700px){
+  .panel{width:min(520px,44vw)}
+  #sheet{width:min(520px,44vw)}
+}
+/* foldable posture: two panes when the system reports them */
+@media (horizontal-viewport-segments:2){
+  .app{display:grid;grid-template-columns:env(viewport-segment-width 0 0) 1fr}
+}
+/* Render settings sheet: Save/Cancel live in a fixed footer, always reachable;
+   only the fields scroll */
+#settingsUI .panel{display:flex;flex-direction:column;overflow:hidden}
+#settingsUI .panelScroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto}
+#settingsUI .panel .rowbtns{flex:none}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -280,7 +331,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <div id="ringStart">
       <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
       <h2>Tap to open your mirror</h2>
-      <p class="verBadge">GLAMORA v11</p>
+      <p class="verBadge">GLAMORA v12</p>
       <p>One tap turns the camera on and the tracking starts — makeup, color, wigs, cuts, nails and skin, live on this one big screen. Or use the PHOTO door for a still.</p>
       <p class="privacyline"><b>Private by design:</b> everything runs on this device. <b>Your photo never leaves your phone.</b> No server, no key, $0.</p>
     </div>
@@ -624,7 +675,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v11 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. v11 adds a face-parsing layer (Google selfie-multiclass segmentation, Apache-2.0) whose pixel skin/hair masks bound the makeup, color and skin rooms. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v12 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. v11 added a face-parsing layer (Google selfie-multiclass segmentation, Apache-2.0) whose pixel skin/hair masks bound the makeup, color and skin rooms. v12 applies the Universal Fit Lock: every screen and sheet fits entirely inside the viewport on every phone, foldable, tablet and desktop. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -682,6 +733,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
   <div class="ovl hidden" id="settingsUI">
     <div class="panel">
       <h3>Render settings</h3>
+      <div class="panelScroll">
       <p class="sub">The Photo Render door runs on <b>your own free Cloudflare account</b>. Paste the two values once — they are saved only on this phone, and GLAMORA never asks again.</p>
       <div class="fld"><label for="cfAccount">Cloudflare Account ID</label><input type="text" id="cfAccount" autocomplete="off" placeholder="Account ID"></div>
       <div class="fld"><label for="cfToken">Cloudflare API Token</label><input type="password" id="cfToken" autocomplete="off" placeholder="API token (Workers AI)"></div>
@@ -689,6 +741,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <label class="tgl"><input type="checkbox" id="pollOn"> Back-door lane: Pollinations (kontext) if Cloudflare fails</label>
       <div class="fld"><label for="pollKey">Pollinations key (optional, only if the back door is on)</label><input type="password" id="pollKey" autocomplete="off" placeholder="pk_… publishable key"></div>
       <p class="foot">Free: ~91 renders/day on your own Cloudflare account. Your key stays on this phone.</p>
+      </div>
       <div class="rowbtns"><button class="cta ghost" id="setCancel">Cancel</button><button class="cta" id="setSave">Save</button></div>
     </div>
   </div>
