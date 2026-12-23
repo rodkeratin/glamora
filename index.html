@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v12 — The Beauty Mall</title>
+<title>GLAMORA LIVE v13 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -331,7 +331,7 @@ input,select,textarea{max-width:100%;font-size:16px}
     <div id="ringStart">
       <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
       <h2>Tap to open your mirror</h2>
-      <p class="verBadge">GLAMORA v12</p>
+      <p class="verBadge">GLAMORA v13</p>
       <p>One tap turns the camera on and the tracking starts — makeup, color, wigs, cuts, nails and skin, live on this one big screen. Or use the PHOTO door for a still.</p>
       <p class="privacyline"><b>Private by design:</b> everything runs on this device. <b>Your photo never leaves your phone.</b> No server, no key, $0.</p>
     </div>
@@ -675,7 +675,7 @@ input,select,textarea{max-width:100%;font-size:16px}
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v12 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. v11 added a face-parsing layer (Google selfie-multiclass segmentation, Apache-2.0) whose pixel skin/hair masks bound the makeup, color and skin rooms. v12 applies the Universal Fit Lock: every screen and sheet fits entirely inside the viewport on every phone, foldable, tablet and desktop. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v13 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. v11 added a face-parsing layer (Google selfie-multiclass segmentation, Apache-2.0) whose pixel skin/hair masks bound the makeup, color and skin rooms. v12 applied the Universal Fit Lock: every screen and sheet fits entirely inside the viewport on every phone, foldable, tablet and desktop. v13 EXACT retunes every live engine for accuracy — one shared landmark stabilizer, hysteresis gates with fades, a class-index hair mask that can never tint the wrong region, frequency-separation skin in the Skin room, pixel-bounded lips with a chroma gate, light- and tone-responsive makeup, and strand-noise highlights. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -915,7 +915,7 @@ pillGroup("#cutStyles",p=>{wigState.shape=p.dataset.v;syncStylePills(p.dataset.v
 function syncStylePills(v){$$("#wigStyles .pill, #cutStyles .pill").forEach(x=>x.classList.toggle("on",x.dataset.v===v));}
 swGroup("#wigSw",p=>{wigState.shade=p.dataset.c;redrawPhoto("wig");});
 // ---------- Makeup / color / nails control state ----------
-const mk={lip:"#a31621",lipA:.62,blush:"#e07856",blushA:.38,shadow:"#b87333",shadowA:.34,liner:true};
+const mk={lip:"#a31621",lipA:.62,blush:"#e07856",blushA:.38,shadow:"#b87333",shadowA:.34,liner:true,found:.30}; /* v13 #9: foundation has its OWN strength */
 swGroup("#lipSw",p=>{mk.lip=p.dataset.c;$("#lipCustom").value=p.dataset.c;redrawPhoto("makeup");});
 $("#lipCustom").addEventListener("input",e=>{mk.lip=e.target.value;redrawPhoto("makeup");});
 $("#lipAlpha").addEventListener("input",e=>{mk.lipA=e.target.value/100;redrawPhoto("makeup");});
@@ -1176,6 +1176,10 @@ function drawWig(ctx,lm,map){
   const lc=hairLayer.getContext("2d");
   lc.clearRect(0,0,W,H);
   lc.save();lc.translate(cx,topY);lc.rotate(ang);
+  /* v13 W2(d): the silhouette leans with the turn (nose offset vs ear
+     midpoint), so it stops squishing symmetrically at profile. */
+  const yawN=Math.max(-0.5,Math.min(0.5,(map.X(lm[1].x)-cx)/Math.max(1,fw)));
+  lc.translate(yawN*fw*0.12,0);
   const grad=lc.createLinearGradient(0,-topExp,0,Math.max(yEnd,fh*.6));
   grad.addColorStop(0,rgbS(dark,1));grad.addColorStop(.30,rgbS(dark2,1));grad.addColorStop(.55,rgbS(base,1));grad.addColorStop(1,rgbS(lite,1));
   const silh=()=>{lc.beginPath();
@@ -1204,12 +1208,12 @@ function drawWig(ctx,lm,map){
       }
     }
   }else{
-    const N=30;
+    const N=44; /* v13 W2(c): denser strand texture */
     for(let i=0;i<N;i++){
       const t=i/(N-1),sx=t*2-1,x0=sx*rx*.92,xEnd=sx*halfW*.90;
       const endY=fh*.95+(yEnd-fh*.95)*Math.min(1,Math.max(0,(Math.abs(sx)-.35)/.55));
       const dk=i%2===0;
-      lc.strokeStyle=rgbS(dk?dark:lite,dk?.26:.20);lc.lineWidth=Math.max(1,fw*.006);lc.lineCap="round";
+      lc.strokeStyle=rgbS(dk?dark:lite,dk?.20+.12*Math.abs(Math.sin(i*12.9)):.14+.12*Math.abs(Math.sin(i*7.3)));lc.lineWidth=Math.max(1,fw*.006);lc.lineCap="round"; /* v13 W2(c): per-strand alpha variation */
       lc.beginPath();lc.moveTo(x0,-topExp*.55+fh*.04);
       if(Pr.wave){lc.bezierCurveTo(x0*1.5,fh*.30,xEnd*.92+Math.sin(t*9)*fw*.03,fh*.62,xEnd,endY);}
       else{lc.quadraticCurveTo(x0*1.45,fh*.45,xEnd,endY);}
@@ -1228,6 +1232,13 @@ function drawWig(ctx,lm,map){
   // CUT THE FACE OUT — the hair frames the face; it can never cover it
   lc.globalCompositeOperation="destination-out";
   lc.beginPath();lc.ellipse(0,fh/2,rx*.98,ry*.98,0,0,7);lc.fillStyle="#000";lc.fill();
+  lc.globalCompositeOperation="source-over";
+  /* v13 W2(b) ROOT SHADOW: a soft dark band hugging the hairline, its
+     inner half cut away again - the shape sits ON the head instead of
+     floating in front of it (the "helmet" tell). */
+  lc.beginPath();lc.ellipse(0,fh/2,rx*.99,ry*.99,0,0,7);lc.strokeStyle=rgbS(dark,.30);lc.lineWidth=Math.max(2,fh*.07);lc.stroke();
+  lc.globalCompositeOperation="destination-out";
+  lc.beginPath();lc.ellipse(0,fh/2,rx*.94,ry*.94,0,0,7);lc.fillStyle="#000";lc.fill();
   lc.globalCompositeOperation="source-over";
   lc.restore();
   ctx.save();ctx.globalAlpha=.96;ctx.drawImage(hairLayer,0,0);ctx.restore();
@@ -1259,6 +1270,11 @@ function drawWig(ctx,lm,map){
 // ---------- NAILS drawing on fingertip landmarks ----------
 function drawNails(ctx,hands,map){
   const TIPS=[4,8,12,16,20],DIPS=[3,7,11,15,19];
+  /* v13 #7/N1: full finger chains (MCP/PIP per finger) for the extension
+     test and foreshortening read; per-finger width/length calibration
+     replaces the one global bone ratio. */
+  const MCPS=[2,5,9,13,17],PIPS=[3,6,10,14,18];
+  const WR=[0.50,0.44,0.46,0.44,0.38],LR=[0.55,0.55,0.57,0.55,0.50];
   window.__nailPts=[];
   hands.forEach(lm=>{
     TIPS.forEach((tipI,k)=>{
@@ -1266,14 +1282,33 @@ function drawNails(ctx,hands,map){
       const nCol=(_pn&&_pn.color)||nailState.color||"#a31621", nFin=(_pn&&_pn.fin)||nailState.fin||"gloss";
       const tip=lm[tipI],dip=lm[DIPS[k]];if(!tip||!dip)return;
       let dx=map.X(tip.x)-map.X(dip.x),dy=map.Y(tip.y)-map.Y(dip.y);const seg=Math.hypot(dx,dy)||10;dx/=seg;dy/=seg;
+      /* v13 #7/N1: chain geometry gates. A folded finger (chain not
+         collinear) gets NO polish; a finger pointing at the camera
+         (DIP->TIP collapsed vs PIP->DIP) gets NO dot-nail - a missing
+         nail reads better than a wrong one. Moderate foreshortening
+         fades the nail and compresses its designs (N2). */
+      let foreF=1,nailFade=1;
+      const mcp=lm[MCPS[k]],pip=lm[PIPS[k]];
+      if(mcp&&pip){
+        const v1x=map.X(pip.x)-map.X(mcp.x),v1y=map.Y(pip.y)-map.Y(mcp.y);
+        const v2x=map.X(tip.x)-map.X(pip.x),v2y=map.Y(tip.y)-map.Y(pip.y);
+        const n1=Math.hypot(v1x,v1y)||1,n2=Math.hypot(v2x,v2y)||1;
+        if((v1x*v2x+v1y*v2y)/(n1*n2)<0.45)return;
+        const segPD=Math.hypot(map.X(dip.x)-map.X(pip.x),map.Y(dip.y)-map.Y(pip.y))||seg;
+        if(seg<segPD*0.40)return;
+        foreF=Math.min(1,Math.max(0.35,seg/Math.max(1,segPD)));
+        if(foreF<0.7)nailFade=0.35+0.65*(foreF/0.7);
+      }
+      if(seg<5)return;
       const px=-dy,py=dx;const scaleF=tipI===4?0.85:1;
       const shapeMul={almond:1,square:0.92,coffin:1.05,stiletto:1.18}[nailState.shape]||1;
-      const L=seg*0.55*shapeMul*scaleF;
-      const W=seg*0.42*scaleF;
+      const L=seg*(LR[k]||0.55)*shapeMul*scaleF; /* v13 #7: per-finger calibration */
+      const W=seg*(WR[k]||0.42)*scaleF;
       const bx=map.X(tip.x)-dx*L*0.88,by=map.Y(tip.y)-dy*L*0.88;
       window.__nailPts.push({x:map.X(tip.x),y:map.Y(tip.y),k});
       if(nailState.sel!=="all"&&parseInt(nailState.sel,10)===k){ctx.beginPath();ctx.arc(map.X(tip.x),map.Y(tip.y),Math.max(9,W*0.95),0,7);ctx.strokeStyle="rgba(255,214,150,.95)";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);}
       const pt=(along,side)=>[bx+dx*L*along+px*W*side,by+dy*L*along+py*W*side];
+      const ptD=(along,side)=>pt(along*foreF,side); /* v13 N2: designs compress with the finger */
       ctx.beginPath();
       if(nailState.shape==="square"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0.46),d=pt(1,-0.46);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();}
       else if(nailState.shape==="coffin"){let a=pt(0,-0.5),b=pt(0,0.5),c=pt(1,0.30),d=pt(1,-0.30);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();}
@@ -1285,13 +1320,13 @@ function drawNails(ctx,hands,map){
       if(nDes==="aura"){const c0=pt(0.45,0);const gr=ctx.createRadialGradient(c0[0],c0[1],1,c0[0],c0[1],L*0.75);gr.addColorStop(0,mixW(nCol,0.55));gr.addColorStop(1,nCol);ctx.fillStyle=gr;}
       else if(nFin==="chrome"){const a0=pt(0,-0.5),a1=pt(0,0.5);const gr=ctx.createLinearGradient(a0[0],a0[1],a1[0],a1[1]);gr.addColorStop(0,mixW(nCol,0.8));gr.addColorStop(0.45,nCol);gr.addColorStop(0.62,mixW(nCol,0.65));gr.addColorStop(1,mixK(nCol,0.3));ctx.fillStyle=gr;}
       else ctx.fillStyle=nCol;
-      ctx.globalAlpha=nFin==="matte"?0.9:0.96;ctx.fill();ctx.globalAlpha=1;
+      ctx.globalAlpha=(nFin==="matte"?0.9:0.96)*nailFade;ctx.fill();ctx.globalAlpha=1;
       ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=1;ctx.stroke();
       if(nFin==="pearl"){ctx.fillStyle="rgba(255,244,250,.30)";ctx.fill();}
-      if(nFin==="glitter"){ctx.save();ctx.clip();const seed=(Math.round(map.X(tip.x))+Math.round(map.Y(tip.y)))%97;for(let gi=0;gi<16;gi++){const fr1=((Math.sin(seed*12.9+gi*78.2)*43758.5)%1+1)%1,fr2=((Math.cos(seed*7.7+gi*34.5)*12543.8)%1+1)%1;const gp=pt(0.08+fr1*0.85,(fr2-0.5)*0.8);ctx.beginPath();ctx.arc(gp[0],gp[1],Math.max(0.7,W*0.045),0,7);ctx.fillStyle=gi%3?"rgba(255,230,170,.9)":"rgba(255,255,255,.9)";ctx.fill();}ctx.restore();}
-      if(nDes==="french"){ctx.beginPath();const a=pt(0.78,-0.42),b=pt(0.78,0.42),c=pt(1,0.16),d=pt(1,-0.16);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle="#fff5ee";ctx.fill();}
-      if(nDes==="dots"){ctx.fillStyle="#fff6ea";[[0.35,0],[0.58,0.16],[0.58,-0.16],[0.8,0]].forEach(dp=>{const dq=pt(dp[0],dp[1]);ctx.beginPath();ctx.arc(dq[0],dq[1],Math.max(0.8,W*0.07),0,7);ctx.fill();});}
-      if(nDes==="florals"){const fc=pt(0.32,0);for(let pi=0;pi<5;pi++){const an=pi/5*Math.PI*2;ctx.beginPath();ctx.arc(fc[0]+Math.cos(an)*W*0.10,fc[1]+Math.sin(an)*W*0.10,Math.max(0.8,W*0.085),0,7);ctx.fillStyle="#fdf3f6";ctx.fill();}ctx.beginPath();ctx.arc(fc[0],fc[1],Math.max(0.7,W*0.06),0,7);ctx.fillStyle="#e9c886";ctx.fill();}
+      if(nFin==="glitter"){ctx.save();ctx.clip();const seed=(k*31+7)%97; /* v13 #7(c): seed from FINGER INDEX - the sparkle no longer re-randomizes as the hand moves */for(let gi=0;gi<16;gi++){const fr1=((Math.sin(seed*12.9+gi*78.2)*43758.5)%1+1)%1,fr2=((Math.cos(seed*7.7+gi*34.5)*12543.8)%1+1)%1;const gp=pt(0.08+fr1*0.85,(fr2-0.5)*0.8);ctx.beginPath();ctx.arc(gp[0],gp[1],Math.max(0.7,W*0.045),0,7);ctx.fillStyle=gi%3?"rgba(255,230,170,.9)":"rgba(255,255,255,.9)";ctx.fill();}ctx.restore();}
+      if(nDes==="french"){ctx.beginPath();const a=ptD(0.78,-0.42),b=ptD(0.78,0.42),c=ptD(1,0.16),d=ptD(1,-0.16);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle="#fff5ee";ctx.fill();}
+      if(nDes==="dots"){ctx.fillStyle="#fff6ea";[[0.35,0],[0.58,0.16],[0.58,-0.16],[0.8,0]].forEach(dp=>{const dq=ptD(dp[0],dp[1]);ctx.beginPath();ctx.arc(dq[0],dq[1],Math.max(0.8,W*0.07),0,7);ctx.fill();});}
+      if(nDes==="florals"){const fc=ptD(0.32,0);for(let pi=0;pi<5;pi++){const an=pi/5*Math.PI*2;ctx.beginPath();ctx.arc(fc[0]+Math.cos(an)*W*0.10,fc[1]+Math.sin(an)*W*0.10,Math.max(0.8,W*0.085),0,7);ctx.fillStyle="#fdf3f6";ctx.fill();}ctx.beginPath();ctx.arc(fc[0],fc[1],Math.max(0.7,W*0.06),0,7);ctx.fillStyle="#e9c886";ctx.fill();}
       if(nFin==="gloss"||nFin==="chrome"){ctx.beginPath();const s=pt(0.3,-0.18);ctx.ellipse(s[0],s[1],W*0.09,L*0.16,Math.atan2(dy,dx),0,7);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();}
     });
   });
@@ -1299,25 +1334,91 @@ function drawNails(ctx,hands,map){
 // ---------- HAIR MASK tint (real segmentation) + honest guided fallback ----------
 const hairSrc=document.createElement("canvas"),hairOut=document.createElement("canvas");
 let smMask=null,smMW=0,smMH=0;
+/* v13 EXACT (#2, #9, C1-C4): shared hair-mask helpers.
+   hairMeanSm  - EMA (a 0.2) of the hair region's mean luminance, the
+                 Miraviso relight pivot; computed over mask > 0.6 only.
+   hairBoxSm   - EMA (a 0.1) robust percentile box for technique gradients.
+   lastHairConf- temporal hold: a mask whose mean jumps > 2x (or drops
+                 below 0.4x) frame-to-frame is rejected for the held one. */
+let hairMeanSm=null,hairBoxSm=null,lastHairConf=null,lastHairMean=0;
+function hairBlur(sm,mw,mh){
+  /* v13 #10: radius-2 feather (two 3x3 passes) + smoothstep re-sharpen:
+     soft edge, solid body. */
+  let cur=sm;
+  for(let pass=0;pass<2;pass++){
+    const out=new Float32Array(cur.length);
+    for(let y=0;y<mh;y++){const yu=y>0?y-1:0,yd=y<mh-1?y+1:mh-1;
+      for(let x=0;x<mw;x++){const xl=x>0?x-1:0,xr=x<mw-1?x+1:mw-1;
+        out[y*mw+x]=(cur[yu*mw+xl]+cur[yu*mw+x]+cur[yu*mw+xr]+cur[y*mw+xl]+cur[y*mw+x]+cur[y*mw+xr]+cur[yd*mw+xl]+cur[yd*mw+x]+cur[yd*mw+xr])/9;}}
+    cur=out;
+  }
+  for(let i=0;i<cur.length;i++){const v=cur[i];const t=Math.min(1,Math.max(0,(v-0.15)/0.45));cur[i]=t*t*(3-2*t);}
+  return cur;
+}
+function strandHash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s);}
+function strandNoise(x,y){
+  /* value noise stretched 8:1 vertically - strands, never a barcode */
+  const fx=x*0.9,fy=y*0.11,xi=Math.floor(fx),yi=Math.floor(fy),xf=fx-xi,yf=fy-yi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=strandHash(xi,yi),b=strandHash(xi+1,yi),c=strandHash(xi,yi+1),d=strandHash(xi+1,yi+1);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+function hairAlphaCurve(a){return a*a*0.4+a*0.6;} /* v13 C3: slider exponent curve */
+function computeTechBox(bl,mw,mh){
+  /* robust 2-98 percentile box of mask pixels (strays cannot move it),
+     EMA-slowed; the TOP is anchored to the face box the runtime publishes
+     (hair hangs from the head - the head box does not jump). */
+  const ys=[];
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x+=2){if(bl[y*mw+x]>0.25)ys.push(y);}
+  if(ys.length<8)return hairBoxSm;
+  ys.sort((a,b)=>a-b);
+  let top=ys[Math.floor(ys.length*0.02)];
+  const bot=ys[Math.floor(ys.length*0.98)];
+  try{const fb=window.__faceBox;if(fb&&isFinite(fb.t))top=Math.round(fb.t*mh);}catch(e){}
+  if(!hairBoxSm)hairBoxSm={t:top,b:bot};
+  else{hairBoxSm.t+=(top-hairBoxSm.t)*0.1;hairBoxSm.b+=(bot-hairBoxSm.b)*0.1;}
+  return hairBoxSm;
+}
 function extractHairConf(segResult){
   if(!segResult)return null;
+  /* v13 #2: the hair mask is identified by CLASS INDEX, never by mean.
+     Dedicated hair_segmenter: category 1 = hair (channel order fixed).
+     Multiclass: category 1 = hair exactly. If category 1 is absent there
+     is NO hair mask this frame - the old code silently promoted the
+     largest other category (clothes!) to "hair" and tinted it. When a
+     category mask rides along, it also arbitrates WHICH confidence
+     channel is hair (the channel whose mean tracks the category-1
+     fraction), so channel order can never flip the pick. */
+  let out=null;
   const cms=segResult.confidenceMasks;
   if(cms&&cms.length){
-    let best=null,bestMean=Infinity;
-    for(const m of cms){const a=m.getAsFloat32Array();let s=0,n=0;for(let i=0;i<a.length;i+=5){s+=a[i];n++;}const mean=s/(n||1);if(mean<bestMean){bestMean=mean;best={a,w:m.width,h:m.height};}}
-    if(best&&bestMean<0.98)return{conf:best.a,mw:best.w,mh:best.h};
+    const arrs=[];
+    for(const m of cms){try{const a=m.getAsFloat32Array();let s=0,n=0;for(let i=0;i<a.length;i+=5){s+=a[i];n++;}arrs.push({a,w:m.width,h:m.height,mean:s/(n||1)});}catch(e){}}
+    let hairFrac=null;
+    if(segResult.categoryMask){try{const d=segResult.categoryMask.getAsUint8Array();let c=0;for(let i=0;i<d.length;i++)if(d[i]===1)c++;hairFrac=c/(d.length||1);}catch(e){}}
+    let pick=null;
+    if(hairFrac!=null&&arrs.length>1){let bd=1e9;for(const c of arrs){const dd=Math.abs(c.mean-hairFrac);if(dd<bd){bd=dd;pick=c;}}}
+    if(!pick&&arrs.length)pick=arrs[arrs.length>1?1:0];
+    if(pick&&pick.mean<0.98)out={conf:pick.a,mw:pick.w,mh:pick.h,mean:pick.mean}; /* sanity guard, as in CINE */
   }
-  const cm=segResult.categoryMask;
-  if(cm){const data=cm.getAsUint8Array();let has1=false,maxv=0;for(let i=0;i<data.length;i++){if(data[i]===1)has1=true;if(data[i]>maxv)maxv=data[i];}
-    const hv=has1?1:maxv;
-    if(hv>0){const conf=new Float32Array(data.length);for(let i=0;i<data.length;i++)conf[i]=data[i]===hv?1:0;return{conf,mw:cm.width,mh:cm.height};}}
-  return null;
+  if(!out){
+    const cm=segResult.categoryMask;
+    if(cm){const data=cm.getAsUint8Array();let has1=false;for(let i=0;i<data.length;i++){if(data[i]===1){has1=true;break;}}
+      if(has1){const conf=new Float32Array(data.length);for(let i=0;i<data.length;i++)conf[i]=data[i]===1?1:0;out={conf,mw:cm.width,mh:cm.height,mean:null};}}
+  }
+  if(!out)return null;
+  /* temporal hold: a wild mean jump keeps last frame's mask instead */
+  if(out.mean!=null){
+    if(lastHairConf&&lastHairConf.mw===out.mw&&lastHairConf.mh===out.mh&&lastHairMean>0.01&&(out.mean>lastHairMean*2||out.mean<lastHairMean*0.4))return lastHairConf;
+    lastHairConf=out;lastHairMean=out.mean;
+  }
+  return out;
 }
 /* v11 (PARSE): soft-intersect a smoothed hair-confidence array with the
    parsing layer's hair class. The dedicated hair segmenter has no skin
    class competing at the forehead line; the multiclass parser does, so
    where the parser is confident a pixel is NOT hair, tint confidence is
-   attenuated toward a 0.15 floor (never zeroed — dyed/odd hair the
+   attenuated toward a 0.05 floor (v13 C4; 0.02 where the parser is certain it is not hair — dyed/odd hair the
    parser dislikes keeps a whisper of tint). Where the parser agrees it
    is hair (>= ~0.74), the factor reaches 1.0 and v10 behavior is kept
    exactly. Silent no-op when PARSE is absent/stale/failed. */
@@ -1326,7 +1427,7 @@ function parseRefineHair(bl,mw,mh){
     if(!window.PARSE||!PARSE.ready())return;
     const ph=PARSE.sample("hair",mw,mh);if(!ph||ph.length!==bl.length)return;
     for(let i=0;i<bl.length;i++){
-      const f=0.15+0.85*Math.min(1,ph[i]*1.35);
+      const f=ph[i]<0.05?0.02:0.05+0.95*Math.min(1,ph[i]*1.35); /* v13 C4: floor 0.05, near-zero where the parser is certain it is not hair */
       if(f<1)bl[i]*=f;
     }
   }catch(e){}
@@ -1336,7 +1437,7 @@ function techFactor(tech,x,y,box){
   const relY=(y-box.t)/Math.max(1,(box.b-box.t));
   if(tech==="balayage"){const f=(relY-0.30)/0.45;return f<0?0:f>1?1:f;}
   if(tech==="ombre"){const f=(relY-0.34)/0.30;return f<0?0:f>1?1:f;}
-  if(tech==="highlights"){const s=0.5+0.5*Math.sin(x*0.42+Math.sin(y*0.02)*2.0);return 0.25+0.75*s*s;}
+  if(tech==="highlights"){const n=strandNoise(x,y);return 0.25+0.75*n*n;} /* v13 #9: strand noise, no barcode */
   return 1;
 }
 function applyHairMask(ctx,source,srcW,srcH,segResult,map){
@@ -1344,21 +1445,23 @@ function applyHairMask(ctx,source,srcW,srcH,segResult,map){
   const ext=extractHairConf(segResult);if(!ext)return false;
   const conf=ext.conf,mw=ext.mw,mh=ext.mh;
   if(!smMask||smMW!==mw||smMH!==mh){smMask=new Float32Array(conf);smMW=mw;smMH=mh;}
-  else{const A=0.45;for(let i=0;i<conf.length;i++)smMask[i]+=(conf[i]-smMask[i])*A;}
-  const bl=new Float32Array(smMask.length);
-  for(let y=0;y<mh;y++){const yu=y>0?y-1:0,yd=y<mh-1?y+1:mh-1;
-    for(let x=0;x<mw;x++){const xl=x>0?x-1:0,xr=x<mw-1?x+1:mw-1;
-      bl[y*mw+x]=(smMask[yu*mw+xl]+smMask[yu*mw+x]+smMask[yu*mw+xr]+smMask[y*mw+xl]+smMask[y*mw+x]+smMask[y*mw+xr]+smMask[yd*mw+xl]+smMask[yd*mw+x]+smMask[yd*mw+xr])/9;}}
+  else{const A=0.35;for(let i=0;i<conf.length;i++)smMask[i]+=(conf[i]-smMask[i])*A;} /* v13 #10 doctrine: seg EMA a 0.35 */
+  const bl=hairBlur(smMask,mw,mh); /* v13 #10: radius-2 feather + smoothstep body */
   parseRefineHair(bl,mw,mh);
-  let bt=mh,bb=-1,blf=mw,brg=-1;
-  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){if(bl[y*mw+x]>0.25){if(y<bt)bt=y;if(y>bb)bb=y;if(x<blf)blf=x;if(x>brg)brg=x;}}
-  const box=bb>=0?{t:bt,b:bb,l:blf,r:brg}:null;
+  const box=computeTechBox(bl,mw,mh); /* v13 #9: percentile box, face-anchored top, EMA-slowed */
   hairSrc.width=mw;hairSrc.height=mh;const sctx2=hairSrc.getContext("2d");sctx2.drawImage(source,0,0,mw,mh);
   const srcData=sctx2.getImageData(0,0,mw,mh);
+  /* v13 C2: relight pivot = mean luminance over CONFIDENT pixels only
+     (mask > 0.6, feather band excluded), EMA-smoothed so the multiply /
+     relight branch can never chatter frame to frame. */
+  let msum=0,mn=0;
+  for(let i2=0;i2<bl.length;i2++){if(bl[i2]>0.6){const j2=i2*4;msum+=0.2126*srcData.data[j2]/255+0.7152*srcData.data[j2+1]/255+0.0722*srcData.data[j2+2]/255;mn++;}}
+  let mean=mn?msum/mn:0;
+  if(mean>0.001){hairMeanSm=(hairMeanSm==null)?mean:hairMeanSm+(mean-hairMeanSm)*0.2;mean=hairMeanSm;}
   hairOut.width=mw;hairOut.height=mh;const octx=hairOut.getContext("2d");const out=octx.createImageData(mw,mh);
   const tc=hexRgb(hairState.color),tr=tc[0],tg=tc[1],tb=tc[2];
   const Lt=(0.2126*tr+0.7152*tg+0.0722*tb)/255;
-  const s=hairState.alpha,tech=hairState.tech||"solid";
+  const s=hairAlphaCurve(hairState.alpha),tech=hairState.tech||"solid"; /* v13 C3 */
   for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
     const i=y*mw+x,m=bl[i];if(m<0.10)continue;
     const am=Math.min(1,(m-0.10)/0.5);if(am<=0.01)continue;
@@ -1366,9 +1469,15 @@ function applyHairMask(ctx,source,srcW,srcH,segResult,map){
     const j=i*4;const sr=srcData.data[j]/255,sg=srcData.data[j+1]/255,sb=srcData.data[j+2]/255;
     const L=0.2126*sr+0.7152*sg+0.0722*sb;
     let orr,ogg,obb;
-    if(Lt<L){const d=Math.max(L,Lt*0.6,0.04);orr=sr*(tr/255)/d;ogg=sg*(tg/255)/d;obb=sb*(tb/255)/d;}
-    else{orr=1-(1-sr)*(1-tr/255);ogg=1-(1-sg)*(1-tg/255);obb=1-(1-sb)*(1-tb/255);}
-    orr=sr+(Math.min(1,orr)-sr)*a;ogg=sg+(Math.min(1,ogg)-sg)*a;obb=sb+(Math.min(1,obb)-sb)*a;
+    /* v13 C1: the 2D fallback runs the SAME Miraviso math as the GL path
+       (multiply = tint x clamped shading; relight past the 0.12 gap with
+       60% texture preserved; gamut scaled, never clipped). The old screen-
+       blend lightening - guaranteed gray fog on dark hair - is gone. */
+    const shade=Math.min(1.5,Math.max(0.45,mean>0.001?L/mean:1));
+    if(mean>0.001&&Lt>mean+0.12){const f2=0.4+0.6*shade;orr=tr/255*f2;ogg=tg/255*f2;obb=tb/255*f2;}
+    else{orr=tr/255*shade;ogg=tg/255*shade;obb=tb/255*shade;}
+    const mx2=Math.max(orr,ogg,obb);if(mx2>1){orr/=mx2;ogg/=mx2;obb/=mx2;}
+    orr=sr+(orr-sr)*a;ogg=sg+(ogg-sg)*a;obb=sb+(obb-sb)*a;
     out.data[j]=Math.round(orr*255);out.data[j+1]=Math.round(ogg*255);out.data[j+2]=Math.round(obb*255);
     out.data[j+3]=Math.round(255*am);
   }
@@ -1391,6 +1500,15 @@ function drawSkinSmooth(ctx,source,srcW,srcH,lm,map){
   const sk=(window.V2&&window.V2.skin)?window.V2.skin:{}; const s=sk.smooth||0;
   const warmth=(sk.warmth||0)*0.5; /* v5: warmth halved — the old full-strength tint read as an orange oval */
   if(s<=0&&!(sk.glow>0)&&!(warmth>0))return;
+  /* v13 #3: the Skin room runs on the SAME frequency-separation engine as
+     Makeup's foundation (SKIN_FS via UVMAKEUP.smoothSkin: bilateral low
+     band, radius = face width / 220, specular preserved, PARSE skin mask
+     + feature erase, warmth/glow inside the pass). The 1/3-res Gaussian
+     blur below survives ONLY as the no-WebGL fallback - it was the
+     "plastic / wax" look Rodrigo rejected. */
+  if(window.UVMAKEUP&&window.UVMAKEUP.smoothSkin&&!window.UVMAKEUP.isFailed()){
+    try{ if(window.UVMAKEUP.smoothSkin(ctx,lm,map,{str:Math.min(0.85,s),warmth:warmth,glow:sk.glow||0})) return; }catch(e){}
+  }
   const w=Math.max(2,Math.round(srcW/3)),h=Math.max(2,Math.round(srcH/3));
   smCanvas.width=w;smCanvas.height=h;const sc=smCanvas.getContext("2d");
   try{sc.filter="blur(7px)";}catch(_){}
@@ -1424,10 +1542,11 @@ function drawSkinSmooth(ctx,source,srcW,srcH,lm,map){
   // subtracts the features. No PARSE = the v10 feathered oval, unchanged.
   try{
     if(window.PARSE&&PARSE.ready()){
+      const waS=(PARSE.warpArgs)?PARSE.warpArgs(map,lm):null;
       const pskC=PARSE.canvasFor("skin");
-      if(pskC){fc.save();fc.globalCompositeOperation="destination-in";fc.drawImage(pskC,map.dx,map.dy,map.dw,map.dh);fc.restore();}
+      if(pskC){fc.save();fc.globalCompositeOperation="destination-in";if(waS)fc.drawImage(pskC,waS.dx,waS.dy,waS.dw,waS.dh);else fc.drawImage(pskC,map.dx,map.dy,map.dw,map.dh);fc.restore();}
       const pftC=PARSE.canvasFor("features");
-      if(pftC){fc.save();fc.globalCompositeOperation="destination-out";fc.drawImage(pftC,map.dx,map.dy,map.dw,map.dh);fc.restore();}
+      if(pftC){fc.save();fc.globalCompositeOperation="destination-out";if(waS)fc.drawImage(pftC,waS.dx,waS.dy,waS.dw,waS.dh);else fc.drawImage(pftC,map.dx,map.dy,map.dw,map.dh);fc.restore();}
       fc.globalCompositeOperation="source-over";
     }
   }catch(e){}
@@ -1439,13 +1558,29 @@ function sampleSkin(r,source,srcW,srcH,lm,map){
   sampleCanvas.width=srcW;sampleCanvas.height=srcH;const sctx=sampleCanvas.getContext("2d",{willReadFrequently:true});sctx.drawImage(source,0,0,srcW,srcH);
   const pts={Forehead:10,"Left cheek":50,"Right cheek":280,Chin:152};
   let R=0,G=0,B=0,L=0,vals=[];
-  Object.entries(pts).forEach(([label,i])=>{const p=lm[i];if(!p)return;const x=Math.min(srcW-4,Math.max(3,Math.round(p.x*srcW))),y=Math.min(srcH-4,Math.max(3,Math.round(p.y*srcH)));const d=sctx.getImageData(x-3,y-3,7,7).data;let r2=0,g2=0,b2=0,n=0;for(let j=0;j<d.length;j+=4){r2+=d[j];g2+=d[j+1];b2+=d[j+2];n++;vals.push(0.2126*d[j]+0.7152*d[j+1]+0.0722*d[j+2]);}R+=r2/n;G+=g2/n;B+=b2/n;});
+  Object.entries(pts).forEach(([label,i])=>{
+    /* v13 S1: three samples per site, MEDIAN by luminance (a hairline or
+       highlight outlier can no longer poison the tone read); the forehead
+       point is pulled 25% toward the nose, off the hairline. */
+    let p=lm[i];if(!p)return;
+    if(i===10&&lm[1])p={x:p.x+(lm[1].x-p.x)*0.25,y:p.y+(lm[1].y-p.y)*0.25};
+    const cands=[];
+    [[0,0],[-5,0],[5,0]].forEach(off=>{
+      const x=Math.min(srcW-4,Math.max(3,Math.round(p.x*srcW)+off[0])),y=Math.min(srcH-4,Math.max(3,Math.round(p.y*srcH)+off[1]));
+      const d=sctx.getImageData(x-3,y-3,7,7).data;let r2=0,g2=0,b2=0,n=0;
+      for(let j=0;j<d.length;j+=4){r2+=d[j];g2+=d[j+1];b2+=d[j+2];n++;vals.push(0.2126*d[j]+0.7152*d[j+1]+0.0722*d[j+2]);}
+      cands.push([r2/n,g2/n,b2/n]);
+    });
+    cands.sort((a,b)=>(0.2126*a[0]+0.7152*a[1]+0.0722*a[2])-(0.2126*b[0]+0.7152*b[1]+0.0722*b[2]));
+    const med=cands[1];R+=med[0];G+=med[1];B+=med[2];
+  });
   const keys=Object.keys(pts).length;R/=keys;G/=keys;B/=keys;L=0.2126*R+0.7152*G+0.0722*B;
   const mean=vals.reduce((a,v)=>a+v,0)/(vals.length||1);const sd=Math.sqrt(vals.reduce((a,v)=>a+(v-mean)*(v-mean),0)/(vals.length||1));
   const depth=L>175?"Light":L>130?"Light-medium":L>90?"Medium":L>55?"Medium-deep":"Deep";
   const undertone=R-B>28?"Warm / golden":B-R>14?"Cool / rosy":"Neutral";
   const glow=sd>42?"High shine in patches — light is catching oil or highlight zones":sd>24?"Soft glow — even light with gentle highlights":"Matte-leaning — low shine, very even light";
   const hex="#"+[R,G,B].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+  window.__tone={L:L,depth:depth,undertone:undertone,hex:hex}; /* v13: tone read shared with the makeup light/tone response */
   $("#skinOut").innerHTML=`<div class="swatchline"><div class="tonebox" style="background:${hex}"></div><div>Sampled tone <b>${hex}</b></div></div>`
     +`<p style="margin-top:8px">Depth: <b>${depth}</b> · Apparent undertone: <b>${undertone}</b></p>`
     +`<p>Glow / shine estimate: <b>${glow}</b> (brightness spread ${sd.toFixed(0)})</p>`
@@ -1488,7 +1623,7 @@ const HAIR_FS=[
 "   float relY=(srcUv.y-uBox.y)/max(0.0001,(uBox.w-uBox.y));",
 "   if(uTech>0.5&&uTech<1.5){tf=clamp((relY-0.30)/0.45,0.0,1.0);}",
 "   else if(uTech>1.5&&uTech<2.5){tf=clamp((relY-0.34)/0.30,0.0,1.0);}",
-"   else if(uTech>2.5){float st=0.5+0.5*sin(srcUv.x*uMaskSize.x*0.42+sin(srcUv.y*uMaskSize.y*0.02)*2.0);tf=0.25+0.75*st*st;}",
+"   else if(uTech>2.5){vec2 sp=srcUv*uMaskSize;float xi=floor(sp.x*0.9);float yi=floor(sp.y*0.11);float xf=sp.x*0.9-xi;float yf=sp.y*0.11-yi;float u=xf*xf*(3.0-2.0*xf);float v=yf*yf*(3.0-2.0*yf);float h1=fract(sin(dot(vec2(xi,yi),vec2(127.1,311.7)))*43758.5453);float h2=fract(sin(dot(vec2(xi+1.0,yi),vec2(127.1,311.7)))*43758.5453);float h3=fract(sin(dot(vec2(xi,yi+1.0),vec2(127.1,311.7)))*43758.5453);float h4=fract(sin(dot(vec2(xi+1.0,yi+1.0),vec2(127.1,311.7)))*43758.5453);float nn=mix(mix(h1,h2,u),mix(h3,h4,u),v);tf=0.25+0.75*nn*nn;}",
 "   float a=uAlpha*tf*mA;",
 "   if(a>0.003){",
 "    float L=lum(frame);",
@@ -1534,21 +1669,20 @@ function applyHairGL(ctx,source,srcW,srcH,segResult,map){
   const ext=extractHairConf(segResult);if(!ext)return false;
   const conf=ext.conf,mw=ext.mw,mh=ext.mh;
   if(!smMask||smMW!==mw||smMH!==mh){smMask=new Float32Array(conf);smMW=mw;smMH=mh;}
-  else{const A=0.45;for(let i=0;i<conf.length;i++)smMask[i]+=(conf[i]-smMask[i])*A;}
-  const bl=new Float32Array(smMask.length);
-  for(let y=0;y<mh;y++){const yu=y>0?y-1:0,yd=y<mh-1?y+1:mh-1;
-    for(let x=0;x<mw;x++){const xl=x>0?x-1:0,xr=x<mw-1?x+1:mw-1;
-      bl[y*mw+x]=(smMask[yu*mw+xl]+smMask[yu*mw+x]+smMask[yu*mw+xr]+smMask[y*mw+xl]+smMask[y*mw+x]+smMask[y*mw+xr]+smMask[yd*mw+xl]+smMask[yd*mw+x]+smMask[yd*mw+xr])/9;}}
+  else{const A=0.35;for(let i=0;i<conf.length;i++)smMask[i]+=(conf[i]-smMask[i])*A;} /* v13 #10 doctrine: seg EMA a 0.35 */
+  const bl=hairBlur(smMask,mw,mh); /* v13 #10: radius-2 feather + smoothstep body */
   parseRefineHair(bl,mw,mh);
   let bt=mh,bb=-1,blf=mw,brg=-1;
   for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){if(bl[y*mw+x]>0.25){if(y<bt)bt=y;if(y>bb)bb=y;if(x<blf)blf=x;if(x>brg)brg=x;}}
   if(bb<0)return false;
+  const tbox=computeTechBox(bl,mw,mh); /* v13 #9 */
   /* hair mean luminance over confident pixels (the relight reference tone) */
   hairSrc.width=mw;hairSrc.height=mh;const sctx2=hairSrc.getContext("2d");sctx2.drawImage(source,0,0,mw,mh);
   const srcData=sctx2.getImageData(0,0,mw,mh);
   let lsum=0,ln=0;
-  for(let i=0;i<bl.length;i++){if(bl[i]>0.25){const j=i*4;lsum+=0.2126*srcData.data[j]/255+0.7152*srcData.data[j+1]/255+0.0722*srcData.data[j+2]/255;ln++;}}
-  const mean=ln?lsum/ln:0;
+  for(let i=0;i<bl.length;i++){if(bl[i]>0.6){const j=i*4; /* v13 C2: confident pixels only */lsum+=0.2126*srcData.data[j]/255+0.7152*srcData.data[j+1]/255+0.0722*srcData.data[j+2]/255;ln++;}}
+  let mean=ln?lsum/ln:0;
+  if(mean>0.001){hairMeanSm=(hairMeanSm==null)?mean:hairMeanSm+(mean-hairMeanSm)*0.2;mean=hairMeanSm;} /* v13 C2 EMA */
   if(!(mean>0.001))return false;
   try{
     if(!hairGL&&!hairGLInit()){hairGLFailed=true;return false;}
@@ -1576,11 +1710,11 @@ function applyHairGL(ctx,source,srcW,srcH,segResult,map){
     const tc=hexRgb(hairState.color);
     gl.uniform2f(hairGLProg.uStage,W,H);
     gl.uniform4f(hairGLProg.uMap,map.dx,map.dy,map.dw,map.dh);
-    gl.uniform4f(hairGLProg.uBox,blf/mw,bt/mh,brg/mw,bb/mh);
+    gl.uniform4f(hairGLProg.uBox,0,tbox?tbox.t/mh:bt/mh,1,tbox?tbox.b/mh:bb/mh);
     gl.uniform3f(hairGLProg.uTint,tc[0]/255,tc[1]/255,tc[2]/255);
     gl.uniform1f(hairGLProg.uLt,(0.2126*tc[0]+0.7152*tc[1]+0.0722*tc[2])/255);
     gl.uniform1f(hairGLProg.uMean,mean);
-    gl.uniform1f(hairGLProg.uAlpha,hairState.alpha);
+    gl.uniform1f(hairGLProg.uAlpha,hairAlphaCurve(hairState.alpha)); /* v13 C3 */
     gl.uniform1f(hairGLProg.uTech,{solid:0,balayage:1,ombre:2,highlights:3}[hairState.tech||"solid"]||0);
     gl.uniform2f(hairGLProg.uMaskSize,mw,mh);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -1588,7 +1722,7 @@ function applyHairGL(ctx,source,srcW,srcH,segResult,map){
     return true;
   }catch(e){hairGLFailed=true;return false;}
 }
-window.STAGE={drawMakeup,drawWig,drawNails,applyHairMask,applyHairGL,drawGuidedHair,sampleSkin,drawSkinSmooth,cover,hexRgb,resetHairMask:()=>{smMask=null;smMW=0;smMH=0;}};
+window.STAGE={drawMakeup,drawWig,drawNails,applyHairMask,applyHairGL,drawGuidedHair,sampleSkin,drawSkinSmooth,cover,hexRgb,resetHairMask:()=>{smMask=null;smMW=0;smMH=0;lastHairConf=null;lastHairMean=0;hairMeanSm=null;hairBoxSm=null;}};
 </script>
 <script type="module">
 
@@ -1601,18 +1735,18 @@ const FN={gloss:"Gloss",matte:"Matte",chrome:"Chrome",pearl:"Pearl",glitter:"Gli
 function nailCapRefresh(){const el=$("#nailCap");if(!el)return;let t=nailState.shape[0].toUpperCase()+nailState.shape.slice(1)+" · "+nailState.name+" · "+FN[nailState.fin]+" · "+DN[nailState.design||"none"]+" — full set";const keys=Object.keys(nailState.perNail);if(keys.length)t+=" · Per-nail: "+keys.map(k=>{const o=nailState.perNail[k];return "Nail "+(parseInt(k,10)+1)+" "+(o.name||"")+"/"+FN[o.fin||nailState.fin]+"/"+DN[o.design||nailState.design||"none"];}).join(", ");el.textContent=t;const tgt=$("#nailTarget");if(tgt)tgt.textContent=nailState.sel==="all"?"Painting: ALL nails (tap a nail on the photo, or pick 1-5, to design one nail)":"Painting: NAIL "+(parseInt(nailState.sel,10)+1)+" only — swatches and finishes now change just this nail";}
 // ----- 1) Named makeovers (FaceApp-style) x strength 1-4 -----
 const LOOKS={
- "Natural":{lip:"#a35b3f",lipA:.30,blush:"#e07856",blushA:.20,shadow:"#b87333",shadowA:.14,liner:false},
- "Soft Glam":{lip:"#b44a5a",lipA:.55,blush:"#d4708e",blushA:.34,shadow:"#b87333",shadowA:.30,liner:true},
- "Gala":{lip:"#a31621",lipA:.85,blush:"#b4552d",blushA:.40,shadow:"#4b3226",shadowA:.48,liner:true},
- "Editorial":{lip:"#7c2d4e",lipA:.75,blush:"#9a6a7d",blushA:.26,shadow:"#7c4a63",shadowA:.55,liner:true},
- "Bronze Goddess":{lip:"#8a4b2f",lipA:.50,blush:"#c9803a",blushA:.42,shadow:"#b87333",shadowA:.45,liner:true},
- "Berry Chic":{lip:"#7c1f3a",lipA:.70,blush:"#a03a5c",blushA:.30,shadow:"#7d5a78",shadowA:.30,liner:true},
- "Smokey Night":{lip:"#9a6a52",lipA:.45,blush:"#b4552d",blushA:.25,shadow:"#3c4147",shadowA:.60,liner:true},
- "Fresh No-Makeup":{lip:"#c98a6a",lipA:.18,blush:"#e5989b",blushA:.15,shadow:"#d9b98a",shadowA:.08,liner:false}};
+ "Natural":{lip:"#a35b3f",lipA:.30,blush:"#e07856",blushA:.20,shadow:"#b87333",shadowA:.14,liner:false,found:.18},
+ "Soft Glam":{lip:"#b44a5a",lipA:.55,blush:"#d4708e",blushA:.34,shadow:"#b87333",shadowA:.30,liner:true,found:.35},
+ "Gala":{lip:"#a31621",lipA:.85,blush:"#b4552d",blushA:.40,shadow:"#4b3226",shadowA:.48,liner:true,found:.55},
+ "Editorial":{lip:"#7c2d4e",lipA:.75,blush:"#9a6a7d",blushA:.26,shadow:"#7c4a63",shadowA:.55,liner:true,found:.50},
+ "Bronze Goddess":{lip:"#8a4b2f",lipA:.50,blush:"#c9803a",blushA:.42,shadow:"#b87333",shadowA:.45,liner:true,found:.40},
+ "Berry Chic":{lip:"#7c1f3a",lipA:.70,blush:"#a03a5c",blushA:.30,shadow:"#7d5a78",shadowA:.30,liner:true,found:.32},
+ "Smokey Night":{lip:"#9a6a52",lipA:.45,blush:"#b4552d",blushA:.25,shadow:"#3c4147",shadowA:.60,liner:true,found:.45},
+ "Fresh No-Makeup":{lip:"#c98a6a",lipA:.18,blush:"#e5989b",blushA:.15,shadow:"#d9b98a",shadowA:.08,liner:false,found:.10}};
 let curLook="Natural",curStr=2;
 function applyLook(){
   const L=LOOKS[curLook],f=[0.45,0.7,1,1.3][curStr-1],cl=v=>Math.min(.95,v);
-  mk.lip=L.lip;mk.lipA=cl(L.lipA*f);mk.blush=L.blush;mk.blushA=cl(L.blushA*f);mk.shadow=L.shadow;mk.shadowA=cl(L.shadowA*f);mk.liner=L.liner;
+  mk.lip=L.lip;mk.lipA=cl(L.lipA*f);mk.blush=L.blush;mk.blushA=cl(L.blushA*f);mk.shadow=L.shadow;mk.shadowA=cl(L.shadowA*f);mk.liner=L.liner;mk.found=cl((L.found!=null?L.found:.3)*f); /* v13 #9 */
   $("#lipCustom").value=L.lip;$("#lipAlpha").value=Math.round(mk.lipA*100);
   $("#blushAlpha").value=Math.round(mk.blushA*100);$("#shadowAlpha").value=Math.round(mk.shadowA*100);
   $$("#lipSw .sw").forEach(x=>x.classList.toggle("on",x.dataset.c===L.lip));
@@ -2210,10 +2344,10 @@ function paintMakeupTextures(mk,S,mkCanvas){
   /* ---- GLOSS ---- */
   var gloss=mkCanvas(S,S), gc=gloss.getContext("2d");
   if(mk.lipA>0.01){
-    var gx=(mnx+mxx)/2, gy=mny+(mxy-mny)*0.68, gr=Math.max(2,fwPx*0.075);
+    var gx=(mnx+mxx)/2+(mk.glossShift||0)*S, gy=mny+(mxy-mny)*0.68, gr=Math.max(2,fwPx*0.075); /* v13 #5: gloss offset toward the light */
     gc.save();path(gc,R.lipsOut);gc.clip();
     var sg=gc.createRadialGradient(gx,gy,1,gx,gy,gr);
-    sg.addColorStop(0,"rgba(255,255,255,"+(0.55*mk.lipA).toFixed(3)+")");
+    sg.addColorStop(0,"rgba(255,255,255,"+(0.55*mk.lipA*(mk.glossMul||1)).toFixed(3)+")"); /* v13 #5: gloss intensity follows the light */
     sg.addColorStop(1,"rgba(255,255,255,0)");
     gc.translate(gx,gy);gc.scale(1,0.32);gc.translate(-gx,-gy);
     gc.fillStyle=sg;gc.beginPath();gc.arc(gx,gy,gr,0,7);gc.fill();
@@ -2227,9 +2361,10 @@ var TEXS=1024;
 var gl=null,glCv=null,meshProg=null,skinProg=null,posBuf=null,uvBuf=null,idxBuf=null,quadBuf=null;
 var texPig=null,texSoft=null,texGloss=null,texFrame=null,texMask=null;
 var maskCv=null,maskTmp=null;
+var fadeBuf=null,fadeArr=new Float32Array(468); /* v13 M1 per-vertex facing fade */
 var failed=false,lastKey="",smLm=null;
-var MESH_VS="attribute vec2 aPos;attribute vec2 aUv;varying vec2 vUv;void main(){vUv=aUv;gl_Position=vec4(aPos,0.0,1.0);}";
-var MESH_FS="precision mediump float;varying vec2 vUv;uniform sampler2D uTex;void main(){gl_FragColor=texture2D(uTex,vec2(vUv.x,1.0-vUv.y));}";
+var MESH_VS="attribute vec2 aPos;attribute vec2 aUv;attribute float aFade;varying vec2 vUv;varying float vFade;void main(){vUv=aUv;vFade=aFade;gl_Position=vec4(aPos,0.0,1.0);}"; /* v13 M1 */
+var MESH_FS="precision mediump float;varying vec2 vUv;varying float vFade;uniform sampler2D uTex;void main(){vec4 c=texture2D(uTex,vec2(vUv.x,1.0-vUv.y));gl_FragColor=vec4(c.rgb,c.a*vFade);}"; /* v13 M1 */
 var SKIN_VS="attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}";
 var SKIN_FS=[
 "precision mediump float;",
@@ -2250,12 +2385,12 @@ var SKIN_FS=[
 "void main(){",
 " vec2 iuv=vec2(vUv.x,1.0-vUv.y);",
 " vec3 src=texture2D(uFrame,iuv).rgb;",
-" float m=texture2D(uMask,iuv).a;",
+" float m=(texture2D(uMask,iuv).a+texture2D(uMask,iuv+vec2(1.5/uStage.x,0.0)).a+texture2D(uMask,iuv-vec2(1.5/uStage.x,0.0)).a+texture2D(uMask,iuv+vec2(0.0,1.5/uStage.y)).a+texture2D(uMask,iuv-vec2(0.0,1.5/uStage.y)).a)/5.0;", /* v13 #8: mask feathered in-shader */
 " if(uStr<=0.003||m<=0.003){gl_FragColor=vec4(src,1.0);return;}",
 " vec3 base=bilat(iuv,uRad);",
 " vec3 base2=bilat(iuv,uRad*2.2);",
 " vec3 detail=src-base;",
-" vec3 smoothed=mix(base,base2,uStr)+detail;",
+" vec3 smoothed=base2+(base-base2)*(1.0-uStr)+detail*(1.0-0.5*uStr);", /* v13 M4: true 3-band separation - mid band attenuated by uStr, fine detail partially, so blemishes stop surviving untouched */
 " vec3 fin=mix(src,smoothed,m);",
 " float lum=0.2126*src.r+0.7152*src.g+0.0722*src.b;",
 " float spec=smoothstep(0.72,0.95,lum);",
@@ -2265,6 +2400,79 @@ var SKIN_FS=[
 function curMk(){var d={lip:"#a31621",lipA:.62,blush:"#e07856",blushA:.38,shadow:"#b87333",shadowA:.34,liner:true};try{return (window.G&&window.G.mk)||d;}catch(_){return d;}}
 function mkKey(m){return [m.lip,m.lipA,m.blush,m.blushA,m.shadow,m.shadowA,m.liner].join("|");}
 function realCanvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
+/* v13 #5/#6 helpers: median-of-3 pixel sampling (hairline/highlight
+   outliers rejected), a 1 Hz tone+light estimate for the makeup response,
+   and the LAB-chroma lip attenuator state. */
+var toneCache={at:0,scale:1,glossMul:1,glossShift:0};
+var lipChr={at:0,lip:null,skin:null};
+function samplePxMedian(ctx,x,y){
+  var pts=[[x,y],[x-4,y],[x+4,y]],vals=[];
+  for(var i=0;i<3;i++){
+    try{var d=ctx.getImageData(Math.max(0,Math.min(ctx.canvas.width-1,Math.round(pts[i][0]))),Math.max(0,Math.min(ctx.canvas.height-1,Math.round(pts[i][1]))),1,1).data;vals.push([d[0],d[1],d[2]]);}catch(e){return null;}
+  }
+  vals.sort(function(a,b){return (0.2126*a[0]+0.7152*a[1]+0.0722*a[2])-(0.2126*b[0]+0.7152*b[1]+0.0722*b[2]);});
+  return vals[1];
+}
+function lumC(c){return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
+function updateTone(ctx,slm,map){
+  var now=performance.now();if(now-toneCache.at<1000)return toneCache;toneCache.at=now;
+  try{
+    var fh=samplePxMedian(ctx,map.X(slm[10].x),map.Y(slm[10].y)+(map.Y(slm[1].y)-map.Y(slm[10].y))*0.25);
+    var cl=samplePxMedian(ctx,map.X(slm[50].x),map.Y(slm[50].y));
+    var cr=samplePxMedian(ctx,map.X(slm[280].x),map.Y(slm[280].y));
+    if(!fh||!cl||!cr)return toneCache;
+    var L=(lumC(fh)+lumC(cl)+lumC(cr))/3;
+    /* tone compensation, clamped tight (audit #5): deep skin gets up to
+       +25% pigment (multiply under-delivers there), light skin 0.9x. */
+    toneCache.scale=L<55?1.25:(L<90?1.15:(L<130?1.05:(L<175?1.0:0.9)));
+    var cheek=(lumC(cl)+lumC(cr))/2||1;
+    var lightRatio=Math.max(0.7,Math.min(1.4,lumC(fh)/cheek));
+    toneCache.glossMul=Math.max(0.7,Math.min(1.3,0.8+0.4*(lightRatio-0.7)/0.7));
+    /* gloss slides toward the brighter cheek as she turns (audit #5b) */
+    var dir=(lumC(cl)-lumC(cr))/Math.max(1,(lumC(cl)+lumC(cr)));
+    toneCache.glossShift=Math.max(-1,Math.min(1,dir*3))*0.05;
+  }catch(e){}
+  return toneCache;
+}
+function applyLipChroma(lc,ctx,slm,map,W,H){
+  /* v13 #6: LAB-chroma ATTENUATOR inside the lip neighborhood. Real lips
+     differ from skin in chroma even where landmarks are off (the
+     Kazuhito00 recipe): pigment alpha is scaled by the frame pixel's
+     chroma distance from the sampled lip-center color, normalized by
+     the lip-vs-skin chroma distance. It can only subtract, never add,
+     and the landmark/PARSE mask remains the outer bound. */
+  try{
+    if(!ctx||!ctx.canvas)return;
+    var now=performance.now();
+    if(now-lipChr.at>500||!lipChr.lip){
+      lipChr.at=now;
+      var cxL=0,cyL=0;for(var i=0;i<LIPS_IN.length;i++){cxL+=slm[LIPS_IN[i]].x;cyL+=slm[LIPS_IN[i]].y;}
+      cxL/=LIPS_IN.length;cyL/=LIPS_IN.length;
+      lipChr.lip=samplePxMedian(ctx,map.X(cxL),map.Y(cyL));
+      lipChr.skin=samplePxMedian(ctx,map.X(slm[50].x),map.Y(slm[50].y));
+    }
+    if(!lipChr.lip||!lipChr.skin)return;
+    var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+    for(var j=0;j<LIPS_OUT.length;j++){var p=slm[LIPS_OUT[j]];if(!p)continue;var X=map.X(p.x),Y=map.Y(p.y);if(X<mnx)mnx=X;if(X>mxx)mxx=X;if(Y<mny)mny=Y;if(Y>mxy)mxy=Y;}
+    var bw=mxx-mnx,bh=mxy-mny;if(!(bw>4&&bh>2))return;
+    var x0=Math.max(0,Math.floor(mnx-bw*0.3)),y0=Math.max(0,Math.floor(mny-bh*0.6));
+    var x1=Math.min(W,Math.ceil(mxx+bw*0.3)),y1=Math.min(H,Math.ceil(mxy+bh*0.6));
+    var wpx=x1-x0,hpx=y1-y0;if(wpx<2||hpx<2)return;
+    var ld=lc.getImageData(x0,y0,wpx,hpx),fd=ctx.getImageData(x0,y0,wpx,hpx);
+    var la=lipChr.lip[0]-lipChr.lip[1],lb=lipChr.lip[1]-lipChr.lip[2];
+    var sa=lipChr.skin[0]-lipChr.skin[1],sb=lipChr.skin[1]-lipChr.skin[2];
+    var dSkin=Math.hypot(la-sa,lb-sb);if(dSkin<8)return;
+    var Ld=ld.data,F=fd.data;
+    for(var k=3;k<Ld.length;k+=4){
+      if(Ld[k]===0)continue;
+      var pa=F[k-3]-F[k-2],pb=F[k-2]-F[k-1];
+      var d=Math.hypot(pa-la,pb-lb)/dSkin;
+      var att=d<0.25?0.15:(d>0.75?1:0.15+0.85*(d-0.25)/0.5);
+      if(att<1)Ld[k]=Math.round(Ld[k]*att);
+    }
+    lc.putImageData(ld,x0,y0);
+  }catch(e){}
+}
 function smoothLm9(lm){
   if(!smLm||smLm.length!==lm.length){smLm=lm.map(function(p){return {x:p.x,y:p.y};});return smLm;}
   var a=lm[1],b=smLm[1];
@@ -2285,6 +2493,7 @@ function initGL(){
   meshProg.aPos=gl.getAttribLocation(meshProg.pr,"aPos");
   meshProg.aUv=gl.getAttribLocation(meshProg.pr,"aUv");
   meshProg.uTex=gl.getUniformLocation(meshProg.pr,"uTex");
+  meshProg.aFade=gl.getAttribLocation(meshProg.pr,"aFade");
   skinProg={pr:makeProg(SKIN_VS,SKIN_FS)};
   skinProg.aPos=gl.getAttribLocation(skinProg.pr,"aPos");
   skinProg.uFrame=gl.getUniformLocation(skinProg.pr,"uFrame");
@@ -2297,6 +2506,7 @@ function initGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(UV468),gl.STATIC_DRAW);
   idxBuf=gl.createBuffer();
+  fadeBuf=gl.createBuffer();
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(TRI468),gl.STATIC_DRAW);
   quadBuf=gl.createBuffer();
@@ -2310,13 +2520,13 @@ function buildMask(slm,map,W,H){
   var mw=Math.max(2,W>>1), mh=Math.max(2,H>>1);
   if(!maskCv){maskCv=document.createElement("canvas");maskTmp=document.createElement("canvas");}
   if(maskCv.width!==mw||maskCv.height!==mh){maskCv.width=mw;maskCv.height=mh;}
-  var tw=Math.max(2,W>>4), th=Math.max(2,H>>4);
+  var tw=Math.max(2,W>>2), th=Math.max(2,H>>2); /* v13 #8: oval rasterized at stage/4, not stage/16 */
   if(maskTmp.width!==tw||maskTmp.height!==th){maskTmp.width=tw;maskTmp.height=th;}
   var tc=maskTmp.getContext("2d");
   tc.clearRect(0,0,tw,th);
   tc.fillStyle="#ffffff";
   tc.beginPath();
-  FACE_OVAL_UV.forEach(function(ix,k){var p=slm[ix];if(!p)return;var x=map.X(p.x)/16,y=map.Y(p.y)/16;if(k===0)tc.moveTo(x,y);else tc.lineTo(x,y);});
+  FACE_OVAL_UV.forEach(function(ix,k){var p=slm[ix];if(!p)return;var x=map.X(p.x)/4,y=map.Y(p.y)/4;if(k===0)tc.moveTo(x,y);else tc.lineTo(x,y);});
   tc.closePath();tc.fill();
   var mc=maskCv.getContext("2d");
   mc.clearRect(0,0,mw,mh);
@@ -2324,8 +2534,10 @@ function buildMask(slm,map,W,H){
   mc.drawImage(maskTmp,0,0,mw,mh);
 }
 function skinPass(ctx,slm,map,mk,W,H){
-  var glowA=Math.max(mk.lipA,mk.blushA,mk.shadowA);
-  if(glowA<0.05)return;
+  /* v13 #9: foundation strength is the look's OWN value (mk.found), no
+     longer a side effect of the strongest pigment. */
+  var fStr=(mk&&mk.found!=null)?mk.found:Math.max(mk.lipA,mk.blushA,mk.shadowA)*0.5;
+  if(fStr<0.03)return;
   buildMask(slm,map,W,H);
   /* v11 (PARSE): intersect the landmark-oval foundation mask with the
      pixel-true skin mask, so frequency separation only ever runs on
@@ -2335,7 +2547,8 @@ function skinPass(ctx,slm,map,mk,W,H){
   try{
     if(window.PARSE&&PARSE.ready()){
       var psk=PARSE.canvasFor("skin");
-      if(psk){var mcx=maskCv.getContext("2d");mcx.save();mcx.globalCompositeOperation="destination-in";mcx.drawImage(psk,map.dx/2,map.dy/2,map.dw/2,map.dh/2);mcx.restore();}
+      var waP=(PARSE.warpArgs)?PARSE.warpArgs(map,slm):null; /* v13 #10: mask warped by face-box delta */
+      if(psk){var mcx=maskCv.getContext("2d");mcx.save();mcx.globalCompositeOperation="destination-in";if(waP)mcx.drawImage(psk,waP.dx/2,waP.dy/2,waP.dw/2,waP.dh/2);else mcx.drawImage(psk,map.dx/2,map.dy/2,map.dw/2,map.dh/2);mcx.restore();}
     }
   }catch(e){}
   uploadTex(texFrame,ctx.canvas);
@@ -2350,7 +2563,7 @@ function skinPass(ctx,slm,map,mk,W,H){
   gl.uniform2f(skinProg.uStage,W,H);
   var fwPx=Math.abs(map.X(slm[454].x)-map.X(slm[234].x));
   gl.uniform1f(skinProg.uRad,Math.max(1.0,fwPx/220)); /* hunt SS3.4: radius = face width / 220 */
-  gl.uniform1f(skinProg.uStr,Math.min(0.6,glowA*0.7));
+  gl.uniform1f(skinProg.uStr,Math.min(0.75,fStr));
   gl.disable(gl.BLEND);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.enable(gl.BLEND);
@@ -2370,10 +2583,73 @@ function drawMeshLayer(tex){
   gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);
   gl.enableVertexAttribArray(meshProg.aUv);
   gl.vertexAttribPointer(meshProg.aUv,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,fadeBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,fadeArr,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(meshProg.aFade);
+  gl.vertexAttribPointer(meshProg.aFade,1,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.uniform1i(meshProg.uTex,0);
   gl.drawElements(gl.TRIANGLES,TRI468.length,gl.UNSIGNED_SHORT,0);
+}
+/* v13 #3: the Skin ROOM's engine - the same SKIN_FS frequency-separation
+   pass as the foundation above, driven by the room's own strength, with
+   the PARSE skin mask intersected and the feature union erased (so
+   smoothing stops at true skin and never blurs lashes/brows/lips), and
+   warmth + glow applied INSIDE the pass result as soft-light, masked -
+   never as a flat fill over an oval. Returns false when WebGL is
+   unavailable so the caller keeps its legacy fallback. */
+var tintCv=null;
+function smoothSkin(ctx,lm,map,opt){
+  if(failed)return false;
+  try{
+    if(!gl){if(!initGL()){failed=true;return false;}}
+    if(!lm||!lm[234]||!lm[454])return false;
+    var W=ctx.canvas.width,H=ctx.canvas.height;if(!W||!H)return false;
+    var slm=smoothLm9(lm);
+    buildMask(slm,map,W,H);
+    try{
+      if(window.PARSE&&PARSE.ready()){
+        var mcx=maskCv.getContext("2d");
+        var wa=PARSE.warpArgs?PARSE.warpArgs(map,slm):null;
+        var psk=PARSE.canvasFor("skin");
+        if(psk){mcx.save();mcx.globalCompositeOperation="destination-in";if(wa)mcx.drawImage(psk,wa.dx/2,wa.dy/2,wa.dw/2,wa.dh/2);else mcx.drawImage(psk,map.dx/2,map.dy/2,map.dw/2,map.dh/2);mcx.restore();}
+        var pft=PARSE.canvasFor("features");
+        if(pft){mcx.save();mcx.globalCompositeOperation="destination-out";if(wa)mcx.drawImage(pft,wa.dx/2,wa.dy/2,wa.dw/2,wa.dh/2);else mcx.drawImage(pft,map.dx/2,map.dy/2,map.dw/2,map.dh/2);mcx.restore();}
+      }
+    }catch(e){}
+    uploadTex(texFrame,ctx.canvas);
+    uploadTex(texMask,maskCv);
+    gl.viewport(0,0,W,H);
+    gl.useProgram(skinProg.pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
+    gl.enableVertexAttribArray(skinProg.aPos);
+    gl.vertexAttribPointer(skinProg.aPos,2,gl.FLOAT,false,0,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texFrame);gl.uniform1i(skinProg.uFrame,0);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texMask);gl.uniform1i(skinProg.uMask,1);
+    gl.uniform2f(skinProg.uStage,W,H);
+    var fwPx=Math.abs(map.X(slm[454].x)-map.X(slm[234].x));
+    gl.uniform1f(skinProg.uRad,Math.max(1.0,fwPx/220)); /* hunt rule: radius = face width / 220 */
+    gl.uniform1f(skinProg.uStr,Math.max(0,Math.min(0.85,opt.str||0)));
+    gl.disable(gl.BLEND);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    gl.enable(gl.BLEND);
+    ctx.drawImage(glCv,0,0);
+    if(!tintCv)tintCv=document.createElement("canvas");
+    if(tintCv.width!==W||tintCv.height!==H){tintCv.width=W;tintCv.height=H;}
+    if(opt.warmth>0.003){
+      var tc2=tintCv.getContext("2d");
+      tc2.clearRect(0,0,W,H);tc2.fillStyle="rgba(255,176,102,"+(opt.warmth*0.55).toFixed(3)+")";tc2.fillRect(0,0,W,H);
+      tc2.globalCompositeOperation="destination-in";tc2.drawImage(maskCv,0,0,W,H);tc2.globalCompositeOperation="source-over";
+      ctx.save();try{ctx.globalCompositeOperation="soft-light";}catch(_){}
+      ctx.drawImage(tintCv,0,0);ctx.restore();
+    }
+    if(opt.glow>0.003){
+      ctx.save();try{ctx.globalCompositeOperation="soft-light";}catch(_){}
+      ctx.globalAlpha=Math.min(0.8,opt.glow);ctx.drawImage(glCv,0,0);ctx.restore();
+    }
+    return true;
+  }catch(e){return false;}
 }
 /* v11 (PARSE): stage-space alpha gates for the mesh layers. The layer is
    copied off the GL canvas, gated, then composited by the caller with its
@@ -2384,27 +2660,28 @@ function drawMeshLayer(tex){
    background. Returns null (use glCv directly) whenever PARSE is absent,
    stale or failed — the exact v10 composite. */
 var layerCv=null;
-function gateMeshLayer(kind,W,H,slm,map){
+function gateMeshLayer(kind,W,H,slm,map,ctx){
   try{
     if(!window.PARSE||!PARSE.ready())return null;
     if(!layerCv)layerCv=document.createElement("canvas");
     if(layerCv.width!==W||layerCv.height!==H){layerCv.width=W;layerCv.height=H;}
     var lc=layerCv.getContext("2d");
     lc.clearRect(0,0,W,H);lc.globalCompositeOperation="source-over";lc.drawImage(glCv,0,0);
+    var waG=PARSE.warpArgs?PARSE.warpArgs(map,slm):null; /* v13 #10: gates ride the mesh between mask updates */
     if(kind===0||kind===2){
       var lipC=PARSE.canvasFor("lips");if(!lipC)return null;
-      var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
-      for(var i=0;i<LIPS_OUT.length;i++){var p=slm[LIPS_OUT[i]];if(!p)continue;var X=map.X(p.x),Y=map.Y(p.y);if(X<mnx)mnx=X;if(X>mxx)mxx=X;if(Y<mny)mny=Y;if(Y>mxy)mxy=Y;}
-      if(!(mxx>mnx)||!(mxy>mny))return null;
-      var bw=mxx-mnx,bh=mxy-mny;
-      var x0=Math.max(0,mnx-bw*0.45),y0=Math.max(0,mny-bh*0.9),x1=Math.min(W,mxx+bw*0.45),y1=Math.min(H,mxy+bh*0.9);
-      lc.save();lc.beginPath();lc.rect(x0,y0,x1-x0,y1-y0);lc.clip();
-      lc.globalCompositeOperation="destination-in";lc.drawImage(lipC,map.dx,map.dy,map.dw,map.dh);lc.restore();
+      /* v13 #6(c): the gate now covers the FULL frame - the old expanded
+         neighborhood box left pigment outside it completely ungated. */
+      lc.globalCompositeOperation="destination-in";
+      if(waG)lc.drawImage(lipC,waG.dx,waG.dy,waG.dw,waG.dh);else lc.drawImage(lipC,map.dx,map.dy,map.dw,map.dh);
+      lc.globalCompositeOperation="source-over";
+      if(kind===0&&ctx)applyLipChroma(lc,ctx,slm,map,W,H);
     }else if(kind===1){
       var skC=PARSE.canvasFor("skin");if(!skC)return null;
-      lc.globalCompositeOperation="destination-in";lc.drawImage(skC,map.dx,map.dy,map.dw,map.dh);
+      lc.globalCompositeOperation="destination-in";
+      if(waG)lc.drawImage(skC,waG.dx,waG.dy,waG.dw,waG.dh);else lc.drawImage(skC,map.dx,map.dy,map.dw,map.dh);
       var nhC=PARSE.canvasFor("notHair");
-      if(nhC){lc.globalCompositeOperation="destination-in";lc.drawImage(nhC,map.dx,map.dy,map.dw,map.dh);}
+      if(nhC){lc.globalCompositeOperation="destination-in";if(waG)lc.drawImage(nhC,waG.dx,waG.dy,waG.dw,waG.dh);else lc.drawImage(nhC,map.dx,map.dy,map.dw,map.dh);}
     }else return null;
     lc.globalCompositeOperation="source-over";
     return layerCv;
@@ -2419,21 +2696,46 @@ function draw(ctx,lm,map){
     if(!W||!H)return false;
     var slm=smoothLm9(lm);
     var mk=curMk();
-    var key=mkKey(mk);
+    /* v13 #5: the look is tone- and light-compensated before painting
+       (clamps in updateTone); the texture key carries the quantized tone
+       state so textures repaint only when the response actually moves. */
+    var tone=updateTone(ctx,slm,map);
+    var mkEff=mk;
+    if(tone&&(tone.scale!==1||tone.glossMul!==1||tone.glossShift)){
+      mkEff={};for(var kk in mk)mkEff[kk]=mk[kk];
+      mkEff.lipA=Math.min(0.97,mk.lipA*tone.scale);
+      mkEff.blushA=Math.min(0.95,mk.blushA*tone.scale);
+      mkEff.glossMul=tone.glossMul;mkEff.glossShift=tone.glossShift;
+    }
+    var key=mkKey(mkEff)+"|T"+Math.round((tone?tone.scale:1)*20)+"|G"+Math.round(((tone?tone.glossShift:0)||0)*100)+"|M"+Math.round(((tone?tone.glossMul:1)||1)*20);
     if(key!==lastKey){
       lastKey=key;
-      var t=paintMakeupTextures(mk,TEXS,realCanvas);
-      uploadTex(texPig,t.pig);uploadTex(texSoft,t.soft);uploadTex(texGloss,t.gloss);
+      var t=paintMakeupTextures(mkEff,TEXS,realCanvas);
+      uploadTex(texSoft,t.soft);uploadTex(texGloss,t.gloss);
+      var tP=paintMakeupTextures(mkEff,2048,realCanvas); /* v13 M2: PIG painted at 2048 - lips get ~180 texels, a rim and a center */
+      uploadTex(texPig,tP.pig);
     }
     if(glCv.width!==W||glCv.height!==H){glCv.width=W;glCv.height=H;}
     /* 1) foundation — frequency separation on the frame (skin only) */
-    skinPass(ctx,slm,map,mk,W,H);
+    skinPass(ctx,slm,map,mkEff,W,H);
     /* 2) the textured mesh, one blend class per layer */
     for(var i=0;i<468;i++){var p=slm[i];if(!p)continue;posArr[i*2]=(map.X(p.x)/W)*2-1;posArr[i*2+1]=1-(map.Y(p.y)/H)*2;}
+    /* v13 M1: per-vertex facing fade. Yaw from the nose offset; past ~35
+       degrees the FAR side's pigment fades instead of stretching across
+       the cheek. z is not needed - the nose offset is the same signal in
+       stage space, and it is already smoothed. */
+    var cxN=(slm[234].x+slm[454].x)/2, fwN=Math.abs(slm[454].x-slm[234].x)||0.3;
+    var yaw=Math.max(-1,Math.min(1,(slm[1].x-cxN)/(fwN/2)));
+    var turn=Math.max(0,(Math.abs(yaw)-0.35)/0.65);
+    for(var fi=0;fi<468;fi++){var fp=slm[fi];if(!fp){fadeArr[fi]=1;continue;}
+      var side=(fp.x-cxN)/Math.max(0.001,fwN/2);
+      var far=Math.max(0,-side*Math.sign(yaw));
+      fadeArr[fi]=1-turn*far*0.8;
+    }
     var layers=[[texPig,"multiply"],[texSoft,"soft-light"],[texGloss,"screen"]];
     for(var li=0;li<layers.length;li++){
       drawMeshLayer(layers[li][0]);
-      var srcLayer=gateMeshLayer(li,W,H,slm,map)||glCv;
+      var srcLayer=gateMeshLayer(li,W,H,slm,map,ctx)||glCv;
       ctx.save();
       try{ctx.globalCompositeOperation=layers[li][1];}catch(_){}
       ctx.drawImage(srcLayer,0,0);
@@ -2442,7 +2744,7 @@ function draw(ctx,lm,map){
     return true;
   }catch(e){failed=true;return false;}
 }
-window.UVMAKEUP={draw:draw,paintMakeupTextures:paintMakeupTextures,uvRegions:uvRegions,isFailed:function(){return failed;}};
+window.UVMAKEUP={draw:draw,paintMakeupTextures:paintMakeupTextures,uvRegions:uvRegions,smoothSkin:smoothSkin,isFailed:function(){return failed;}};
 })();
 /*GLAMORA-UVMESH-V9-END*/
 </script>
@@ -2483,7 +2785,8 @@ window.UVMAKEUP={draw:draw,paintMakeupTextures:paintMakeupTextures,uvRegions:uvR
      with max(skin, face-oval) and attenuated by the hair mask), so a
      landmark polygon can no longer paint pigment onto background, hair
      or any pixel the segmenter says is not face. Lips are additionally
-     shrunk ~7% toward their centroid (vermilion overshoot guard).
+     shrunk toward their centroid by ~12% of lip HEIGHT (v13 #6;
+     was a flat 7% of the whole polygon).
    WIRING (consumers check PARSE.ready() every call; any failure or
    absence = the exact v10 behavior, silently):
    - Makeup (UV module): foundation skinPass mask = landmark oval
@@ -2499,16 +2802,16 @@ window.UVMAKEUP={draw:draw,paintMakeupTextures:paintMakeupTextures,uvRegions:uvR
      (eyes+brows+nose+lips) is erased from it (destination-out), so
      smoothing never blurs lashes, brows or lips.
    Runtime: dedicated ImageSegmenter instances (VIDEO + IMAGE) on the
-   multiclass model with outputConfidenceMasks, throttled to ~11 fps
+   multiclass model with outputConfidenceMasks, throttled to ~15 fps
    live (photo mode runs synchronously once per photo/tab/face change),
    masks EMA-smoothed (alpha 0.45, same convention as the hair mask),
-   stored at 256x256 in source space, exposed as 128x128 white/alpha
-   canvases (the half-res render IS the feather) plus Float32 samplers.
+   stored at 256x256 in source space, exposed as 256x256 white/alpha
+   canvases with a real blur feather (v13 #8) plus Float32 samplers.
    ===================================================================== */
 var CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 var WASM="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 var MULTI_URL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
-var RS=256,RC=128,N=RS*RS;
+var RS=256,RC=256,N=RS*RS; /* v13 #8: exposed canvases at full 256 (was 128) with a real blur feather */
 var LIPS_OUT=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
 var LIPS_IN=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
 var EYE_L=[33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7];
@@ -2520,6 +2823,7 @@ var GROUPS=["skin","hair","lips","eyes","brows","nose"];
 var segV=null,segI=null,initP=null,failed=false,segReady=false,busy=false;
 var lastRun=0,lastTs=0,lastBuildAt=0,lastMode=null,photoSig="";
 var ema={},canvs={},sampleCache={},buildId=0,pendingRes=null,pendingLm=null;
+var buildBox=null,fadeCv=null; /* v13 #10/#4 */
 function mkCv(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 var cvA=mkCv(RS,RS),cvB=mkCv(RS,RS),cvC=mkCv(RS,RS),cvT=mkCv(RS,RS);
 function arrToCanvas(cv,arr,w,h){
@@ -2547,8 +2851,15 @@ function landmarkGroup(kind,lm,bound,hairArr){
     x.beginPath();tracePath(x,lm,LIPS_OUT);x.closePath();tracePath(x,lm,LIPS_IN);x.closePath();x.fill("evenodd");
     var cx=0,cy=0;for(i=0;i<LIPS_OUT.length;i++){cx+=lm[LIPS_OUT[i]].x;cy+=lm[LIPS_OUT[i]].y;}
     cx=cx/LIPS_OUT.length*RS;cy=cy/LIPS_OUT.length*RS;
+    /* v13 #6(a): erosion proportional to lip HEIGHT - full lips get a
+       real guard band, thin lips keep their coverage. */
+    var lx0=1e9,lx1=-1e9,ly0=1e9,ly1=-1e9;
+    for(i=0;i<LIPS_OUT.length;i++){var lp2=lm[LIPS_OUT[i]];if(lp2.x<lx0)lx0=lp2.x;if(lp2.x>lx1)lx1=lp2.x;if(lp2.y<ly0)ly0=lp2.y;if(lp2.y>ly1)ly1=lp2.y;}
+    var lipW=Math.max(1,(lx1-lx0)*RS),lipH=Math.max(1,(ly1-ly0)*RS);
+    var erode=0.12*lipH;
+    var scx=Math.max(0.7,1-erode/lipW),scy=Math.max(0.7,1-erode/lipH);
     var ax=cvA.getContext("2d");ax.clearRect(0,0,RS,RS);
-    ax.translate(cx,cy);ax.scale(0.93,0.93);ax.translate(-cx,-cy);ax.drawImage(cvB,0,0);ax.setTransform(1,0,0,1,0,0);
+    ax.translate(cx,cy);ax.scale(scx,scy);ax.translate(-cx,-cy);ax.drawImage(cvB,0,0);ax.setTransform(1,0,0,1,0,0);
     arr=canvasAlpha(cvA);
   }else if(kind==="eyes"){
     polyPath(x,lm,EYE_L);x.fill();polyPath(x,lm,EYE_R);x.fill();
@@ -2587,7 +2898,10 @@ function renderCanvases(){
 function setCanvas(name,arr){
   arrToCanvas(cvT,arr,RS,RS);
   var cv=canvs[name];if(!cv){cv=mkCv(RC,RC);canvs[name]=cv;}
-  var x=cv.getContext("2d");x.clearRect(0,0,RC,RC);x.imageSmoothingEnabled=true;x.drawImage(cvT,0,0,RC,RC);
+  var x=cv.getContext("2d");x.clearRect(0,0,RC,RC);x.imageSmoothingEnabled=true;
+  try{x.filter="blur(1.2px)";}catch(e){} /* v13 #8: the feather is a real blur now, not a halving */
+  x.drawImage(cvT,0,0,RC,RC);
+  try{x.filter="none";}catch(e){}
 }
 function buildGroups(res,lm){
   try{
@@ -2613,6 +2927,7 @@ function buildGroups(res,lm){
     arrToCanvas(cvA,skinSrc,mw,mh);var skinArr=canvasAlpha(cvA);
     arrToCanvas(cvB,hairSrc,mw,mh);var hairArr=canvasAlpha(cvB);
     var targets={skin:skinArr,hair:hairArr};
+    if(lm&&lm.length>300&&lm[234]&&lm[454]&&lm[10]&&lm[152])buildBox={cx:(lm[234].x+lm[454].x)/2,cy:(lm[10].y+lm[152].y)/2,w:Math.abs(lm[454].x-lm[234].x)}; /* v13 #10: face box at mask-build time */
     if(lm&&lm.length>300&&lm[234]&&lm[454]&&lm[10]&&lm[152]){
       var bx=cvC.getContext("2d");
       bx.clearRect(0,0,RS,RS);bx.drawImage(cvA,0,0);
@@ -2628,7 +2943,7 @@ function buildGroups(res,lm){
     for(var g=0;g<GROUPS.length;g++){
       var name=GROUPS[g],t=targets[name];if(!t)continue;
       if(!ema[name])ema[name]=new Float32Array(t);
-      else{var e=ema[name];for(i=0;i<N;i++)e[i]+=(t[i]-e[i])*0.45;}
+      else{var e=ema[name];for(i=0;i<N;i++)e[i]+=(t[i]-e[i])*0.35;} /* v13 #10 doctrine: seg EMA a 0.35 */
     }
     buildId++;lastBuildAt=performance.now();sampleCache={};
     renderCanvases();
@@ -2663,7 +2978,7 @@ function pump(src,lm,mode,tab){
   }
   if(pendingRes){var pr=pendingRes,pl=pendingLm;pendingRes=null;pendingLm=null;buildGroups(pr,pl);}
   var now=performance.now();
-  if(busy||now-lastRun<90)return;
+  if(busy||now-lastRun<66)return; /* v13 #10: ~15 fps doctrine */
   busy=true;lastRun=now;
   var ts=Math.max(now,lastTs+1);lastTs=ts;
   try{
@@ -2675,13 +2990,36 @@ function pump(src,lm,mode,tab){
   }catch(e){busy=false;}
 }
 function reset(){
-  ema={};canvs={};sampleCache={};photoSig="";lastBuildAt=0;pendingRes=null;pendingLm=null;buildId++;
+  ema={};canvs={};sampleCache={};photoSig="";lastBuildAt=0;pendingRes=null;pendingLm=null;buildId++;buildBox=null;
 }
 function ready(){return !!(segReady&&!failed&&lastBuildAt>0);}
 function canvasFor(name){
   if(!ready())return null;
-  if(lastMode==="live"&&performance.now()-lastBuildAt>900)return null;
-  return canvs[name]||null;
+  var cv=canvs[name]||null;if(!cv)return null;
+  if(lastMode==="live"){
+    var age=performance.now()-lastBuildAt;
+    if(age>1500)return null;
+    if(age>900){
+      /* v13 #4/#10: the last-good mask FADES out over 600 ms instead of
+         cutting at the old 900 ms cliff. Consumers draw the returned
+         canvas immediately, so one shared fade canvas is safe. */
+      if(!fadeCv)fadeCv=mkCv(RC,RC);
+      var fx=fadeCv.getContext("2d");fx.clearRect(0,0,RC,RC);fx.globalAlpha=Math.max(0,1-(age-900)/600);fx.drawImage(cv,0,0);fx.globalAlpha=1;
+      return fadeCv;
+    }
+  }
+  return cv;
+}
+/* v13 #10: where the mask SHOULD be drawn for the CURRENT face - the
+   stored mask was built at buildBox; warp its stage rect by the face-box
+   delta (translate + scale about the face center) so gates ride the mesh
+   between mask updates instead of trailing it. */
+function warpArgs(map,lm){
+  if(!buildBox||!lm||!lm[234]||!lm[454]||!lm[10]||!lm[152]||!(buildBox.w>0.01))return null;
+  var ccx=(lm[234].x+lm[454].x)/2,ccy=(lm[10].y+lm[152].y)/2,cw=Math.abs(lm[454].x-lm[234].x);
+  var s=Math.max(0.8,Math.min(1.25,cw/buildBox.w));
+  var dw=map.dw*s,dh=map.dh*s;
+  return {dx:(ccx*map.dw+map.dx)-buildBox.cx*dw,dy:(ccy*map.dh+map.dy)-buildBox.cy*dh,dw:dw,dh:dh};
 }
 function sample(name,w,h){
   var key=name+"_"+w+"x"+h+"_"+buildId;
@@ -2694,7 +3032,7 @@ function sample(name,w,h){
   for(var i=0;i<w*h;i++)out[i]=d[i*4+3]/255;
   sampleCache[key]=out;return out;
 }
-window.PARSE={pump:pump,reset:reset,ready:ready,canvasFor:canvasFor,sample:sample,isFailed:function(){return failed;}};
+window.PARSE={pump:pump,reset:reset,ready:ready,canvasFor:canvasFor,sample:sample,warpArgs:warpArgs,isFailed:function(){return failed;}};
 })();
 /*GLAMORA-PARSE-V11-END*/
 
@@ -2712,6 +3050,50 @@ const stageWrap=$("#stageWrap"),statusEl=$("#stageStatus"),splitBar=$("#splitBar
 const proc=document.createElement("canvas"),pctx=proc.getContext("2d");
 const lumCv=document.createElement("canvas");lumCv.width=32;lumCv.height=32;const lumCx=lumCv.getContext("2d",{willReadFrequently:true});
 const S={tab:"makeup",mode:null,stream:null,facing:"user",photoSrc:null,lastFace:null,lastHands:null,lastSeg:null,faceAt:0,handAt:0,segAt:0,lastTs:-1,skinTs:0,raf:0,recRaw:false,segTs:0,cineSegTried:false,lum:255,lumTs:0};
+S.faceSm=null;S.handsSm=null;S.faceOp=null;S.handOp=null;
+/* v13 EXACT #1 - ONE shared landmark stabilizer. Wig, Nails and the Skin
+   room used to draw from RAW landmarks (MediaPipe jitter of 1-4 px on a
+   still head - the visible "crawl" Rodrigo called horrible). A One Euro
+   filter (minCutoff 1.2 Hz, beta 0.04, derivative cutoff 1.0 Hz) now
+   runs ONCE at runtime level into S.faceSm / S.handsSm. Makeup keeps
+   its own proven EMA path untouched (UV smoothLm9 / 2D smoothLm) - the
+   stabilizer never feeds it, so its behavior cannot regress. */
+const stab={face:null,faceV:null,hands:[],handsV:[],t:0};
+function oeAlpha(cut,dt){const tau=1/(2*Math.PI*cut);return 1/(1+tau/dt);}
+function oeRun(state,vel,pts,dt){
+  const aD=oeAlpha(1.0,dt);
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i],s=state[i],v=vel[i];if(!p||!s||!v)continue;
+    const dx=(p.x-s.x)/dt,dy=(p.y-s.y)/dt;
+    v.x+=aD*(dx-v.x);v.y+=aD*(dy-v.y);
+    const a=oeAlpha(1.2+0.04*Math.hypot(v.x,v.y),dt);
+    s.x+=(p.x-s.x)*a;s.y+=(p.y-s.y)*a;if(p.z!=null)s.z=p.z;
+  }
+  return state;
+}
+function stabilize(now){
+  const dt=Math.min(0.1,Math.max(0.001,(now-(stab.t||now-16))/1000));stab.t=now;
+  if(S.mode!=="live"){S.faceSm=S.lastFace;S.handsSm=S.lastHands;}
+  else{
+    if(S.lastFace){
+      if(!stab.face||stab.face.length!==S.lastFace.length){stab.face=S.lastFace.map(p=>({x:p.x,y:p.y,z:p.z||0}));stab.faceV=S.lastFace.map(()=>({x:0,y:0}));}
+      else{const a=S.lastFace[1],b=stab.face[1];if(a&&b&&(a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)>0.04)stab.face=S.lastFace.map(p=>({x:p.x,y:p.y,z:p.z||0}));}
+      S.faceSm=oeRun(stab.face,stab.faceV,S.lastFace,dt);
+    }else S.faceSm=null;
+    if(S.lastHands&&S.lastHands.length){
+      S.handsSm=S.lastHands.map((hh,hi)=>{
+        if(!stab.hands[hi]||stab.hands[hi].length!==hh.length){stab.hands[hi]=hh.map(p=>({x:p.x,y:p.y,z:p.z||0}));stab.handsV[hi]=hh.map(()=>({x:0,y:0}));}
+        return oeRun(stab.hands[hi],stab.handsV[hi],hh,dt);
+      });
+    }else S.handsSm=null;
+  }
+  /* v13 #4: gate opacity ramps - overlays fade over ~150 ms, never pop */
+  const step=dt/0.15,fT=faceVisible()?1:0,hT=handVisible()?1:0;
+  if(S.faceOp==null)S.faceOp=fT;else S.faceOp+=Math.max(-step,Math.min(step,fT-S.faceOp));
+  if(S.handOp==null)S.handOp=hT;else S.handOp+=Math.max(-step,Math.min(step,hT-S.handOp));
+}
+function faceDraw(){return faceVisible()||(S.faceOp||0)>0.03;}
+function handDraw(){return handVisible()||(S.handOp||0)>0.03;}
 const skinShim={ctx:fctx};
 const captures=[];
 let lastStatus="";
@@ -2727,7 +3109,7 @@ function detectLive(ts){
     if(need==="hand"){const res=window.ENG.handVideo.detectForVideo(video,ts);const lm=res&&res.landmarks?res.landmarks:null;S.lastHands=(lm&&lm.length)?lm:null;S.handAt=S.lastHands?performance.now():0;
       if(cineBg&&window.ENG.segVideo&&ts-S.segTs>66){S.segTs=ts;S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}}
     else{const res=window.ENG.faceVideo.detectForVideo(video,ts);S.lastFace=res&&res.faceLandmarks&&res.faceLandmarks[0]?res.faceLandmarks[0]:null;S.faceAt=S.lastFace?performance.now():0;
-      if(need==="seg"&&window.ENG.segVideo){S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}
+      if(need==="seg"&&window.ENG.segVideo&&ts-S.segTs>66){S.segTs=ts;S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;} /* v13 #10: segmentation throttled to ~15 fps - unthrottled seg heated the phone until the whole pipeline throttled and tripped its own freshness gate */
       else if(cineBg&&window.ENG.segVideo&&ts-S.segTs>66){S.segTs=ts;S.lastSeg=segVideoCall(video,ts);S.segAt=S.lastSeg?performance.now():0;}}
   }catch(e){/* frame skipped */}
 }
@@ -2742,7 +3124,7 @@ function applyVibe(ctx,w,h){
   }catch(_){}
   ctx.restore();
 }
-const LM_FRESH_MS=400;
+const LM_FRESH_MS=650; /* v13 #4: was a 400 ms cliff - one slow detection gap blinked the whole look off */
 function faceFresh(){return !!S.lastFace&&(S.mode==="photo"||performance.now()-S.faceAt<LM_FRESH_MS);}
 function handFresh(){return !!(S.lastHands&&S.lastHands.length)&&(S.mode==="photo"||performance.now()-S.handAt<LM_FRESH_MS);}
 function segFresh(){return !!S.lastSeg&&(S.mode==="photo"||performance.now()-S.segAt<LM_FRESH_MS);}
@@ -2754,14 +3136,25 @@ function hintOk(){if(LM_HINTS.indexOf(lastStatus)>=0)status(null);}
 // threshold the frame is treated as NO FACE (a black room proves nothing about
 // landmarks — MediaPipe will happily hallucinate a mesh in the dark). A detected
 // face must also be a plausible size with a non-degenerate landmark spread.
-const DARK_LUM=28;
+/* v13 #4: dark gate with hysteresis (see updateDark below) */
 function lumFromData(d){let sum=0,n=0;for(let i=0;i<d.length;i+=16){sum+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];n++;}return n?sum/n:255;}
 function sampleLuminance(src){try{lumCx.drawImage(src,0,0,32,32);S.lum=lumFromData(lumCx.getImageData(0,0,32,32).data);}catch(e){/* unreadable frame: keep last value */}}
-function isDark(){return S.lum<DARK_LUM;}
+/* v13 #4 hysteresis: ENTRY stays strict - the first sample under 24
+   blocks immediately (the v8 darkness lesson is law: never draw on a
+   dark/absent face). EXIT is the slow side: the frame must read clearly
+   lit (> 34) on 2 consecutive samples. Between 24 and 34 the previous
+   state holds, so the gate can no longer chatter at one threshold. */
+let darkState=false,darkExitN=0;
+function isDark(){return darkState;}
+function updateDark(){
+  if(S.lum<24){darkState=true;darkExitN=0;}
+  else if(S.lum>34){darkExitN++;if(darkExitN>=2)darkState=false;}
+  else darkExitN=0;
+}
 function facePlausible(lm){
   if(!lm||!lm[234]||!lm[454])return false;
   const fwN=Math.abs(lm[454].x-lm[234].x);
-  if(!(fwN>=0.12&&fwN<=0.92))return false;
+  if(!(fwN>=0.10&&fwN<=0.95))return false; /* v13 #4: widened soft band; the fade carries the edges */
   let mnx=1,mxx=0,mny=1,mxy=0;
   for(let i=0;i<lm.length;i+=7){const p=lm[i];if(!p)continue;if(p.x<mnx)mnx=p.x;if(p.x>mxx)mxx=p.x;if(p.y<mny)mny=p.y;if(p.y>mxy)mxy=p.y;}
   return (mxx-mnx)>=0.05&&(mxy-mny)>=0.05;
@@ -2774,21 +3167,21 @@ function dispatch(ctx,src,sw,sh,map){
   // v8 gate: dark frame or implausible face = NO FACE. No overlay is drawn, and
   // the only message is the friendly light pill. (Split mode routes through here
   // too, so a black frame can never grow shapes on either side of the line.)
-  if(t==="makeup"){if(faceVisible()){let uvOk=false;try{uvOk=!!(window.UVMAKEUP&&window.UVMAKEUP.draw(ctx,S.lastFace,map));}catch(e){uvOk=false;}if(!uvOk)drawMakeup(ctx,S.lastFace,map);hintOk();}else status(faceFresh()?DARK_HINT:"No face found yet — center your face in the light.");}
+  if(t==="makeup"){if(faceDraw()){let uvOk=false;try{uvOk=!!(window.UVMAKEUP&&window.UVMAKEUP.draw(ctx,S.lastFace,map));}catch(e){uvOk=false;}if(!uvOk)drawMakeup(ctx,S.lastFace,map);hintOk();}else status(faceFresh()?DARK_HINT:"No face found yet — center your face in the light.");}
   else if(t==="color"){
     let used=false;
     if(segFresh()){try{used=!!applyHairGL(ctx,src,sw,sh,S.lastSeg,map);}catch(e){used=false;}}
     if(!used&&segFresh())used=applyHairMask(ctx,src,sw,sh,S.lastSeg,map);
     if(used)status("Real hair mask active — tint applies only to pixels the segmenter labels hair.");
-    else if(faceVisible()){drawGuidedHair(ctx,S.lastFace,map);status("Guided preview — full AI color render in Photo mode. (Segmentation mask unavailable; this region follows your face oval and is NOT a hair mask.)");}
+    else if(faceDraw()){drawGuidedHair(ctx,(S.mode==="live"&&S.faceSm)?S.faceSm:S.lastFace,map);status("Guided preview — full AI color render in Photo mode. (Segmentation mask unavailable; this region follows your face oval and is NOT a hair mask.)");}
     else if(faceFresh())status(DARK_HINT);
     else status("Looking for you — center your head in the light.");
   }
-  else if(t==="wig"||t==="cut"){if(faceVisible()){drawWig(ctx,S.lastFace,map);hintOk();}else status(faceFresh()?DARK_HINT:"No face found yet — center your face in the light.");}
-  else if(t==="nails"){if(handVisible()){drawNails(ctx,S.lastHands,map);hintOk();}else status(isDark()&&handFresh()?DARK_HINT:"No hand found yet — show your open hand, fingers spread.");}
+  else if(t==="wig"||t==="cut"){if(faceDraw()){drawWig(ctx,(S.mode==="live"&&S.faceSm)?S.faceSm:S.lastFace,map);hintOk();}else status(faceFresh()?DARK_HINT:"No face found yet — center your face in the light.");}
+  else if(t==="nails"){if(handDraw()){drawNails(ctx,(S.mode==="live"&&S.handsSm)?S.handsSm:S.lastHands,map);hintOk();}else status(isDark()&&handFresh()?DARK_HINT:"No hand found yet — show your open hand, fingers spread.");}
   else if(t==="skin"){
-    if(faceVisible()){skinShim.ctx=ctx;drawSkinSmooth(ctx,src,sw,sh,S.lastFace,map);hintOk();
-      if(performance.now()-S.skinTs>700){S.skinTs=performance.now();sampleSkin(skinShim,src,sw,sh,S.lastFace,map);}}
+    if(faceDraw()){const FLM=(S.mode==="live"&&S.faceSm)?S.faceSm:S.lastFace;skinShim.ctx=ctx;drawSkinSmooth(ctx,src,sw,sh,FLM,map);hintOk();
+      if(performance.now()-S.skinTs>700){S.skinTs=performance.now();sampleSkin(skinShim,src,sw,sh,FLM,map);}}
     else status(faceFresh()?DARK_HINT:"No face found yet — center your face in soft, even light.");
   }
 }
@@ -2798,7 +3191,11 @@ function drawProcessed(ctx,src,sw,sh,w,h,map){
   if(!S.recRaw&&window.CINE&&window.CINE.grade){try{graded=window.CINE.grade(ctx,src,sw,sh,w,h,map,{mode:S.mode,face:faceVisible()?S.lastFace:null,seg:S.lastSeg,segKind:hairState.segKind});}catch(e){graded=false;}}
   if(!graded)ctx.drawImage(src,map.dx,map.dy,map.dw,map.dh);
   if(S.recRaw)return;
-  dispatch(ctx,src,sw,sh,map);
+  /* v13 #4: the gate fade is applied to the overlay pass only - the base
+     frame is never dimmed, the look dissolves in/out over ~150 ms. */
+  const oa=S.tab==="nails"?(S.handOp==null?1:S.handOp):(S.faceOp==null?1:S.faceOp);
+  if(oa<0.999){ctx.save();ctx.globalAlpha=Math.max(0,oa);dispatch(ctx,src,sw,sh,map);ctx.restore();}
+  else dispatch(ctx,src,sw,sh,map);
   applyVibe(ctx,w,h);
 }
 function splitActive(){return (S.tab==="color"||S.tab==="makeup")&&!!V2().split[S.tab]&&!S.recRaw;}
@@ -2809,8 +3206,10 @@ function renderFrame(){
   const sw=S.mode==="live"?video.videoWidth:S.photoSrc.naturalWidth;
   const sh=S.mode==="live"?video.videoHeight:S.photoSrc.naturalHeight;
   if(!sw||!sh)return;
-  if(performance.now()-S.lumTs>250){S.lumTs=performance.now();sampleLuminance(src);}
+  if(performance.now()-S.lumTs>250){S.lumTs=performance.now();sampleLuminance(src);updateDark();}
   const map=cover(sw,sh,w,h);
+  stabilize(performance.now());
+  if(S.lastFace&&S.lastFace[10]&&S.lastFace[152])window.__faceBox={t:S.lastFace[10].y,b:S.lastFace[152].y}; /* v13 #9: face anchor for technique gradients */
   if(window.PARSE){try{PARSE.pump(S.mode==="live"?video:S.photoSrc,S.lastFace,S.mode,S.tab);}catch(e){}}
   if(S.mode==="photo"&&!S.lastSeg&&!S.cineSegTried&&window.CINE&&window.CINE.wantSeg&&window.CINE.wantSeg()&&window.ENG.segImage){S.cineSegTried=true;try{const sres=window.ENG.segImage.segment(S.photoSrc);if(sres&&sres.categoryMask)S.lastSeg=sres;}catch(e){}}
   if(splitActive()){
@@ -2837,7 +3236,7 @@ function tick(){
 }
 function stopStream(){
   if(S.raf)cancelAnimationFrame(S.raf);S.raf=0;
-  S.lastFace=null;S.lastHands=null;S.lastSeg=null;S.faceAt=0;S.handAt=0;S.segAt=0;
+  S.lastFace=null;S.lastHands=null;S.lastSeg=null;S.faceAt=0;S.handAt=0;S.segAt=0;S.faceSm=null;S.handsSm=null;stab.face=null;stab.hands=[];
   if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null;}
   video.pause();video.srcObject=null;
 }
