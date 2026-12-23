@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v10 — The Beauty Mall</title>
+<title>GLAMORA LIVE v11 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -280,7 +280,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <div id="ringStart">
       <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
       <h2>Tap to open your mirror</h2>
-      <p class="verBadge">GLAMORA v10</p>
+      <p class="verBadge">GLAMORA v11</p>
       <p>One tap turns the camera on and the tracking starts — makeup, color, wigs, cuts, nails and skin, live on this one big screen. Or use the PHOTO door for a still.</p>
       <p class="privacyline"><b>Private by design:</b> everything runs on this device. <b>Your photo never leaves your phone.</b> No server, no key, $0.</p>
     </div>
@@ -624,7 +624,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v10 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v11 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. v11 adds a face-parsing layer (Google selfie-multiclass segmentation, Apache-2.0) whose pixel skin/hair masks bound the makeup, color and skin rooms. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -1260,6 +1260,24 @@ function extractHairConf(segResult){
     if(hv>0){const conf=new Float32Array(data.length);for(let i=0;i<data.length;i++)conf[i]=data[i]===hv?1:0;return{conf,mw:cm.width,mh:cm.height};}}
   return null;
 }
+/* v11 (PARSE): soft-intersect a smoothed hair-confidence array with the
+   parsing layer's hair class. The dedicated hair segmenter has no skin
+   class competing at the forehead line; the multiclass parser does, so
+   where the parser is confident a pixel is NOT hair, tint confidence is
+   attenuated toward a 0.15 floor (never zeroed — dyed/odd hair the
+   parser dislikes keeps a whisper of tint). Where the parser agrees it
+   is hair (>= ~0.74), the factor reaches 1.0 and v10 behavior is kept
+   exactly. Silent no-op when PARSE is absent/stale/failed. */
+function parseRefineHair(bl,mw,mh){
+  try{
+    if(!window.PARSE||!PARSE.ready())return;
+    const ph=PARSE.sample("hair",mw,mh);if(!ph||ph.length!==bl.length)return;
+    for(let i=0;i<bl.length;i++){
+      const f=0.15+0.85*Math.min(1,ph[i]*1.35);
+      if(f<1)bl[i]*=f;
+    }
+  }catch(e){}
+}
 function techFactor(tech,x,y,box){
   if(!box||tech==="solid")return 1;
   const relY=(y-box.t)/Math.max(1,(box.b-box.t));
@@ -1278,6 +1296,7 @@ function applyHairMask(ctx,source,srcW,srcH,segResult,map){
   for(let y=0;y<mh;y++){const yu=y>0?y-1:0,yd=y<mh-1?y+1:mh-1;
     for(let x=0;x<mw;x++){const xl=x>0?x-1:0,xr=x<mw-1?x+1:mw-1;
       bl[y*mw+x]=(smMask[yu*mw+xl]+smMask[yu*mw+x]+smMask[yu*mw+xr]+smMask[y*mw+xl]+smMask[y*mw+x]+smMask[y*mw+xr]+smMask[yd*mw+xl]+smMask[yd*mw+x]+smMask[yd*mw+xr])/9;}}
+  parseRefineHair(bl,mw,mh);
   let bt=mh,bb=-1,blf=mw,brg=-1;
   for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){if(bl[y*mw+x]>0.25){if(y<bt)bt=y;if(y>bb)bb=y;if(x<blf)blf=x;if(x>brg)brg=x;}}
   const box=bb>=0?{t:bt,b:bb,l:blf,r:brg}:null;
@@ -1345,6 +1364,20 @@ function drawSkinSmooth(ctx,source,srcW,srcH,lm,map){
   rg.addColorStop(0,"rgba(0,0,0,1)");rg.addColorStop(0.82,"rgba(0,0,0,1)");rg.addColorStop(1,"rgba(0,0,0,0)");
   fc.fillStyle=rg;fc.fillRect(-rx*1.05,-rx*1.05,rx*2.1,rx*2.1);
   fc.restore();fc.globalCompositeOperation="source-over";
+  // v11 (PARSE): clip the touch-up to PIXEL skin, and erase the feature
+  // union (eyes/brows/nose/lips) from it — the landmark oval alone let
+  // smoothing wash over hair inside the oval and blur lashes/brows.
+  // destination-in multiplies alpha by the skin mask; destination-out
+  // subtracts the features. No PARSE = the v10 feathered oval, unchanged.
+  try{
+    if(window.PARSE&&PARSE.ready()){
+      const pskC=PARSE.canvasFor("skin");
+      if(pskC){fc.save();fc.globalCompositeOperation="destination-in";fc.drawImage(pskC,map.dx,map.dy,map.dw,map.dh);fc.restore();}
+      const pftC=PARSE.canvasFor("features");
+      if(pftC){fc.save();fc.globalCompositeOperation="destination-out";fc.drawImage(pftC,map.dx,map.dy,map.dw,map.dh);fc.restore();}
+      fc.globalCompositeOperation="source-over";
+    }
+  }catch(e){}
   ctx.drawImage(skinFx,0,0);
 }
 // ---------- SKIN sampling ----------
@@ -1453,6 +1486,7 @@ function applyHairGL(ctx,source,srcW,srcH,segResult,map){
   for(let y=0;y<mh;y++){const yu=y>0?y-1:0,yd=y<mh-1?y+1:mh-1;
     for(let x=0;x<mw;x++){const xl=x>0?x-1:0,xr=x<mw-1?x+1:mw-1;
       bl[y*mw+x]=(smMask[yu*mw+xl]+smMask[yu*mw+x]+smMask[yu*mw+xr]+smMask[y*mw+xl]+smMask[y*mw+x]+smMask[y*mw+xr]+smMask[yd*mw+xl]+smMask[yd*mw+x]+smMask[yd*mw+xr])/9;}}
+  parseRefineHair(bl,mw,mh);
   let bt=mh,bb=-1,blf=mw,brg=-1;
   for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){if(bl[y*mw+x]>0.25){if(y<bt)bt=y;if(y>bb)bb=y;if(x<blf)blf=x;if(x>brg)brg=x;}}
   if(bb<0)return false;
@@ -2240,6 +2274,17 @@ function skinPass(ctx,slm,map,mk,W,H){
   var glowA=Math.max(mk.lipA,mk.blushA,mk.shadowA);
   if(glowA<0.05)return;
   buildMask(slm,map,W,H);
+  /* v11 (PARSE): intersect the landmark-oval foundation mask with the
+     pixel-true skin mask, so frequency separation only ever runs on
+     pixels the segmenter calls skin. maskCv is stage/2 space and reads
+     ALPHA (SKIN_FS samples uMask.a); the parsing canvas is source space,
+     so it is drawn through the same cover map, halved. No PARSE = v10. */
+  try{
+    if(window.PARSE&&PARSE.ready()){
+      var psk=PARSE.canvasFor("skin");
+      if(psk){var mcx=maskCv.getContext("2d");mcx.save();mcx.globalCompositeOperation="destination-in";mcx.drawImage(psk,map.dx/2,map.dy/2,map.dw/2,map.dh/2);mcx.restore();}
+    }
+  }catch(e){}
   uploadTex(texFrame,ctx.canvas);
   uploadTex(texMask,maskCv);
   gl.viewport(0,0,W,H);
@@ -2277,6 +2322,41 @@ function drawMeshLayer(tex){
   gl.uniform1i(meshProg.uTex,0);
   gl.drawElements(gl.TRIANGLES,TRI468.length,gl.UNSIGNED_SHORT,0);
 }
+/* v11 (PARSE): stage-space alpha gates for the mesh layers. The layer is
+   copied off the GL canvas, gated, then composited by the caller with its
+   blend mode. PIG (0) and GLOSS (2) carry the lipstick: inside the
+   landmark-lip neighborhood (expanded), pigment survives only where the
+   parsing lips mask says lips. SOFT (1) carries blush + foundation glow:
+   gated by pixel skin and by (1 - hair), so glow never lands on hair or
+   background. Returns null (use glCv directly) whenever PARSE is absent,
+   stale or failed — the exact v10 composite. */
+var layerCv=null;
+function gateMeshLayer(kind,W,H,slm,map){
+  try{
+    if(!window.PARSE||!PARSE.ready())return null;
+    if(!layerCv)layerCv=document.createElement("canvas");
+    if(layerCv.width!==W||layerCv.height!==H){layerCv.width=W;layerCv.height=H;}
+    var lc=layerCv.getContext("2d");
+    lc.clearRect(0,0,W,H);lc.globalCompositeOperation="source-over";lc.drawImage(glCv,0,0);
+    if(kind===0||kind===2){
+      var lipC=PARSE.canvasFor("lips");if(!lipC)return null;
+      var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+      for(var i=0;i<LIPS_OUT.length;i++){var p=slm[LIPS_OUT[i]];if(!p)continue;var X=map.X(p.x),Y=map.Y(p.y);if(X<mnx)mnx=X;if(X>mxx)mxx=X;if(Y<mny)mny=Y;if(Y>mxy)mxy=Y;}
+      if(!(mxx>mnx)||!(mxy>mny))return null;
+      var bw=mxx-mnx,bh=mxy-mny;
+      var x0=Math.max(0,mnx-bw*0.45),y0=Math.max(0,mny-bh*0.9),x1=Math.min(W,mxx+bw*0.45),y1=Math.min(H,mxy+bh*0.9);
+      lc.save();lc.beginPath();lc.rect(x0,y0,x1-x0,y1-y0);lc.clip();
+      lc.globalCompositeOperation="destination-in";lc.drawImage(lipC,map.dx,map.dy,map.dw,map.dh);lc.restore();
+    }else if(kind===1){
+      var skC=PARSE.canvasFor("skin");if(!skC)return null;
+      lc.globalCompositeOperation="destination-in";lc.drawImage(skC,map.dx,map.dy,map.dw,map.dh);
+      var nhC=PARSE.canvasFor("notHair");
+      if(nhC){lc.globalCompositeOperation="destination-in";lc.drawImage(nhC,map.dx,map.dy,map.dw,map.dh);}
+    }else return null;
+    lc.globalCompositeOperation="source-over";
+    return layerCv;
+  }catch(e){return null;}
+}
 function draw(ctx,lm,map){
   if(failed)return false;
   try{
@@ -2300,9 +2380,10 @@ function draw(ctx,lm,map){
     var layers=[[texPig,"multiply"],[texSoft,"soft-light"],[texGloss,"screen"]];
     for(var li=0;li<layers.length;li++){
       drawMeshLayer(layers[li][0]);
+      var srcLayer=gateMeshLayer(li,W,H,slm,map)||glCv;
       ctx.save();
       try{ctx.globalCompositeOperation=layers[li][1];}catch(_){}
-      ctx.drawImage(glCv,0,0);
+      ctx.drawImage(srcLayer,0,0);
       ctx.restore();
     }
     return true;
@@ -2311,6 +2392,259 @@ function draw(ctx,lm,map){
 window.UVMAKEUP={draw:draw,paintMakeupTextures:paintMakeupTextures,uvRegions:uvRegions,isFailed:function(){return failed;}};
 })();
 /*GLAMORA-UVMESH-V9-END*/
+</script>
+<script>
+/*GLAMORA-PARSE-V11-START*/
+(function(){
+"use strict";
+/* =====================================================================
+   GLAMORA v11 — FACE-PARSING LAYER (window.PARSE): pixel-true masks that
+   bound the makeup / color / skin rooms, replacing landmark-only regions.
+
+   MODEL DECISION (license-verified 2026-12-23, GLAMORA is a commercial
+   product, so weights must be clean for commercial use):
+   - BiSeNet face-parsing weights were investigated FIRST and STOPPED.
+     Every public BiSeNet parsing weight set (the zllrunning
+     face-parsing.PyTorch lineage, the yakhyo/face-parsing port, the
+     jonathandinu/face-parsing SegFormer) is trained on CelebAMask-HQ,
+     whose terms restrict use to non-commercial research. The yakhyo
+     repo's own README states it verbatim: "The released weights were
+     trained on CelebAMask-HQ, which is for non-commercial research
+     only"; the jonathandinu model card says use is "RESTRICTED to
+     non-commercial research and educational purposes". The code around
+     those weights is MIT, but the WEIGHTS are not clean for a sold
+     product. (The path was fragile too: two published label tables for
+     those weights disagree on the hair class index, 14 vs 17.)
+   - CHOSEN: Google MediaPipe selfie_multiclass_256x256, the same file
+     this app already loads as the hair-segmenter fallback (HAIRSEG_URL).
+     License: Apache License, Version 2.0, per its official model card
+     (Google, model card by Adel Ahmadyan, May 10, 2023;
+     storage.googleapis.com/mediapipe-assets/Model Card Multiclass
+     Segmentation.pdf). Output: per-class probability masks
+     [256 x 256 x 6], classes — 0 background, 1 hair, 2 body-skin,
+     3 face-skin, 4 clothes, 5 others (accessories). From those pixels:
+     skin = max(body-skin, face-skin), hair = class 1.
+   - Lips / eyes / brows / nose have NO pixel class in any clean-license
+     model found, so they are LANDMARK-REGION REFINEMENTS: the landmark
+     polygons, rasterized, then BOUNDED by the pixel masks (intersected
+     with max(skin, face-oval) and attenuated by the hair mask), so a
+     landmark polygon can no longer paint pigment onto background, hair
+     or any pixel the segmenter says is not face. Lips are additionally
+     shrunk ~7% toward their centroid (vermilion overshoot guard).
+   WIRING (consumers check PARSE.ready() every call; any failure or
+   absence = the exact v10 behavior, silently):
+   - Makeup (UV module): foundation skinPass mask = landmark oval
+     INTERSECT pixel skin; mesh PIG/GLOSS layers are alpha-gated by the
+     lips mask inside the lip neighborhood; SOFT layer gated by skin
+     and (1 - hair).
+   - Color (STAGE module): the smoothed hair confidence is soft-
+     intersected with the parsing hair class in BOTH tint paths
+     (applyHairMask + applyHairGL) — the multiclass model's explicit
+     face-skin class cleans the forehead hairline edge.
+   - Skin room (STAGE drawSkinSmooth): the touch-up layer is clipped to
+     pixel skin (destination-in) and the feature union
+     (eyes+brows+nose+lips) is erased from it (destination-out), so
+     smoothing never blurs lashes, brows or lips.
+   Runtime: dedicated ImageSegmenter instances (VIDEO + IMAGE) on the
+   multiclass model with outputConfidenceMasks, throttled to ~11 fps
+   live (photo mode runs synchronously once per photo/tab/face change),
+   masks EMA-smoothed (alpha 0.45, same convention as the hair mask),
+   stored at 256x256 in source space, exposed as 128x128 white/alpha
+   canvases (the half-res render IS the feather) plus Float32 samplers.
+   ===================================================================== */
+var CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+var WASM="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+var MULTI_URL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+var RS=256,RC=128,N=RS*RS;
+var LIPS_OUT=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
+var LIPS_IN=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
+var EYE_L=[33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7];
+var EYE_R=[362,398,384,385,386,387,388,466,263,249,390,373,374,380,381,382];
+var BROW_A=[46,53,52,65,55,70,63,105,66,107];
+var BROW_B=[276,283,282,295,285,300,293,334,296,336];
+var OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+var GROUPS=["skin","hair","lips","eyes","brows","nose"];
+var segV=null,segI=null,initP=null,failed=false,segReady=false,busy=false;
+var lastRun=0,lastTs=0,lastBuildAt=0,lastMode=null,photoSig="";
+var ema={},canvs={},sampleCache={},buildId=0,pendingRes=null,pendingLm=null;
+function mkCv(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
+var cvA=mkCv(RS,RS),cvB=mkCv(RS,RS),cvC=mkCv(RS,RS),cvT=mkCv(RS,RS);
+function arrToCanvas(cv,arr,w,h){
+  var t=mkCv(w,h),tx=t.getContext("2d"),img=tx.createImageData(w,h),d=img.data;
+  for(var i=0;i<w*h;i++){var v=arr[i];v=v<0?0:(v>1?1:v);var j=i*4;d[j]=255;d[j+1]=255;d[j+2]=255;d[j+3]=Math.round(v*255);}
+  tx.putImageData(img,0,0);
+  var x=cv.getContext("2d");x.clearRect(0,0,RS,RS);x.imageSmoothingEnabled=true;x.drawImage(t,0,0,RS,RS);
+  return cv;
+}
+function canvasAlpha(cv){
+  var x=cv.getContext("2d"),d=x.getImageData(0,0,RS,RS).data,out=new Float32Array(N);
+  for(var i=0;i<N;i++)out[i]=d[i*4+3]/255;
+  return out;
+}
+function tracePath(x,lm,idx){
+  for(var k=0;k<idx.length;k++){var p=lm[idx[k]];if(!p)continue;var px=p.x*RS,py=p.y*RS;if(k===0)x.moveTo(px,py);else x.lineTo(px,py);}
+}
+function polyPath(x,lm,idx){x.beginPath();tracePath(x,lm,idx);x.closePath();}
+function zeroArr(){return new Float32Array(N);}
+function landmarkGroup(kind,lm,bound,hairArr){
+  var x=cvB.getContext("2d");
+  x.clearRect(0,0,RS,RS);x.fillStyle="#ffffff";x.strokeStyle="#ffffff";
+  var fw=Math.abs(lm[454].x-lm[234].x)*RS,fh=Math.abs(lm[152].y-lm[10].y)*RS,i,arr;
+  if(kind==="lips"){
+    x.beginPath();tracePath(x,lm,LIPS_OUT);x.closePath();tracePath(x,lm,LIPS_IN);x.closePath();x.fill("evenodd");
+    var cx=0,cy=0;for(i=0;i<LIPS_OUT.length;i++){cx+=lm[LIPS_OUT[i]].x;cy+=lm[LIPS_OUT[i]].y;}
+    cx=cx/LIPS_OUT.length*RS;cy=cy/LIPS_OUT.length*RS;
+    var ax=cvA.getContext("2d");ax.clearRect(0,0,RS,RS);
+    ax.translate(cx,cy);ax.scale(0.93,0.93);ax.translate(-cx,-cy);ax.drawImage(cvB,0,0);ax.setTransform(1,0,0,1,0,0);
+    arr=canvasAlpha(cvA);
+  }else if(kind==="eyes"){
+    polyPath(x,lm,EYE_L);x.fill();polyPath(x,lm,EYE_R);x.fill();
+    arr=canvasAlpha(cvB);
+  }else if(kind==="brows"){
+    x.lineCap="round";x.lineJoin="round";x.lineWidth=Math.max(2,fw*0.09);
+    x.beginPath();tracePath(x,lm,BROW_A);x.stroke();
+    x.beginPath();tracePath(x,lm,BROW_B);x.stroke();
+    arr=canvasAlpha(cvB);
+  }else{ /* nose: bridge stroke + tip ellipse + nostril bar */
+    x.lineCap="round";x.lineWidth=Math.max(2,fw*0.10);
+    x.beginPath();
+    x.moveTo(lm[168].x*RS,lm[168].y*RS);x.lineTo(lm[197].x*RS,lm[197].y*RS);
+    x.lineTo(lm[195].x*RS,lm[195].y*RS);x.lineTo(lm[5].x*RS,lm[5].y*RS);
+    x.lineTo(lm[1].x*RS,lm[1].y*RS);x.stroke();
+    x.beginPath();x.ellipse(lm[1].x*RS,lm[1].y*RS,Math.max(2,fw*0.14),Math.max(2,fh*0.13),0,0,7);x.fill();
+    x.lineWidth=Math.max(2,fw*0.13);
+    x.beginPath();x.moveTo(lm[94].x*RS,lm[94].y*RS);x.lineTo(lm[2].x*RS,lm[2].y*RS);x.stroke();
+    arr=canvasAlpha(cvB);
+  }
+  for(i=0;i<N;i++)arr[i]*=bound[i]*(1-0.85*hairArr[i]);
+  return arr;
+}
+function renderCanvases(){
+  var i,g,name;
+  for(g=0;g<GROUPS.length;g++){name=GROUPS[g];if(ema[name])setCanvas(name,ema[name]);}
+  var e1=ema.eyes,e2=ema.brows,e3=ema.nose,e4=ema.lips,hh=ema.hair;
+  var f=new Float32Array(N),nh=new Float32Array(N);
+  for(i=0;i<N;i++){
+    var m=0;
+    if(e1&&e1[i]>m)m=e1[i];if(e2&&e2[i]>m)m=e2[i];if(e3&&e3[i]>m)m=e3[i];if(e4&&e4[i]>m)m=e4[i];
+    f[i]=m;nh[i]=hh?1-hh[i]:1;
+  }
+  setCanvas("features",f);setCanvas("notHair",nh);
+}
+function setCanvas(name,arr){
+  arrToCanvas(cvT,arr,RS,RS);
+  var cv=canvs[name];if(!cv){cv=mkCv(RC,RC);canvs[name]=cv;}
+  var x=cv.getContext("2d");x.clearRect(0,0,RC,RC);x.imageSmoothingEnabled=true;x.drawImage(cvT,0,0,RC,RC);
+}
+function buildGroups(res,lm){
+  try{
+    var i,mw=0,mh=0,skinSrc=null,hairSrc=null;
+    var cms=res.confidenceMasks;
+    if(cms&&cms.length>=6){
+      var hA=null,bA=null,fA=null;
+      try{hA=cms[1].getAsFloat32Array();bA=cms[2].getAsFloat32Array();fA=cms[3].getAsFloat32Array();mw=cms[1].width;mh=cms[1].height;}catch(e){}
+      if(hA&&bA&&fA&&mw>0&&hA.length===mw*mh){
+        skinSrc=new Float32Array(mw*mh);hairSrc=new Float32Array(mw*mh);
+        for(i=0;i<mw*mh;i++){hairSrc[i]=hA[i];skinSrc[i]=bA[i]>fA[i]?bA[i]:fA[i];}
+      }
+    }
+    if(!skinSrc&&res.categoryMask){
+      var cm=res.categoryMask;mw=cm.width;mh=cm.height;var data=null;
+      try{data=cm.getAsUint8Array();}catch(e){}
+      if(data&&data.length===mw*mh){
+        skinSrc=new Float32Array(mw*mh);hairSrc=new Float32Array(mw*mh);
+        for(i=0;i<mw*mh;i++){var v=data[i];if(v===1)hairSrc[i]=1;else if(v===2||v===3)skinSrc[i]=1;}
+      }
+    }
+    if(!skinSrc)return;
+    arrToCanvas(cvA,skinSrc,mw,mh);var skinArr=canvasAlpha(cvA);
+    arrToCanvas(cvB,hairSrc,mw,mh);var hairArr=canvasAlpha(cvB);
+    var targets={skin:skinArr,hair:hairArr};
+    if(lm&&lm.length>300&&lm[234]&&lm[454]&&lm[10]&&lm[152]){
+      var bx=cvC.getContext("2d");
+      bx.clearRect(0,0,RS,RS);bx.drawImage(cvA,0,0);
+      bx.fillStyle="#ffffff";polyPath(bx,lm,OVAL);bx.fill();
+      var bound=canvasAlpha(cvC);
+      targets.lips=landmarkGroup("lips",lm,bound,hairArr);
+      targets.eyes=landmarkGroup("eyes",lm,bound,hairArr);
+      targets.brows=landmarkGroup("brows",lm,bound,hairArr);
+      targets.nose=landmarkGroup("nose",lm,bound,hairArr);
+    }else{
+      targets.lips=zeroArr();targets.eyes=zeroArr();targets.brows=zeroArr();targets.nose=zeroArr();
+    }
+    for(var g=0;g<GROUPS.length;g++){
+      var name=GROUPS[g],t=targets[name];if(!t)continue;
+      if(!ema[name])ema[name]=new Float32Array(t);
+      else{var e=ema[name];for(i=0;i<N;i++)e[i]+=(t[i]-e[i])*0.45;}
+    }
+    buildId++;lastBuildAt=performance.now();sampleCache={};
+    renderCanvases();
+  }catch(e){/* parsing is best-effort: consumers fall back to v10 */}
+}
+function startInit(){
+  if(initP||failed)return;
+  initP=(async function(){
+    try{
+      var mod=await import(CDN);
+      var fileset=await mod.FilesetResolver.forVisionTasks(WASM);
+      var mk=async function(mode){
+        var opts={baseOptions:{modelAssetPath:MULTI_URL,delegate:"GPU"},runningMode:mode,outputCategoryMask:true,outputConfidenceMasks:true};
+        try{return await mod.ImageSegmenter.createFromOptions(fileset,opts);}
+        catch(_){opts.baseOptions.delegate="CPU";return await mod.ImageSegmenter.createFromOptions(fileset,opts);}
+      };
+      segV=await mk("VIDEO");segI=await mk("IMAGE");segReady=true;
+    }catch(e){failed=true;}
+  })();
+}
+function pump(src,lm,mode,tab){
+  if(failed||!src)return;
+  if(tab!=="makeup"&&tab!=="color"&&tab!=="skin")return;
+  lastMode=mode;
+  if(!segReady){startInit();return;}
+  if(mode==="photo"){
+    var sig=(src.src?src.src.length:0)+"|"+tab+"|"+(lm&&lm[1]?(Math.round(lm[1].x*256)+","+Math.round(lm[1].y*256)):"nolm");
+    if(sig===photoSig&&lastBuildAt>0)return;
+    photoSig=sig;
+    try{var res=segI.segment(src);if(res)buildGroups(res,lm);}catch(e){}
+    return;
+  }
+  if(pendingRes){var pr=pendingRes,pl=pendingLm;pendingRes=null;pendingLm=null;buildGroups(pr,pl);}
+  var now=performance.now();
+  if(busy||now-lastRun<90)return;
+  busy=true;lastRun=now;
+  var ts=Math.max(now,lastTs+1);lastTs=ts;
+  try{
+    var out=null;
+    var res2=segV.segmentForVideo(src,ts,function(x){pendingRes=x;pendingLm=lm;busy=false;});
+    if(res2&&(res2.categoryMask||res2.confidenceMasks))out=res2;
+    if(out){busy=false;buildGroups(out,lm);}
+    else setTimeout(function(){busy=false;},400);
+  }catch(e){busy=false;}
+}
+function reset(){
+  ema={};canvs={};sampleCache={};photoSig="";lastBuildAt=0;pendingRes=null;pendingLm=null;buildId++;
+}
+function ready(){return !!(segReady&&!failed&&lastBuildAt>0);}
+function canvasFor(name){
+  if(!ready())return null;
+  if(lastMode==="live"&&performance.now()-lastBuildAt>900)return null;
+  return canvs[name]||null;
+}
+function sample(name,w,h){
+  var key=name+"_"+w+"x"+h+"_"+buildId;
+  if(sampleCache[key])return sampleCache[key];
+  var cv=canvasFor(name);if(!cv)return null;
+  var sc=mkCv(w,h),sx=sc.getContext("2d");
+  sx.imageSmoothingEnabled=true;sx.clearRect(0,0,w,h);sx.drawImage(cv,0,0,w,h);
+  var d=null;try{d=sx.getImageData(0,0,w,h).data;}catch(e){return null;}
+  var out=new Float32Array(w*h);
+  for(var i=0;i<w*h;i++)out[i]=d[i*4+3]/255;
+  sampleCache[key]=out;return out;
+}
+window.PARSE={pump:pump,reset:reset,ready:ready,canvasFor:canvasFor,sample:sample,isFailed:function(){return failed;}};
+})();
+/*GLAMORA-PARSE-V11-END*/
+
 </script>
 <script type="module">
 
@@ -2424,6 +2758,7 @@ function renderFrame(){
   if(!sw||!sh)return;
   if(performance.now()-S.lumTs>250){S.lumTs=performance.now();sampleLuminance(src);}
   const map=cover(sw,sh,w,h);
+  if(window.PARSE){try{PARSE.pump(S.mode==="live"?video:S.photoSrc,S.lastFace,S.mode,S.tab);}catch(e){}}
   if(S.mode==="photo"&&!S.lastSeg&&!S.cineSegTried&&window.CINE&&window.CINE.wantSeg&&window.CINE.wantSeg()&&window.ENG.segImage){S.cineSegTried=true;try{const sres=window.ENG.segImage.segment(S.photoSrc);if(sres&&sres.categoryMask)S.lastSeg=sres;}catch(e){}}
   if(splitActive()){
     if(proc.width!==w||proc.height!==h){proc.width=w;proc.height=h;}
@@ -2464,6 +2799,7 @@ async function startCamera(){
   if(S.mode==="live")return;
   stopStream();S.photoSrc=null;
   if(window.STAGE.resetHairMask)window.STAGE.resetHairMask();
+  if(window.PARSE)PARSE.reset();
   status("Loading on-device models (MediaPipe) — first load can take a few seconds…");
   try{await window.ENG.loadEngine(m=>status(m));}
   catch(e){status("Model load failed — check connection once, then use the Photo door. ("+e.message+")");return;}
@@ -2483,6 +2819,7 @@ async function startPhoto(file){
   if(!file)return;
   stopStream();S.mode=null;S.cineSegTried=false;
   if(window.STAGE.resetHairMask)window.STAGE.resetHairMask();
+  if(window.PARSE)PARSE.reset();
   status("Loading on-device models…");
   try{await window.ENG.loadEngine(m=>status(m));}
   catch(e){status("Model load failed — check connection once and retry. ("+e.message+")");return;}
