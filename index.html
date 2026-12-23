@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GLAMORA LIVE v5 — The Beauty Mall</title>
+<title>GLAMORA LIVE v6 — The Beauty Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -184,6 +184,36 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
 #hairSw{max-height:196px;overflow-y:auto;padding:4px 2px}
 #wigStyles .pill,#cutStyles .pill{white-space:nowrap}
 
+/* ---------- v6: RENDER door, Settings, Duo wide groundwork ---------- */
+#gearBtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.30);background:rgba(22,14,6,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#gearBtn svg{width:18px;height:18px;stroke:#f3e7d3;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cta.renderBtn{background:linear-gradient(135deg,#e9c886,#c9963f);color:#241703;font-weight:800;letter-spacing:.05em;box-shadow:0 4px 18px rgba(201,150,63,.5)}
+.ovl{position:fixed;inset:0;z-index:80;background:rgba(10,6,2,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.ovl.hidden{display:none!important}
+.panel{width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;background:var(--glass);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);border:1px solid var(--line);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));color:var(--ink);box-shadow:0 -12px 44px rgba(0,0,0,.45)}
+.panel h3{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:6px}
+.panel .sub{color:var(--mut);font-size:12px;line-height:1.55}
+.panel .fld{margin-top:12px}
+.panel .fld label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.panel .fld input[type="text"],.panel .fld input[type="password"]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--cardline);background:var(--card);color:var(--ink);font-size:14px}
+.panel .spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);margin:18px auto;animation:rspin .9s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+.panel .err{color:var(--warn);font-size:12.5px;line-height:1.55;margin-top:8px;white-space:pre-wrap}
+/* Duo / wide groundwork (iPhone Duo unfolded, landscape, tablets): the stage
+   video/canvas already cover via inset:0 + object-fit:cover once .app is
+   allowed full width; sheets become a right-side panel so the mirror stays
+   fully visible beside the controls; tab bar stays reachable at the bottom
+   of the stage area; dvh units keep fold/unfold resizes clip-free. */
+@media (min-width:700px), (min-aspect-ratio:11/10){
+  .app{max-width:none}
+  #sheet{left:auto;right:12px;top:12px;bottom:12px;width:min(420px,44vw);max-height:calc(100dvh - 24px);border-radius:24px}
+  #sheet.closed{transform:translateX(16px)}
+  #tabbar{left:12px;right:auto;transform:none;width:min(600px,54vw)}
+  #stageStatus{right:auto;max-width:52vw}
+  .ovl{align-items:center}
+  .panel{border-radius:24px;margin:14px}
+}
+
 
 </style>
 </head>
@@ -213,6 +243,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <button id="modePhotoBtn">PHOTO</button>
     </div>
     <button id="flipBtn" aria-label="Flip camera"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    <button id="gearBtn" aria-label="Render settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
     <button class="tbtn" data-t="ivory">Day</button>
     <button class="tbtn" data-t="bronze">Night</button>
   </header>
@@ -268,6 +299,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <div class="pills" id="linerPills"><button class="pill on" data-v="on">On</button><button class="pill" data-v="off">Off</button></div>
       <label class="tgl"><input type="checkbox" id="splitMakeup"> Live split before / after — drag the line on stage</label>
       <div class="rowbtns"><button class="cta capBtn">Capture this look</button><button class="cta ghost" id="mkAdd">Add makeup to Look Card</button></div>
+      <div class="rowbtns"><button class="cta renderBtn" data-render="makeup">RENDER MY LOOK — AI PHOTO</button></div>
     </section>
 
     <!-- COLOR -->
@@ -327,6 +359,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <label class="lbl">Tint strength</label><input type="range" id="hairAlpha" min="10" max="90" value="55">
       <div style="display:flex;justify-content:space-between;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;font-size:13.5px"><span id="hairDoorLabel">Honey Blonde · Solid</span><b id="hairDoorPrice" style="color:var(--acc)">$180</b></div>
       <div class="rowbtns"><button class="cta ghost" id="colorAdd">Add this color to Look Card</button></div>
+      <div class="rowbtns"><button class="cta renderBtn" data-render="color">RENDER MY LOOK — AI PHOTO</button></div>
       <div class="honest" id="hairNote"><b>Mask honesty:</b> hair mask = MediaPipe dedicated hair segmenter (hair_segmenter.tflite, 781,618 bytes, verified HTTP 200 at build time), with the selfie multiclass segmenter (category: hair) as automatic fallback, plus frame-to-frame smoothing and soft confidence feathering. If no segmenter can load on this device, Color Lab falls back to a face-oval-guided tint region and labels it on screen: "Guided preview — full AI color render in Photo mode". It never fakes a mask.</div>
       <label class="tgl"><input type="checkbox" id="splitColor"> Live split before / after — drag the line on stage</label>
       <div class="rowbtns"><button class="cta capBtn">Capture this look</button></div>
@@ -365,6 +398,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <div style="display:flex;justify-content:space-between;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;font-size:13.5px"><span id="doorLabel">The Socialite · 22" · wig only</span><b id="doorPrice" style="color:var(--acc)">$630</b></div>
       <p class="foot" id="wigStyleLine">Style preview: Long Layers · as a cut service $75 · 1h (add it from Cut Studio)</p>
       <div class="rowbtns"><button class="cta capBtn">Capture this look</button></div>
+      <div class="rowbtns"><button class="cta renderBtn" data-render="wig">RENDER MY LOOK — AI PHOTO</button></div>
     </section>
 
     <!-- CUT -->
@@ -388,6 +422,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       </div>
       <p class="foot" id="cutStyleLine">Long Layers · $75 · 1h in the chair</p>
       <div class="rowbtns"><button class="cta capBtn">Capture this cut</button><button class="cta ghost" id="cutAdd">Add this cut to Look Card</button></div>
+      <div class="rowbtns"><button class="cta renderBtn" data-render="cut">RENDER MY LOOK — AI PHOTO</button></div>
     </section>
 
     <!-- NAILS -->
@@ -424,6 +459,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       </div>
       <div style="display:flex;justify-content:space-between;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;font-size:13.5px"><span id="nailCap">Almond · Cherry · Gloss — full set</span><b style="color:var(--acc)">$70</b></div>
       <div class="rowbtns"><button class="cta capBtn">Capture this set</button><button class="cta ghost" id="nailAdd">Add set to Look Card · $70</button></div>
+      <p class="foot">Live preview only — photo render coming for this room.</p>
     </section>
 
     <!-- SKIN -->
@@ -441,6 +477,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
       <div class="sect">Your reading</div>
       <div class="readout" id="skinOut">No reading yet — open the camera and hold still in soft, even light.</div>
       <div class="rowbtns"><button class="cta capBtn">Capture this reading</button></div>
+      <p class="foot">Live preview only — photo render coming for this room.</p>
     </section>
 
     <!-- LOOK -->
@@ -515,7 +552,7 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
         <div id="qrBox" style="display:flex;justify-content:center;padding:6px 0"></div>
         <p id="qrNote" style="margin-top:6px"><b>Put this on the salon mirror</b> — clients open GLAMORA, no download.<br>https://rodkeratin.github.io/glamora/</p>
       </div>
-      <p class="foot">GLAMORA LIVE v5 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
+      <p class="foot">GLAMORA LIVE v6 — standalone build, not tied to EasyBeautyAI. Sample catalog prices. All processing on-device via MediaPipe Tasks Vision; models load from Google MediaPipe storage and jsDelivr CDN. Live camera needs HTTPS or a file open in a modern browser, plus camera permission. Your photo never leaves your phone.</p>
     </section>
   </div>
 
@@ -529,6 +566,59 @@ input[type=color]{width:52px;height:36px;border:1px solid var(--cardline);border
     <button data-tab="look"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>Look</button>
   </nav>
 
+
+  <!-- v6: RENDER overlay — consent / progress / setup / error / result -->
+  <div class="ovl hidden" id="renderUI">
+    <div class="panel">
+      <div id="rvConsent" class="hidden">
+        <h3>One photo, one render</h3>
+        <p class="sub">Your photo goes to the render service you configured and comes right back. GLAMORA stores nothing.</p>
+        <div class="rowbtns"><button class="cta ghost" id="rvCancel">Cancel</button><button class="cta" id="rvContinue">Continue</button></div>
+      </div>
+      <div id="rvProgress" class="hidden">
+        <h3>Rendering your look…</h3>
+        <div class="spin"></div>
+        <p class="sub" id="rvProgTxt" style="text-align:center">Rendering… 0s</p>
+      </div>
+      <div id="rvSetup" class="hidden">
+        <h3>Render lane not set up yet</h3>
+        <p class="sub">The AI photo render runs on your own free Cloudflare account (about 91 renders a day, $0). Add it once in Settings — GLAMORA never asks again, and your key stays on this phone.</p>
+        <div class="rowbtns"><button class="cta ghost" id="rvSetupClose">Not now</button><button class="cta" id="rvSetupBtn">SET UP</button></div>
+      </div>
+      <div id="rvError" class="hidden">
+        <h3>That render didn't come back</h3>
+        <p class="err" id="rvErrTxt"></p>
+        <p class="sub">Your live preview is untouched. Check the key in Settings, or try again.</p>
+        <div class="rowbtns"><button class="cta ghost" id="rvErrClose">Close</button><button class="cta ghost" id="rvErrSettings">Settings</button></div>
+      </div>
+      <div id="rvResult" class="hidden">
+        <h3>Your rendered look</h3>
+        <div class="ba" style="margin-top:8px">
+          <img id="rvBefore" alt="Your photo before the render">
+          <div class="afterWrap" id="rvAfterWrap" style="width:55%"><img id="rvAfter" alt="AI render of your photo"></div>
+          <span class="lbl2" style="left:8px">BEFORE</span><span class="lbl2" style="right:8px;color:var(--acc2)">AI RENDER</span>
+        </div>
+        <input type="range" id="rvRange" min="5" max="95" value="55" style="width:100%;margin-top:10px">
+        <p class="foot">AI render — your photo, restyled. A photoreal AI result of your own photo; your live AR preview stays on stage underneath.</p>
+        <div class="rowbtns"><button class="cta" id="rvUse">Use as my AFTER</button><button class="cta ghost" id="rvSave">Save</button></div>
+        <div class="rowbtns"><button class="cta ghost" id="rvAgain">Render again</button><button class="cta ghost" id="rvClose">Close</button></div>
+      </div>
+    </div>
+  </div>
+  <!-- v6: Settings overlay (BYOK render lanes) -->
+  <div class="ovl hidden" id="settingsUI">
+    <div class="panel">
+      <h3>Render settings</h3>
+      <p class="sub">The Photo Render door runs on <b>your own free Cloudflare account</b>. Paste the two values once — they are saved only on this phone, and GLAMORA never asks again.</p>
+      <div class="fld"><label for="cfAccount">Cloudflare Account ID</label><input type="text" id="cfAccount" autocomplete="off" placeholder="Account ID"></div>
+      <div class="fld"><label for="cfToken">Cloudflare API Token</label><input type="password" id="cfToken" autocomplete="off" placeholder="API token (Workers AI)"></div>
+      <div class="fld"><label for="cfWorker">Worker proxy URL (optional)</label><input type="text" id="cfWorker" autocomplete="off" placeholder="https://your-worker… — used instead of the direct API if set"></div>
+      <label class="tgl"><input type="checkbox" id="pollOn"> Back-door lane: Pollinations (kontext) if Cloudflare fails</label>
+      <div class="fld"><label for="pollKey">Pollinations key (optional, only if the back door is on)</label><input type="password" id="pollKey" autocomplete="off" placeholder="pk_… publishable key"></div>
+      <p class="foot">Free: ~91 renders/day on your own Cloudflare account. Your key stays on this phone.</p>
+      <div class="rowbtns"><button class="cta ghost" id="setCancel">Cancel</button><button class="cta" id="setSave">Save</button></div>
+    </div>
+  </div>
   <input type="file" id="photoInput" accept="image/*" class="hidden">
   <input type="file" id="inspoInput" accept="image/*" class="hidden">
 </div>
@@ -643,7 +733,7 @@ async function makeLandmarkers(mod,FilesetResolver){
 }
 function loadEngine(statusFn){
   if(enginePromise)return enginePromise;
-  enginePromise=(async()=>{statusFn("Loading on-device models (MediaPipe) — first load can take a few seconds…");const mod=await import(CDN);await makeLandmarkers(mod,mod.FilesetResolver);statusFn(hairState.maskOk?("Models ready. Hair mask: "+(hairState.segKind==="hair"?"dedicated hair segmenter":"real segmentation (multiclass hair category)")+" — smoothed live, feathered edges."):"Models ready. Hair segmenter unavailable on this device — Color Lab uses the labeled guided preview.");return true;})();
+  enginePromise=(async()=>{statusFn("Loading on-device models (MediaPipe) — first load can take a few seconds…");const mod=await import(CDN);await makeLandmarkers(mod,mod.FilesetResolver);statusFn(hairState.maskOk?("Models ready. Hair mask: "+(hairState.segKind==="hair"?"dedicated hair segmenter":"real segmentation (multiclass hair category)")+" — smoothed live, feathered edges."):"Models ready. Hair segmenter unavailable on this device — Color Lab uses the labeled guided preview.");return true;})().catch(e=>{enginePromise=null;throw e;});
   return enginePromise;
 }
 // Bridge for the engine script below (separate module scope)
@@ -951,7 +1041,7 @@ function sampleSkin(r,source,srcW,srcH,lm,map){
     +`<p style="color:var(--mut)">Foundation direction: ${undertone.startsWith("Warm")?"golden / warm-neutral shades":undertone.startsWith("Cool")?"rosy / cool-neutral shades":"neutral shades"} in the ${depth.toLowerCase()} range. <b>Appearance education only — never a diagnosis.</b></p>`;
   Object.values(pts).forEach(i=>{const p=lm[i];if(!p)return;r.ctx.beginPath();r.ctx.arc(map.X(p.x),map.Y(p.y),5,0,7);r.ctx.strokeStyle="#8fd0a0";r.ctx.lineWidth=2;r.ctx.stroke();});
 }
-window.STAGE={drawMakeup,drawWig,drawNails,applyHairMask,drawGuidedHair,sampleSkin,drawSkinSmooth,cover,hexRgb};
+window.STAGE={drawMakeup,drawWig,drawNails,applyHairMask,drawGuidedHair,sampleSkin,drawSkinSmooth,cover,hexRgb,resetHairMask:()=>{smMask=null;smMW=0;smMH=0;}};
 </script>
 <script type="module">
 
@@ -1101,7 +1191,8 @@ const skinShim={ctx:fctx};
 const captures=[];
 let lastStatus="";
 function status(msg){if(msg===lastStatus)return;lastStatus=msg||"";if(!msg){statusEl.classList.add("hidden");return;}statusEl.classList.remove("hidden");statusEl.textContent=msg;}
-function stageSize(){const r=fx.getBoundingClientRect();const w=Math.max(2,Math.round(r.width)),h=Math.max(2,Math.round(r.height));if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h;}return{w,h};}
+let stageDpr=1;
+function stageSize(){const r=fx.getBoundingClientRect();stageDpr=Math.min(window.devicePixelRatio||1,2);const w=Math.max(2,Math.round(r.width*stageDpr)),h=Math.max(2,Math.round(r.height*stageDpr));if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h;}return{w,h};}
 function needsFor(tab){return tab==="nails"?"hand":(tab==="color"?"seg":"face");}
 function segVideoCall(v,ts){let out=null;try{const res=window.ENG.segVideo.segmentForVideo(v,ts,x=>{out=x;});if(res&&res.categoryMask)out=res;}catch(e){}return out;}
 function detectLive(ts){
@@ -1170,7 +1261,7 @@ function renderFrame(){
     fctx.clearRect(0,0,w,h);
     fctx.save();fctx.beginPath();fctx.rect(0,0,sx,h);fctx.clip();fctx.drawImage(src,map.dx,map.dy,map.dw,map.dh);fctx.restore();
     fctx.save();fctx.beginPath();fctx.rect(sx,0,w-sx,h);fctx.clip();fctx.drawImage(proc,0,0);fctx.restore();
-    splitBar.classList.remove("hidden");splitBar.style.left=sx+"px";
+    splitBar.classList.remove("hidden");splitBar.style.left=(sx/stageDpr)+"px";
   }else{
     splitBar.classList.add("hidden");
     drawProcessed(fctx,src,sw,sh,w,h,map);
@@ -1201,6 +1292,7 @@ function setModeUI(){
 async function startCamera(){
   if(S.mode==="live")return;
   stopStream();S.photoSrc=null;
+  if(window.STAGE.resetHairMask)window.STAGE.resetHairMask();
   status("Loading on-device models (MediaPipe) — first load can take a few seconds…");
   try{await window.ENG.loadEngine(m=>status(m));}
   catch(e){status("Model load failed — check connection once, then use the Photo door. ("+e.message+")");return;}
@@ -1219,6 +1311,7 @@ async function startCamera(){
 async function startPhoto(file){
   if(!file)return;
   stopStream();S.mode=null;
+  if(window.STAGE.resetHairMask)window.STAGE.resetHairMask();
   status("Loading on-device models…");
   try{await window.ENG.loadEngine(m=>status(m));}
   catch(e){status("Model load failed — check connection once and retry. ("+e.message+")");return;}
@@ -1289,7 +1382,8 @@ splitBar.addEventListener("pointermove",e=>{
 });
 splitBar.addEventListener("pointerup",()=>{splitDrag=false;});
 splitBar.addEventListener("pointercancel",()=>{splitDrag=false;});
-window.addEventListener("resize",()=>{if(S.mode==="photo")renderFrame();});
+window.addEventListener("resize",()=>{if(S.mode)renderFrame();});
+window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(S.mode)renderFrame();},60);});
 // ---------- Capture -> Beauty Card ----------
 function capture(){
   if(!S.mode){status("Open the camera or a photo first — then Capture freezes the look.");return;}
@@ -1415,5 +1509,292 @@ setModeUI();
 })();
 </script>
 
+<script>
+/*GLAMORA-RENDER-V6-START*/
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.from(document.querySelectorAll(s))};
+/* =====================================================================
+   LOCKED PROMPT LIBRARY v1 (render-prompts-locked.md) — embedded verbatim.
+   Assembly order is fixed: Identity prefix -> room template -> preset
+   modifier -> strength -> Identity suffix -> Negative (as "Avoid: ...").
+   ===================================================================== */
+var ID_PRE="Edit this exact photo. Keep the same person: identical face, identical facial features, identical skin tone, identical body, identical pose, identical clothing, identical background, identical camera angle and identical lighting. Change ONLY what is described below — nothing else in the photo may change. The result must look like a real photograph taken in a high-end salon: photorealistic, natural skin texture with visible pores, real individual hair strands, true-to-life color, no beauty filter, no plastic or airbrushed look, no cartoon or illustration style.";
+var ID_SUF="The person's identity must be unmistakably the same as in the original photo. Do not beautify, slim, reshape or rejuvenate the face unless the instruction above explicitly asks for a makeup or skin finish. No text, no watermark, no logo, no frame, no split screen, no before-and-after panel — one single clean photograph.";
+var NEG="different person, changed face, reshaped face, face swap, beautified face, younger face, older face, plastic skin, airbrushed skin, cartoon, illustration, CGI, doll-like, blurry, distorted hands, extra fingers, deformed fingers, warped jewelry, changed clothes, changed background, changed lighting, text, watermark, logo, signature, split screen, collage, duplicate person, celebrity likeness";
+function lock(body){return ID_PRE+"\n\n"+body+"\n\n"+ID_SUF+"\n\nAvoid: "+NEG;}
+/* ----- Color room ----- */
+var COLOR_TPL="Recolor the person's hair only, using professional salon technique.\n{{TECHNIQUE_LINE}}\nShade: {{SHADE_LINE}}.\nApply the color to every visible hair strand, including baby hairs at the hairline and the hair behind the shoulders, with natural dimension — lighter where light hits, deeper in shadow — and a healthy salon shine. Do not change the haircut, the length, the part or the hairstyle. Do not tint the skin, eyebrows, eyelashes, clothing or background; if any color bleeds outside the hair, remove it.";
+var TECH={
+ solid:"Technique: SOLID ALL-OVER COLOR. One even shade from roots to ends, full coverage, uniform saturation, the way a single-process salon color looks after a gloss finish.",
+ balayage:"Technique: BALAYAGE. Hand-painted, freehand lightening: keep the roots and the top section in her natural base color, then melt the new shade in gradually starting around the mid-lengths, brightest and most concentrated at the ends and in soft face-framing pieces around the face. No harsh lines, no visible stripes — a soft, sun-kissed gradient a colorist would charge for, with the deepest color at the root and the lightest at the tips.",
+ ombre:"Technique: OMBRÉ. A smooth two-tone gradient: the top third of the hair stays in her natural root color, then transitions seamlessly into the new shade, fully saturated from the mid-lengths to the ends. The blend zone must be soft and melted with no hard line.",
+ highlights:"Technique: HIGHLIGHTS. Fine, woven ribbon highlights in the new shade foiled through her natural base color: brightest around the face (money piece), finer and sparser toward the back, running from just off the root to the ends. Her natural base stays visible between the ribbons — dimensional, never a solid blanket of color."};
+var FAM={blonde:"a luminous blonde with a glossy, freshly-toned salon finish",brown:"a rich brunette with deep shine and soft tonal dimension",red:"a vivid salon red with jewel depth and a glass-like shine",copper:"a fiery copper with metallic warmth and high shine",cool:"a cool, smoky shade with every trace of warmth and brassiness removed",black:"a deep black with a mirror gloss finish",vivid:"a bold fashion color, fully saturated, editorial and glossy — still real hair on a real person"};
+var SHADES={
+ "Honey Blonde":["blonde","warm golden honey blonde, rich and sunlit"],
+ "Golden Blonde":["blonde","classic bright gold blonde, warm and radiant"],
+ "Champagne Blonde":["blonde","soft champagne blonde, creamy with a whisper of warmth"],
+ "Platinum":["blonde","near-white platinum blonde, clean and icy-bright"],
+ "Vanilla Cream":["blonde","pale vanilla-cream blonde, soft and milky"],
+ "Strawberry Blonde":["blonde","blonde kissed with copper-rose warmth"],
+ "Beige Blonde":["blonde","neutral beige blonde, balanced, neither gold nor ash"],
+ "Espresso":["brown","very deep espresso brown, almost black, cool and glossy"],
+ "Chestnut":["brown","warm chestnut brown with chestnut-red undertones"],
+ "Chocolate":["brown","smooth milk-chocolate brown, warm and even"],
+ "Mocha":["brown","mocha brown, a balance of warm and cool, softly muted"],
+ "Caramel Brown":["brown","brown melted with golden caramel ribbons of lightness"],
+ "Hazelnut":["brown","light warm hazelnut brown, soft and golden"],
+ "Mushroom Brown":["brown","cool, smoky mushroom brown with an ashy taupe cast"],
+ "Cherry Red":["red","bright cherry red, bold and glossy"],
+ "Ruby":["red","deep ruby red, jewel-toned and rich"],
+ "Merlot":["red","dark wine merlot red, deep and sophisticated"],
+ "Garnet":["red","garnet red, deep red with a cool jewel undertone"],
+ "Mahogany":["red","mahogany, red-brown with warm copper depth"],
+ "Copper":["copper","true bright copper, orange-copper like polished metal"],
+ "Ginger":["copper","natural ginger, softer orange-red like natural red hair"],
+ "Amber Copper":["copper","copper deepened with amber gold"],
+ "Rose Copper":["copper","copper softened with a rose-pink blush"],
+ "Burnt Copper":["copper","deep burnt copper, darker and moodier, brown-copper"],
+ "Ash Blonde":["cool","smoky ash blonde, cool and muted"],
+ "Ash Brown":["cool","cool ash brown, taupe-toned, no warmth"],
+ "Smoky Ash":["cool","deep smoky ash, grey-cast and moody"],
+ "Silver Grey":["cool","luminous silver grey, metallic and even"],
+ "Pearl Ash":["cool","pale pearl-ash blonde with an iridescent sheen"],
+ "Icy Platinum":["cool","ice-white platinum with a cool blue-white cast"],
+ "Jet Black":["black","pure jet black, deepest possible, blue-gloss shine"],
+ "Soft Black":["black","soft natural black, one step off pure black, gentle"],
+ "Blue Black":["black","black with a visible deep-blue sheen in the light"],
+ "Espresso Black":["black","black warmed with the faintest espresso-brown depth"],
+ "Raven":["black","raven black, intense with a cool violet-black sheen"],
+ "Burgundy":["vivid","deep burgundy wine-purple red, rich and dark"],
+ "Emerald Vivid":["vivid","vivid emerald green, jewel-saturated"],
+ "Violet":["vivid","rich violet purple, deep and luminous"],
+ "Rose Pink":["vivid","rose pink, soft but clearly pink, romantic"],
+ "Cobalt Blue":["vivid","electric cobalt blue, bold and saturated"],
+ "Teal":["vivid","deep teal blue-green, saturated and glossy"],
+ "Lavender":["vivid","pastel lavender purple, soft and dreamy"]};
+/* ----- Hairstyle room (Wig + Cut share the 25 styles) ----- */
+var STYLE_TPL="Restyle the person's hair into a new hairstyle. {{ROOM_LINE}}\nStyle: {{STYLE_LINE}}.\nKeep her natural hair color exactly as it is in the photo unless a color render was already applied. The hair must sit naturally on her head — correct hairline, realistic volume and weight, individual strands, natural flyaways, and shadows that match the lighting of the photo. Do not change her face, makeup, skin, clothing or background.";
+var ROOM_CUT="This is her own hair, cut and styled this way in a salon.";
+var ROOM_WIG="This is a premium human-hair wig worn naturally, with a realistic lace-front hairline — it must read as real hair, never as a costume or a helmet.";
+var STYLE_MOD={
+ "Pixie":"a chic pixie cut — very short tapered sides and back, longer textured length on top, soft side-swept fringe",
+ "Classic Pixie":"a classic pixie — short and neat all over, softly layered, short side fringe, elegant and close to the head",
+ "French Bob":"a French bob — chin-length blunt bob, slightly tucked under at the ends, with a soft full fringe, effortlessly Parisian",
+ "Buzz Fade":"a buzz fade — very short clipped hair with a clean skin fade on the sides, sharp and even",
+ "Classic Bob":"a classic bob — jaw-to-chin length, blunt even ends, sleek with a gentle inward curve, center part",
+ "Long Bob":"a long bob (lob) — collarbone length, blunt ends, sleek and polished, center part",
+ "A-Line Bob":"an A-line bob — shorter at the back, angled longer toward the front, sharp clean lines, sleek finish",
+ "Lob":"a relaxed lob — shoulder-grazing length, soft blunt ends, loose natural movement, middle part",
+ "Shoulder Waves":"shoulder-length soft waves — bouncy, polished waves with volume at the roots, ends at the shoulders",
+ "Layered":"a layered medium cut — face-framing layers starting at the cheekbones, feathered ends, lots of movement",
+ "Long Layers":"long layers — hair well past the shoulders with long cascading layers, face-framing pieces, flowing and full",
+ "Beach Waves":"beach waves — long, loose, tousled waves with a matte sun-kissed texture, relaxed center part",
+ "Sleek Straight":"sleek straight hair — long, pin-straight, glass-shine finish, sharp center part, tucked cleanly behind the ears",
+ "Hollywood Waves":"Hollywood waves — long glamorous vintage waves, deep sculpted S-waves, high gloss, swept to one side",
+ "Loose Curls":"loose curls — long soft spiral curls, defined but touchable, natural volume and bounce",
+ "Tight Curls":"tight curls — voluminous springy coils, full rounded shape, defined curl pattern with healthy shine",
+ "Curly Fringe":"curly hair with a curly fringe — soft curls all over with a wispy curled fringe across the forehead",
+ "High Pony":"a high ponytail — hair pulled sleek and high at the crown, long smooth ponytail falling behind, snatched and polished",
+ "Chignon":"a chignon — elegant low bun coiled at the nape, smooth sides, soft face-framing tendrils, timeless and refined",
+ "Top Bun":"a top bun — hair gathered into a neat high bun on the crown, sleek sides, clean and modern",
+ "Twisted Updo":"a twisted updo — softly twisted sections pinned into an elegant updo, romantic texture, a few loose tendrils",
+ "Side Braid":"a side braid — one loose romantic braid swept over one shoulder, soft pulled-apart texture, wispy face pieces",
+ "Crown Braid":"a crown braid — a braided halo woven around the head like a crown, the rest of the hair soft and natural",
+ "Fishtail":"a fishtail braid — an intricate fishtail plait over one shoulder, detailed woven texture, softly loosened",
+ "Full Bangs":"full bangs with long hair — a straight-across full fringe above the eyebrows, the rest of the hair long and flowing"};
+/* ----- Makeup room ----- */
+var MK_TPL="Apply makeup to the person's face only — this is a makeup application, not a face change.\n{{LOOK_LINE}}\n{{STRENGTH_LINE}}\nBlend everything the way a professional makeup artist would: seamless edges, skin that still looks like skin underneath, realistic product texture (no painted-on or sticker look). Do not change her facial features, face shape, hair, clothing or background. Eyebrows are only groomed and filled where the look description says so.";
+var STRENGTH={1:"Intensity: BARELY THERE — the lightest possible hand, a hint of the look, as if she almost wears nothing.",2:"Intensity: SOFT — clearly the look, but gentle and daytime-appropriate.",3:"Intensity: FULL — the complete look at professional salon strength, photo-ready.",4:"Intensity: MAXIMUM — full glam, boldest version of the look, evening/editorial impact."};
+var LOOK_MOD={
+ "Natural":"Look: NATURAL. Sheer skin tint that evens but never hides her skin, a whisper of warm peach blush on the apples of the cheeks, one coat of mascara, brushed-up natural brows, lips in a warm natural nude with a satin finish. No eyeliner, no visible contour.",
+ "Soft Glam":"Look: SOFT GLAM. Luminous medium-coverage foundation, warm bronze eyeshadow softly smoked at the outer corners, fine winged eyeliner, full lashes, rose-pink blush, gentle contour and highlight, glossy rose-nude lips.",
+ "Gala":"Look: GALA. Flawless full-coverage base with a satin finish, deep warm-brown smoky shadow, precise black winged liner, dramatic lashes, sculpted contour and champagne highlight, terracotta blush, classic deep-red lips with a satin finish.",
+ "Editorial":"Look: EDITORIAL. High-fashion makeup: flawless matte-satin base, plum-burgundy graphic eyeshadow blended high toward the brow, sharp liner, sculpted cheeks with a muted mauve blush, deep plum lips, an artistic magazine-cover finish — still on her real face.",
+ "Bronze Goddess":"Look: BRONZE GODDESS. Sun-kissed bronzed skin with golden glow, copper-bronze shimmering eyeshadow, soft brown liner, warm terracotta blush swept high, golden highlight on cheekbones and shoulders of the face, warm caramel-nude glossy lips.",
+ "Berry Chic":"Look: BERRY CHIC. Fresh luminous base, soft plum-mauve eyeshadow, delicate liner, berry-rose blush, and the hero of the look: rich berry lips with a satin finish. Elegant, modern, romantic.",
+ "Smokey Night":"Look: SMOKEY NIGHT. Charcoal and graphite smoky eyes blended seamlessly, black kohl liner smudged at the lash line, dramatic lashes, muted warm blush, soft contour, and balanced nude lips with a satin finish so the eyes stay the hero.",
+ "Fresh No-Makeup":"Look: FRESH NO-MAKEUP. The invisible look: only even out redness with the sheerest tint, keep every freckle, a touch of cream blush in a fresh pink, curled lashes with the lightest mascara coat, lips in a clear balm shine. She must look like she wears nothing at all."};
+/* ----- Assemblers ----- */
+function assembleColor(hs){
+  hs=hs||(window.G&&window.G.hairState)||{name:"Honey Blonde",tech:"solid",color:"#b5762e"};
+  var tech=TECH[hs.tech||"solid"]||TECH.solid;
+  var sh=SHADES[hs.name],shadeLine;
+  if(sh)shadeLine=hs.name+" — "+sh[1]+", "+FAM[sh[0]];
+  else shadeLine=(hs.name||"Custom shade")+" — the exact shade currently selected in the Color Lab ("+(hs.color||"")+")";
+  return lock(COLOR_TPL.replace("{{TECHNIQUE_LINE}}",tech).replace("{{SHADE_LINE}}",shadeLine));
+}
+var selStyle="Long Layers";
+function assembleStyle(room,styleName){
+  var name=styleName||selStyle;
+  var mod=STYLE_MOD[name]||STYLE_MOD["Long Layers"];
+  var body=STYLE_TPL.replace("{{ROOM_LINE}}",room==="wig"?ROOM_WIG:ROOM_CUT).replace("{{STYLE_LINE}}",mod);
+  return lock(body);
+}
+function assembleMakeup(lookName,strength){
+  var look=lookName, str=strength;
+  if(!look){var le=$("#lookPills .pill.on");look=le?le.getAttribute("data-look"):"Natural";}
+  if(!str){var de=$("#lookDots .dot.on");str=de?parseInt(de.getAttribute("data-n"),10):2;}
+  var body=MK_TPL.replace("{{LOOK_LINE}}",LOOK_MOD[look]||LOOK_MOD["Natural"]).replace("{{STRENGTH_LINE}}",STRENGTH[str]||STRENGTH[2]);
+  return lock(body);
+}
+function promptFor(room){
+  if(room==="color")return assembleColor();
+  if(room==="wig")return assembleStyle("wig");
+  if(room==="cut")return assembleStyle("cut");
+  return assembleMakeup();
+}
+/* Track the exact style name tapped (data-v is ambiguous: pixie/lob repeat) */
+["wigStyles","cutStyles"].forEach(function(id){var g=document.getElementById(id);if(g)g.addEventListener("click",function(e){var p=e.target&&e.target.closest?e.target.closest(".pill"):null;if(p&&p.textContent)selStyle=p.textContent.trim();});});
+document.addEventListener("click",function(e){var card=e.target&&e.target.closest?e.target.closest(".stylecard"):null;if(card){var nm=card.querySelector(".scName");if(nm)selStyle=nm.textContent.trim();}});
+/* ----- Photo source: the loaded PHOTO, or the current live frame ----- */
+function grabStagePhoto(){
+  var liveBtn=$("#modeLiveBtn"),photoBtn=$("#modePhotoBtn");
+  var src=null,sw=0,sh=0;
+  if(photoBtn&&photoBtn.classList.contains("on")){var im=$("#photoImg");if(im&&im.naturalWidth){src=im;sw=im.naturalWidth;sh=im.naturalHeight;}}
+  else if(liveBtn&&liveBtn.classList.contains("on")){var v=$("#vid");if(v&&v.videoWidth){src=v;sw=v.videoWidth;sh=v.videoHeight;}}
+  if(!src||!sw||!sh)return null;
+  var c=document.createElement("canvas");c.width=sw;c.height=sh;c.getContext("2d").drawImage(src,0,0);
+  return c;
+}
+function downscale(cv,maxEdge){
+  var w=cv.width,h=cv.height,s=Math.min(1,maxEdge/Math.max(w,h));
+  if(s>=1)return cv;
+  var c=document.createElement("canvas");c.width=Math.max(2,Math.round(w*s));c.height=Math.max(2,Math.round(h*s));
+  c.getContext("2d").drawImage(cv,0,0,c.width,c.height);return c;
+}
+function canvasBlob(cv,type,q){return new Promise(function(res,rej){if(cv.toBlob)cv.toBlob(function(b){b?res(b):rej(new Error("Could not encode the photo."));},type,q);else{try{res(dataURLtoBlob(cv.toDataURL(type,q)));}catch(e){rej(e);}}});}
+function dataURLtoBlob(u){var p=u.split(","),m=p[0].match(/:(.*?);/),bin=atob(p[1]),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:m?m[1]:"image/jpeg"});}
+/* ----- Settings (BYOK — saved once in localStorage, never re-asked) ----- */
+var LS={get:function(k){try{return localStorage.getItem(k)||"";}catch(_){return "";}},set:function(k,v){try{localStorage.setItem(k,v);}catch(_){}}};
+function laneConfig(){return{acct:LS.get("glamora.cf.account"),tok:LS.get("glamora.cf.token"),worker:LS.get("glamora.cf.worker"),poll:LS.get("glamora.poll.on")==="1",pollKey:LS.get("glamora.poll.key")};}
+function cfConfigured(c){return !!(c.worker||(c.acct&&c.tok));}
+function parseRenderResponse(res,lane){
+  var ct=(res.headers&&res.headers.get)?(res.headers.get("content-type")||""):"";
+  if(ct.indexOf("image/")===0){if(!res.ok)throw new Error(lane+" returned HTTP "+res.status);return res.blob();}
+  return res.json().catch(function(){return null;}).then(function(j){
+    if(j){
+      if(j.success===false){var msgs=(j.errors||[]).map(function(e){return e.message||e.code||"";}).filter(Boolean).join("; ");throw new Error(lane+": "+(msgs||("HTTP "+res.status)));}
+      var img=(j.result&&j.result.image)||(j.data&&j.data[0]&&(j.data[0].b64_json||j.data[0].url))||j.image||null;
+      if(typeof img==="string"&&img){
+        if(/^https?:\/\//.test(img))return fetch(img).then(function(r2){return r2.blob();});
+        if(img.indexOf("data:")===0)return dataURLtoBlob(img);
+        return dataURLtoBlob("data:image/jpeg;base64,"+img);
+      }
+    }
+    if(!res.ok)throw new Error(lane+" returned HTTP "+res.status);
+    throw new Error(lane+" sent back a response GLAMORA could not read as an image.");
+  });
+}
+function callCloudflare(c,prompt,blob){
+  var fd=new FormData();fd.append("prompt",prompt);fd.append("input_image_0",blob,"photo.jpg");
+  var url,headers={};
+  if(c.worker){url=c.worker;}
+  else{url="https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(c.acct)+"/ai/run/@cf/black-forest-labs/flux-2-klein-4b";headers["Authorization"]="Bearer "+c.tok;}
+  return fetch(url,{method:"POST",headers:headers,body:fd}).then(function(res){return parseRenderResponse(res,"Cloudflare");});
+}
+function callPollinations(c,prompt,blob){
+  var fd=new FormData();fd.append("image",blob,"photo.jpg");fd.append("prompt",prompt);fd.append("model","kontext");
+  var headers={};if(c.pollKey)headers["Authorization"]="Bearer "+c.pollKey;
+  return fetch("https://gen.pollinations.ai/v1/images/edits",{method:"POST",headers:headers,body:fd}).then(function(res){return parseRenderResponse(res,"Pollinations");});
+}
+/* ----- Render overlay UX ----- */
+var renderUI=$("#renderUI"),settingsUI=$("#settingsUI");
+var VIEWS=["rvConsent","rvProgress","rvSetup","rvError","rvResult"];
+function showView(id){VIEWS.forEach(function(v){var el=document.getElementById(v);if(el)el.classList.toggle("hidden",v!==id);});}
+function openRender(){if(renderUI)renderUI.classList.remove("hidden");}
+function closeRender(){if(renderUI)renderUI.classList.add("hidden");}
+function openSettings(){
+  var c=laneConfig();
+  var a=$("#cfAccount"),t=$("#cfToken"),w=$("#cfWorker"),p=$("#pollOn"),k=$("#pollKey");
+  if(a)a.value=c.acct;if(t)t.value=c.tok;if(w)w.value=c.worker;if(p)p.checked=c.poll;if(k)k.value=c.pollKey;
+  if(settingsUI)settingsUI.classList.remove("hidden");
+}
+function closeSettings(){if(settingsUI)settingsUI.classList.add("hidden");}
+var renderBusy=false,lastRoom=null,lastOriginal=null,lastRenderURL=null,progTimer=null;
+function startRender(room){
+  if(renderBusy)return;
+  lastRoom=room;
+  var src=grabStagePhoto();
+  if(!src){openRender();$("#rvErrTxt").textContent="Open the camera or load a photo first — the render needs your photo on stage.";showView("rvError");return;}
+  lastOriginal=src;
+  if(LS.get("glamora.render.consent")!=="1"){openRender();showView("rvConsent");return;}
+  doRender();
+}
+function doRender(){
+  var c=laneConfig();
+  if(!cfConfigured(c)&&!c.poll){openRender();showView("rvSetup");return;}
+  openRender();showView("rvProgress");renderBusy=true;
+  var t0=Date.now(),pt=$("#rvProgTxt");
+  if(pt)pt.textContent="Rendering… 0s";
+  progTimer=setInterval(function(){if(pt)pt.textContent="Rendering… "+Math.round((Date.now()-t0)/1000)+"s";},500);
+  var prompt=promptFor(lastRoom);
+  canvasBlob(downscale(lastOriginal,512),"image/jpeg",0.92).then(function(blob){
+    var errors=[],out=null;
+    var chain=Promise.resolve();
+    if(cfConfigured(c))chain=chain.then(function(){return callCloudflare(c,prompt,blob).then(function(b){out=b;}).catch(function(e){errors.push(e.message||String(e));});});
+    chain=chain.then(function(){
+      if(!out&&c.poll)return callPollinations(c,prompt,blob).then(function(b){out=b;}).catch(function(e){errors.push(e.message||String(e));});
+    });
+    return chain.then(function(){
+      if(!out)throw new Error(errors.join("\n")||"No render lane answered.");
+      return out;
+    });
+  }).then(function(out){
+    if(lastRenderURL)URL.revokeObjectURL(lastRenderURL);
+    lastRenderURL=URL.createObjectURL(out);
+    var before=$("#rvBefore");if(before)before.src=lastOriginal.toDataURL("image/jpeg",0.92);
+    var ra=$("#rvAfter");
+    if(ra){ra.onload=function(){var bw=$("#rvAfterWrap").parentElement.clientWidth;ra.style.width=bw+"px";ra.style.maxWidth="none";};ra.src=lastRenderURL;}
+    var wrap=$("#rvAfterWrap"),rng=$("#rvRange");if(wrap&&rng)wrap.style.width=rng.value+"%";
+    showView("rvResult");
+  }).catch(function(e){
+    var et=$("#rvErrTxt");if(et)et.textContent=(e&&e.message)||String(e);
+    showView("rvError");
+  }).then(function(){
+    renderBusy=false;if(progTimer){clearInterval(progTimer);progTimer=null;}
+  });
+}
+/* ----- Wiring ----- */
+$$(".renderBtn").forEach(function(b){b.addEventListener("click",function(){startRender(b.getAttribute("data-render"));});});
+var gear=$("#gearBtn");if(gear)gear.addEventListener("click",openSettings);
+var sc=$("#setCancel");if(sc)sc.addEventListener("click",closeSettings);
+var ss=$("#setSave");if(ss)ss.addEventListener("click",function(){
+  LS.set("glamora.cf.account",($("#cfAccount").value||"").trim());
+  LS.set("glamora.cf.token",($("#cfToken").value||"").trim());
+  LS.set("glamora.cf.worker",($("#cfWorker").value||"").trim());
+  LS.set("glamora.poll.on",$("#pollOn").checked?"1":"0");
+  LS.set("glamora.poll.key",($("#pollKey").value||"").trim());
+  closeSettings();
+});
+var rc=$("#rvCancel");if(rc)rc.addEventListener("click",closeRender);
+var rco=$("#rvContinue");if(rco)rco.addEventListener("click",function(){LS.set("glamora.render.consent","1");doRender();});
+var rsc=$("#rvSetupClose");if(rsc)rsc.addEventListener("click",closeRender);
+var rsb=$("#rvSetupBtn");if(rsb)rsb.addEventListener("click",function(){closeRender();openSettings();});
+var rec=$("#rvErrClose");if(rec)rec.addEventListener("click",closeRender);
+var res2=$("#rvErrSettings");if(res2)res2.addEventListener("click",function(){closeRender();openSettings();});
+var rr=$("#rvRange");if(rr)rr.addEventListener("input",function(){$("#rvAfterWrap").style.width=rr.value+"%";});
+var ru=$("#rvUse");if(ru)ru.addEventListener("click",function(){
+  if(!lastRenderURL)return;
+  var after=$("#baAfter");
+  if(after){after.onload=function(){var bw=$("#baBox").clientWidth;after.style.width=bw+"px";after.style.maxWidth="none";};after.src=lastRenderURL;}
+  var before=$("#baBefore");if(before&&lastOriginal&&!before.getAttribute("src"))before.src=lastOriginal.toDataURL("image/jpeg",0.92);
+  var aw=$("#afterWrap"),br=$("#baRange");if(aw&&br)aw.style.width=br.value+"%";
+  var empty=$("#baEmpty");if(empty)empty.textContent="Your AI render is the AFTER on this card — drag the slider to compare with BEFORE. It is also in the route below.";
+  closeRender();
+  if(window.__openSheet)window.__openSheet("s-card");
+});
+var rsv=$("#rvSave");if(rsv)rsv.addEventListener("click",function(){
+  if(!lastRenderURL)return;
+  var a=document.createElement("a");a.href=lastRenderURL;a.download="glamora-ai-render.jpg";a.click();
+});
+var rag=$("#rvAgain");if(rag)rag.addEventListener("click",function(){if(!renderBusy&&lastOriginal)doRender();});
+var rcl=$("#rvClose");if(rcl)rcl.addEventListener("click",closeRender);
+window.GLAMORA_RENDER={assembleColor:assembleColor,assembleStyle:assembleStyle,assembleMakeup:assembleMakeup,promptFor:promptFor,startRender:startRender};
+})();
+/*GLAMORA-RENDER-V6-END*/
+
+</script>
 </body>
 </html>
